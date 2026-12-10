@@ -10,6 +10,7 @@ import { formatMoney } from "@/lib/money";
 import { buttonClass } from "@/components/ui/button";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { Field, FormMessage, Input, Select, Textarea } from "@/components/ui/field";
+import { StepGuide } from "@/components/ui/steps";
 import { cn } from "@/lib/utils";
 
 type RewardOption = { id: string; name: string; code: string };
@@ -30,7 +31,8 @@ export function OrderClient({
     confirmationText: string; orderNo: string; whatsapp: string; continue: string; subtotal: string;
     discount: string; deliveryFee: string; total: string; coupon: string; apply: string; rewardSelect: string;
     loginHint: string; paid: string; scheduleFor: string; orderDate: string; pickTime: string;
-    scheduledFor: string; scheduleHint: string;
+    scheduledFor: string; scheduleHint: string; stepBasket: string; stepBasketHint: string;
+    stepDetails: string; stepDetailsHint: string; stepConfirm: string; stepConfirmHint: string;
   };
   customer: { id: string; name: string; mobile: string; stampsBalance: number; pointsBalance: number } | null;
   rewards: RewardOption[];
@@ -132,7 +134,15 @@ export function OrderClient({
   }
 
   return (
-    <div className="grid gap-8 lg:grid-cols-[1.1fr_0.9fr]">
+    <div className="space-y-6">
+      <StepGuide
+        steps={[
+          { label: dict.stepBasket, hint: dict.stepBasketHint, done: true },
+          { label: dict.stepDetails, hint: dict.stepDetailsHint },
+          { label: dict.stepConfirm, hint: dict.stepConfirmHint },
+        ]}
+      />
+      <div className="grid gap-8 lg:grid-cols-[1.1fr_0.9fr]">
       <div className="space-y-4">
         <h1 className="font-display text-3xl font-semibold">{dict.cartTitle}</h1>
         {items.map((item) => (
@@ -314,6 +324,7 @@ export function OrderClient({
           {dict.placeOrder}
         </SubmitButton>
       </form>
+      </div>
     </div>
   );
 }

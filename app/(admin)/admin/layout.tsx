@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import {
   BarChart3,
   Building2,
+  CircleHelp,
   Gift,
   LayoutDashboard,
   LogOut,
@@ -71,7 +72,10 @@ export default async function AdminLayout({ children }: { children: ReactNode })
           </nav>
           <div className="mt-4 border-t border-cream/10 pt-3">
             <Link href="/staff/pos" className="flex items-center gap-3 rounded-xl px-3 py-2 text-sm text-cream/60 hover:bg-cream/10 hover:text-cream">
-              <ScanLine className="h-4 w-4" /> Open POS
+              <ScanLine className="h-4 w-4" /> Open till
+            </Link>
+            <Link href="/admin#quick-start" className="flex items-center gap-3 rounded-xl px-3 py-2 text-sm text-cream/60 hover:bg-cream/10 hover:text-cream">
+              <CircleHelp className="h-4 w-4" /> Quick start guide
             </Link>
             <Link href="/en" className="flex items-center gap-3 rounded-xl px-3 py-2 text-sm text-cream/60 hover:bg-cream/10 hover:text-cream">
               Storefront ↗

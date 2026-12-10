@@ -31,7 +31,9 @@ export default async function AdminStaffPage() {
         <div>
           <p className="eyebrow">Team</p>
           <h1 className="mt-1 font-display text-3xl font-semibold">Staff &amp; permissions</h1>
-          <p className="text-sm text-ink/50">Owners see everything. Staff accounts get a custom permission list when created in the database.</p>
+          <p className="text-sm text-ink/50">
+            Owners see everything. Staff accounts can be limited to the till only — perfect for counter teams.
+          </p>
         </div>
         <div className="overflow-x-auto rounded-2xl border border-ink/10 bg-white/60">
           <table className="w-full min-w-[640px] text-sm">

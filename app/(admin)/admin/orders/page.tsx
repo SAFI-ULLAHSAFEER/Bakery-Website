@@ -43,7 +43,9 @@ export default async function AdminOrdersPage({
         <div>
           <p className="eyebrow">Operations</p>
           <h1 className="mt-1 font-display text-3xl font-semibold">Orders</h1>
-          <p className="text-sm text-ink/50">POS, pickup and delivery orders across your branches.</p>
+          <p className="text-sm text-ink/50">
+            Every sale from the till, website and phone. Only use Refund when money was actually returned to the customer.
+          </p>
         </div>
         <div className="flex gap-2 text-xs font-semibold">
           {["ALL", "PAID", "DRAFT", "REFUNDED"].map((value) => (

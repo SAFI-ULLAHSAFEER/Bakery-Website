@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { ArrowUpRight, Gift, Receipt, Users, Wallet } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Gift, Megaphone, QrCode, Receipt, ScanLine, Users, Wallet } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { getCurrentStaff } from "@/lib/auth/session";
-import { can } from "@/lib/auth/rbac";
+import { can, type Permission } from "@/lib/auth/rbac";
 import { addDays, businessDateParts, formatDateTime, startOfBusinessDay } from "@/lib/dates";
 import { formatMoney } from "@/lib/money";
 import { Badge } from "@/components/ui/badge";
@@ -58,6 +58,13 @@ export default async function AdminDashboardPage() {
   }
   const chartData = Array.from(chartMap.entries()).map(([day, value]) => ({ day, ...value }));
 
+  const quickStart = [
+    { label: "Print your signup QR", hint: "Put it on the counter so customers can join and collect stamps.", href: "/admin/qr", icon: QrCode, permission: "customers" as Permission },
+    { label: "Check your rewards", hint: "See what customers can earn and how many stamps are needed.", href: "/admin/rewards", icon: Gift, permission: "rewards.manage" as Permission },
+    { label: "Message your regulars", hint: "Create a one-time or weekly offer in a few clicks.", href: "/admin/campaigns", icon: Megaphone, permission: "campaigns.manage" as Permission },
+    { label: "Open the till", hint: "Sell in-store and add stamps and points automatically.", href: "/staff/pos", icon: ScanLine, permission: "pos" as Permission },
+  ].filter((item) => can(staff, item.permission));
+
   const kpis = [
     { label: "Revenue today", value: formatMoney(Number(todaySales._sum.total ?? 0)), sub: `${todaySales._count} paid orders`, icon: Wallet },
     { label: "Customers", value: String(customerCount), sub: `+${newCustomers} this month`, icon: Users },
@@ -72,6 +79,39 @@ export default async function AdminDashboardPage() {
         <h1 className="mt-2 font-display text-3xl font-semibold">Good day, {staff.name.split(" ")[0]}</h1>
         <p className="mt-1 text-sm text-ink/50">Plaine Verte branch performance at a glance.</p>
       </div>
+
+      {quickStart.length ? (
+        <div id="quick-start" className="rounded-[2rem] bg-ink p-6 text-cream shadow-[var(--shadow-soft)]">
+          <div className="flex flex-wrap items-end justify-between gap-2">
+            <div>
+              <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-cream/40">New here?</p>
+              <h2 className="mt-1 font-display text-xl font-semibold">Start with these simple steps</h2>
+            </div>
+            <p className="text-xs text-cream/50">Everything else lives in the menu on the left.</p>
+          </div>
+          <div className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+            {quickStart.map((item, index) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                className="group rounded-2xl border border-cream/10 bg-cream/5 p-4 transition hover:bg-cream/10"
+              >
+                <div className="flex items-center justify-between">
+                  <span className="flex h-8 w-8 items-center justify-center rounded-full bg-saffron text-xs font-bold text-ink">
+                    {index + 1}
+                  </span>
+                  <item.icon className="h-4 w-4 text-cream/40" />
+                </div>
+                <p className="mt-3 text-sm font-semibold">{item.label}</p>
+                <p className="mt-1 text-[11px] leading-relaxed text-cream/50">{item.hint}</p>
+                <span className="mt-3 inline-flex items-center gap-1 text-[11px] font-semibold text-saffron">
+                  Open <ArrowRight className="h-3 w-3 transition group-hover:translate-x-0.5" />
+                </span>
+              </Link>
+            ))}
+          </div>
+        </div>
+      ) : null}
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {kpis.map((kpi) => (

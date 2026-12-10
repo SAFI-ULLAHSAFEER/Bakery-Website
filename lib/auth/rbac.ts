@@ -37,16 +37,16 @@ export function canAny(staff: NonNullable<CurrentStaff> | null, permissions: Per
 
 export const STAFF_NAV = [
   { key: "dashboard", href: "/admin", permission: "reports.view" as Permission, label: "Dashboard" },
-  { key: "pos", href: "/staff/pos", permission: "pos" as Permission, label: "POS" },
+  { key: "pos", href: "/staff/pos", permission: "pos" as Permission, label: "Till (POS)" },
   { key: "orders", href: "/admin/orders", permission: "orders" as Permission, label: "Orders" },
   { key: "customers", href: "/admin/customers", permission: "customers" as Permission, label: "Customers" },
   { key: "rewards", href: "/admin/rewards", permission: "rewards.manage" as Permission, label: "Rewards" },
   { key: "coupons", href: "/admin/coupons", permission: "coupons.manage" as Permission, label: "Coupons" },
   { key: "campaigns", href: "/admin/campaigns", permission: "campaigns.manage" as Permission, label: "Campaigns" },
-  { key: "qr", href: "/admin/qr", permission: "customers" as Permission, label: "QR Codes" },
+  { key: "qr", href: "/admin/qr", permission: "customers" as Permission, label: "Signup QR codes" },
   { key: "reports", href: "/admin/reports", permission: "reports.view" as Permission, label: "Reports" },
-  { key: "staff", href: "/admin/staff", permission: "staff.manage" as Permission, label: "Staff" },
+  { key: "staff", href: "/admin/staff", permission: "staff.manage" as Permission, label: "Staff & logins" },
   { key: "branches", href: "/admin/branches", permission: "branches.manage" as Permission, label: "Branches" },
-  { key: "outbox", href: "/admin/outbox", permission: "campaigns.manage" as Permission, label: "Outbox" },
-  { key: "settings", href: "/admin/settings", permission: "settings.manage" as Permission, label: "Settings" },
+  { key: "outbox", href: "/admin/outbox", permission: "campaigns.manage" as Permission, label: "Message outbox" },
+  { key: "settings", href: "/admin/settings", permission: "settings.manage" as Permission, label: "Store settings" },
 ];

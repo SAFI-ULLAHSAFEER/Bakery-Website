@@ -48,7 +48,9 @@ export default async function AdminCustomersPage({
         <div>
           <p className="eyebrow">Loyalty CRM</p>
           <h1 className="mt-1 font-display text-3xl font-semibold">Customers</h1>
-          <p className="text-sm text-ink/50">{customers.length} accounts · search by name, mobile or ID.</p>
+          <p className="text-sm text-ink/50">
+            {customers.length} accounts. Search by name or mobile, then open a customer to see their stamps, points and visits.
+          </p>
         </div>
         <Link href="/admin/reports" className={buttonClass("outline", "sm")}>Export report</Link>
       </div>

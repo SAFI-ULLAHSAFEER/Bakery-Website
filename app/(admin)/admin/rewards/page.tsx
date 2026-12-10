@@ -29,7 +29,9 @@ export default async function AdminRewardsPage() {
       <div>
         <p className="eyebrow">Loyalty engine</p>
         <h1 className="mt-1 font-display text-3xl font-semibold">Rewards</h1>
-        <p className="text-sm text-ink/50">Rules are seeded and editable here. Turn a rule off to stop issuing it.</p>
+        <p className="text-sm text-ink/50">
+          These are the rewards customers can earn. Turn a rule off to stop issuing new ones — existing rewards still work.
+        </p>
       </div>
 
       <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">

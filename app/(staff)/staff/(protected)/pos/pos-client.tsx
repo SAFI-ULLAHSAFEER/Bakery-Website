@@ -27,6 +27,7 @@ import { formatMoney } from "@/lib/money";
 import { buttonClass } from "@/components/ui/button";
 import { Field, FormMessage, Input, Select, Textarea } from "@/components/ui/field";
 import { Badge } from "@/components/ui/badge";
+import { StepGuide } from "@/components/ui/steps";
 import { cn } from "@/lib/utils";
 
 type Product = { id: string; name: string; price: number; image: string | null; category: string };
@@ -233,8 +234,8 @@ export function PosClient({
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="font-display text-2xl font-semibold">Point of sale</h1>
-          <p className="text-xs text-ink/45">Scan the loyalty QR or search by mobile before payment.</p>
+          <h1 className="font-display text-2xl font-semibold">Till · new sale</h1>
+          <p className="text-xs text-ink/45">Scan or skip the customer, tap the items, then take payment.</p>
         </div>
         <div className="flex items-center gap-2">
           <Badge tone="olive"><Store className="h-3 w-3" /> {branches.length} branch</Badge>
@@ -243,6 +244,23 @@ export function PosClient({
           </button>
         </div>
       </div>
+
+      <StepGuide
+        className="mt-5"
+        steps={[
+          {
+            label: "Find the customer",
+            hint: customer ? `${customer.name} selected` : "Scan their QR, or skip for a walk-in.",
+            done: Boolean(customer),
+          },
+          {
+            label: "Tap the items",
+            hint: cart.length ? `${cart.reduce((n, line) => n + line.quantity, 0)} item(s) in the cart` : "Tap a product to add it.",
+            done: cart.length > 0,
+          },
+          { label: "Take payment", hint: "Choose cash, card or Juice, then charge." },
+        ]}
+      />
 
       <div className="mt-5 grid gap-5 xl:grid-cols-[1.5fr_1fr]">
         <div className="space-y-4">
@@ -324,7 +342,9 @@ export function PosClient({
                 </div>
               ))
             ) : (
-              <p className="rounded-xl border border-dashed border-ink/15 p-4 text-center text-xs text-ink/40">Tap products to add them.</p>
+              <p className="rounded-xl border border-dashed border-ink/15 p-4 text-center text-xs text-ink/40">
+                No items yet — tap a product from the list to add it here.
+              </p>
             )}
           </div>
 
@@ -349,6 +369,9 @@ export function PosClient({
               </Select>
             </Field>
           </div>
+          <p className="text-[11px] text-ink/40">
+            Both are optional. Rewards only appear after you select a customer.
+          </p>
 
           <Field label="Kitchen notes" htmlFor="notes"><Textarea id="notes" name="notes" className="min-h-16" /></Field>
 

@@ -40,6 +40,12 @@ export default async function PortalHomePage({ params }: { params: Promise<{ loc
   ]);
 
   const stampsToGo = Math.max(0, settings.stampsRequired - customer.stampsBalance);
+  const reasonLabels: Record<string, string> = {
+    PURCHASE: dict.portal.reasonPurchase,
+    STAMP_REDEEM: dict.portal.reasonReward,
+    REFUND_REVERSAL: dict.portal.reasonRefund,
+    ADJUSTMENT: dict.portal.reasonAdjustment,
+  };
 
   return (
     <div className="space-y-6">
@@ -49,6 +55,24 @@ export default async function PortalHomePage({ params }: { params: Promise<{ loc
           {fill(dict.portal.greeting, { name: customer.name.split(" ")[0] })}
         </h1>
         <p className="mt-1 text-sm text-ink/55">{dict.portal.subtitle}</p>
+      </div>
+
+      <div className="rounded-2xl border border-saffron/40 bg-saffron/10 p-5">
+        <p className="font-display text-lg font-semibold">{dict.portal.howItWorks}</p>
+        <ol className="mt-3 grid gap-3 text-sm text-ink/70 sm:grid-cols-3">
+          {[
+            dict.portal.howStep1,
+            fill(dict.portal.howStep2, { count: settings.stampsRequired }),
+            dict.portal.howStep3,
+          ].map((text, index) => (
+            <li key={text} className="flex items-start gap-2.5">
+              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-saffron text-[11px] font-bold text-ink">
+                {index + 1}
+              </span>
+              <span className="leading-snug">{text}</span>
+            </li>
+          ))}
+        </ol>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-3">
@@ -81,7 +105,7 @@ export default async function PortalHomePage({ params }: { params: Promise<{ loc
             <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-cream/40">{dict.loyalty.stampCardTitle}</p>
             <p className="mt-1 font-display text-2xl">{customer.stampsBalance} / {settings.stampsRequired}</p>
           </div>
-          <ButtonLink href={`/${locale}/portal/qr`} variant="gold" size="sm">
+          <ButtonLink href={`/${locale}/portal/qr`} variant="gold" size="md">
             <QrCode className="h-4 w-4" /> {dict.portal.qrTitle}
           </ButtonLink>
         </div>
@@ -130,7 +154,7 @@ export default async function PortalHomePage({ params }: { params: Promise<{ loc
             <ul className="mt-4 space-y-2">
               {recentStamps.map((entry) => (
                 <li key={entry.id} className="flex items-center justify-between rounded-xl px-2 py-2 text-sm odd:bg-cream/60">
-                  <span className="text-ink/60">{entry.reason.replaceAll("_", " ").toLowerCase()}</span>
+                  <span className="text-ink/60">{reasonLabels[entry.reason] ?? entry.reason.replaceAll("_", " ").toLowerCase()}</span>
                   <span className="flex items-center gap-3 text-xs">
                     <span className="text-ink/35">{formatDate(entry.createdAt)}</span>
                     <span className={entry.delta >= 0 ? "font-bold text-olive" : "font-bold text-pomegranate"}>
