@@ -1,17 +1,7 @@
-# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
-
 # dependencies
 /node_modules
 /.pnp
 .pnp.*
-.yarn/*
-!.yarn/patches
-!.yarn/plugins
-!.yarn/releases
-!.yarn/versions
-
-# testing
-/coverage
 
 # next.js
 /.next/
@@ -30,12 +20,24 @@ yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
 
-# env files (can opt-in for committing if needed)
-.env*
-
-# vercel
-.vercel
+# env files
+.env
+.env*.local
 
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# local database (dev)
+/.pgdata
+/.pgdata2
+/.pgdata3
+/.pglite-data
+/.pglog
+/.pglog3
+/.smoke-cookies.json
+*.pg-dev*.log
+pg-dev*.log
+
+# agent
+.qoder/

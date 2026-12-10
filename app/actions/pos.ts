@@ -1,0 +1,213 @@
+"use server";
+
+import { prisma } from "@/lib/prisma";
+import { getCurrentStaff } from "@/lib/auth/session";
+import { createPosOrder } from "@/lib/services/orders";
+import { resolveCustomerToken } from "@/lib/services/qr";
+import { normalizeMobile } from "@/lib/mobile";
+import { round2 } from "@/lib/money";
+import type { PaymentProvider } from "@prisma/client";
+
+export type PosCustomer = {
+  id: string;
+  name: string;
+  mobile: string;
+  publicId: string;
+  stampsBalance: number;
+  pointsBalance: number;
+  totalVisits: number;
+  rewards: { id: string; code: string; name: string }[];
+};
+
+export type PosLookupState = { error?: string; customer?: PosCustomer };
+
+export type PosCheckoutState = {
+  error?: string;
+  outcome?: {
+    orderNo: string;
+    total: number;
+    subtotal: number;
+    discount: number;
+    stampsEarned: number;
+    pointsEarned: number;
+    stampsBalance: number | null;
+    pointsBalance: number | null;
+    customerName: string | null;
+    stampRewardCode: string | null;
+    welcomeRewardCode: string | null;
+  };
+};
+
+function field(fd: FormData, key: string) {
+  const value = fd.get(key);
+  return typeof value === "string" ? value.trim() : "";
+}
+
+async function customerPayload(customerId: string): Promise<PosCustomer | null> {
+  const customer = await prisma.customer.findUnique({
+    where: { id: customerId },
+    include: {
+      rewards: {
+        where: { status: "AVAILABLE", expiresAt: { gt: new Date() } },
+        include: { rule: true },
+        orderBy: { expiresAt: "asc" },
+      },
+    },
+  });
+  if (!customer || customer.deletedAt) return null;
+  return {
+    id: customer.id,
+    name: customer.name,
+    mobile: customer.mobile,
+    publicId: customer.publicId,
+    stampsBalance: customer.stampsBalance,
+    pointsBalance: customer.pointsBalance,
+    totalVisits: customer.totalVisits,
+    rewards: customer.rewards.map((reward) => ({ id: reward.id, code: reward.code, name: reward.rule.name })),
+  };
+}
+
+export async function lookupCustomerAction(_prev: PosLookupState, formData: FormData): Promise<PosLookupState> {
+  const staff = await getCurrentStaff();
+  if (!staff) return { error: "Session expired. Sign in again." };
+
+  const query = field(formData, "query");
+  if (!query) return { error: "Enter a mobile number or customer ID." };
+
+  const mobile = normalizeMobile(query);
+  const customer = await prisma.customer.findFirst({
+    where: mobile
+      ? { mobile }
+      : { OR: [{ publicId: query.toUpperCase() }, { email: query.toLowerCase() }] },
+  });
+  if (!customer) return { error: "No customer found for that search." };
+
+  const payload = await customerPayload(customer.id);
+  if (!payload) return { error: "This customer account is not active." };
+
+  await prisma.auditLog.create({
+    data: { actorType: "STAFF", actorId: staff.id, action: "pos.customer_lookup", entity: "Customer", entityId: customer.id },
+  });
+  return { customer: payload };
+}
+
+export async function resolveCustomerQrAction(token: string): Promise<PosLookupState> {
+  const staff = await getCurrentStaff();
+  if (!staff) return { error: "Session expired. Sign in again." };
+
+  const resolved = await resolveCustomerToken(token);
+  if (!resolved.ok) return { error: resolved.error };
+
+  const payload = await customerPayload(resolved.customer.id);
+  if (!payload) return { error: "This customer account is not active." };
+
+  await prisma.auditLog.create({
+    data: {
+      actorType: "STAFF",
+      actorId: staff.id,
+      action: "pos.customer_qr_resolve",
+      entity: "Customer",
+      entityId: resolved.customer.id,
+      data: { branchId: staff.branches[0]?.branchId ?? null },
+    },
+  });
+  return { customer: payload };
+}
+
+export async function posCheckoutAction(_prev: PosCheckoutState, formData: FormData): Promise<PosCheckoutState> {
+  const staff = await getCurrentStaff();
+  if (!staff) return { error: "Session expired. Sign in again." };
+
+  const branchId = field(formData, "branchId");
+  const assigned = staff.role === "OWNER" ? true : staff.branches.some((b) => b.branchId === branchId);
+  if (!branchId || !assigned) return { error: "Select a branch assigned to you." };
+
+  const payment = field(formData, "payment");
+  const paymentProvider: PaymentProvider =
+    payment === "CARD_TERMINAL" ? "CARD_TERMINAL" : payment === "JUICE" ? "JUICE" : "CASH";
+  const customerId = field(formData, "customerId") || null;
+  const couponCode = field(formData, "coupon") || null;
+  const rewardId = field(formData, "rewardId") || null;
+  const notes = field(formData, "notes") || null;
+  const idempotencyKey = field(formData, "idempotencyKey") || crypto.randomUUID();
+
+  let items: { productId: string; quantity: number }[];
+  try {
+    const parsed = JSON.parse(field(formData, "items") || "[]") as { productId?: string; quantity?: number }[];
+    items = parsed
+      .filter((item) => typeof item.productId === "string" && Number(item.quantity) > 0)
+      .map((item) => ({ productId: item.productId as string, quantity: Math.min(Math.trunc(Number(item.quantity)), 30) }));
+  } catch {
+    return { error: "Could not read the cart." };
+  }
+  if (!items.length) return { error: "Add at least one item." };
+
+  const branch = await prisma.branch.findUnique({ where: { id: branchId } });
+  if (!branch) return { error: "Branch not found." };
+
+  const subtotal = await (async () => {
+    const products = await prisma.product.findMany({ where: { id: { in: items.map((i) => i.productId) } } });
+    const byId = new Map(products.map((p) => [p.id, Number(p.price)]));
+    return round2(items.reduce((sum, item) => sum + (byId.get(item.productId) ?? 0) * item.quantity, 0));
+  })();
+
+  try {
+    const outcome = await createPosOrder({
+      staffId: staff.id,
+      branchId,
+      customerId,
+      items,
+      paymentProvider,
+      couponCode,
+      rewardId,
+      notes,
+      idempotencyKey,
+    });
+
+    const customer = customerId ? await prisma.customer.findUnique({ where: { id: customerId } }) : null;
+
+    return {
+      outcome: {
+        orderNo: outcome.orderNo,
+        total: outcome.total,
+        subtotal,
+        discount: round2(subtotal - outcome.total),
+        stampsEarned: outcome.stampsEarned,
+        pointsEarned: outcome.pointsEarned,
+        stampsBalance: outcome.stampsBalance,
+        pointsBalance: outcome.pointsBalance,
+        customerName: customer?.name ?? null,
+        stampRewardCode: outcome.stampRewardCode,
+        welcomeRewardCode: outcome.welcomeRewardCode,
+      },
+    };
+  } catch (error) {
+    return { error: error instanceof Error ? error.message : "Checkout failed." };
+  }
+}
+
+export type PosProductsPayload = {
+  id: string;
+  name: string;
+  price: number;
+  image: string | null;
+  category: string;
+}[];
+
+export async function loadPosProductsAction(): Promise<PosProductsPayload> {
+  const staff = await getCurrentStaff();
+  if (!staff) return [];
+  const products = await prisma.product.findMany({
+    where: { isAvailable: true },
+    include: { category: true },
+    orderBy: [{ category: { sortOrder: "asc" } }, { sortOrder: "asc" }],
+  });
+  return products.map((product) => ({
+    id: product.id,
+    name: product.nameEn,
+    price: Number(product.price),
+    image: product.image,
+    category: product.category.nameEn,
+  }));
+}
+

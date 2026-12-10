@@ -1,0 +1,329 @@
+import crypto from "node:crypto";
+import type { Prisma } from "@prisma/client";
+import { prisma } from "@/lib/prisma";
+import { DEFAULT_LOYALTY_SETTINGS, type LoyaltySettings } from "@/lib/settings";
+import { round2 } from "@/lib/money";
+import { rewardCode } from "@/lib/services/ids";
+
+type Tx = Prisma.TransactionClient;
+
+export type AwardResult = {
+  awarded: boolean;
+  stampsEarned: number;
+  pointsEarned: number;
+  stampsBalance: number;
+  pointsBalance: number;
+  stampRewardCode: string | null;
+  welcomeRewardCode: string | null;
+};
+
+async function settingsFrom(tx: Tx): Promise<LoyaltySettings> {
+  const row = await tx.setting.findUnique({ where: { key: "loyalty" } });
+  return { ...DEFAULT_LOYALTY_SETTINGS, ...((row?.value as Partial<LoyaltySettings>) ?? {}) };
+}
+
+export async function awardForOrder(
+  tx: Tx,
+  input: { customerId: string; orderId: string; orderTotal: number; staffId?: string | null }
+): Promise<AwardResult> {
+  const already = await tx.stampLedger.findUnique({
+    where: { orderId_reason: { orderId: input.orderId, reason: "PURCHASE" } },
+  });
+
+  if (already) {
+    const customer = await tx.customer.findUniqueOrThrow({ where: { id: input.customerId } });
+    return {
+      awarded: false,
+      stampsEarned: 0,
+      pointsEarned: 0,
+      stampsBalance: customer.stampsBalance,
+      pointsBalance: customer.pointsBalance,
+      stampRewardCode: null,
+      welcomeRewardCode: null,
+    };
+  }
+
+  const settings = await settingsFrom(tx);
+  const customer = await tx.customer.update({
+    where: { id: input.customerId },
+    data: {
+      stampsBalance: { increment: 1 },
+      pointsBalance: { increment: settings.pointsPerVisit },
+      totalVisits: { increment: 1 },
+      totalSpend: { increment: input.orderTotal },
+      lastVisitAt: new Date(),
+    },
+  });
+
+  await tx.stampLedger.create({
+    data: {
+      customerId: input.customerId,
+      orderId: input.orderId,
+      delta: 1,
+      balanceAfter: customer.stampsBalance,
+      reason: "PURCHASE",
+      staffId: input.staffId ?? null,
+    },
+  });
+  await tx.pointsLedger.create({
+    data: {
+      customerId: input.customerId,
+      orderId: input.orderId,
+      delta: settings.pointsPerVisit,
+      balanceAfter: customer.pointsBalance,
+      reason: "PURCHASE",
+      expiresAt: new Date(Date.now() + settings.pointsExpiryDays * 24 * 60 * 60 * 1000),
+    },
+  });
+
+  let stampsBalance = customer.stampsBalance;
+  let stampRewardCode: string | null = null;
+  if (stampsBalance >= settings.stampsRequired) {
+    stampsBalance -= settings.stampsRequired;
+    await tx.customer.update({ where: { id: input.customerId }, data: { stampsBalance } });
+    await tx.stampLedger.create({
+      data: {
+        customerId: input.customerId,
+        orderId: input.orderId,
+        delta: -settings.stampsRequired,
+        balanceAfter: stampsBalance,
+        reason: "STAMP_REDEEM",
+        note: "Automatic stamp card reward",
+        staffId: input.staffId ?? null,
+      },
+    });
+    const rule = await tx.rewardRule.findUnique({ where: { key: "STAMP_10" } });
+    if (rule) {
+      const reward = await tx.reward.create({
+        data: {
+          customerId: input.customerId,
+          ruleId: rule.id,
+          code: rewardCode("R"),
+          sourceOrderId: input.orderId,
+          periodKey: input.orderId,
+          expiresAt: new Date(Date.now() + rule.validityDays * 24 * 60 * 60 * 1000),
+        },
+      });
+      stampRewardCode = reward.code;
+    }
+  }
+
+  let welcomeRewardCode: string | null = null;
+  if (customer.totalVisits === 1) {
+    const rule = await tx.rewardRule.findUnique({ where: { key: "WELCOME_10" } });
+    if (rule) {
+      const reward = await tx.reward.create({
+        data: {
+          customerId: input.customerId,
+          ruleId: rule.id,
+          code: rewardCode("W"),
+          periodKey: `welcome-${input.orderId}`,
+          expiresAt: new Date(Date.now() + rule.validityDays * 24 * 60 * 60 * 1000),
+        },
+      });
+      welcomeRewardCode = reward.code;
+    }
+
+    if (settings.referralPoints > 0) {
+      const referral = await tx.referral.findUnique({ where: { refereeId: input.customerId } });
+      if (referral && referral.status === "PENDING") {
+        const referrer = await tx.customer.update({
+          where: { id: referral.referrerId },
+          data: { pointsBalance: { increment: settings.referralPoints } },
+        });
+        await tx.pointsLedger.create({
+          data: {
+            customerId: referrer.id,
+            delta: settings.referralPoints,
+            balanceAfter: referrer.pointsBalance,
+            reason: "REFERRAL",
+            note: `Referral bonus for inviting ${customer.name}`,
+            expiresAt: new Date(Date.now() + settings.pointsExpiryDays * 24 * 60 * 60 * 1000),
+          },
+        });
+        await tx.referral.update({
+          where: { id: referral.id },
+          data: { status: "COMPLETED", completedAt: new Date() },
+        });
+      }
+    }
+  }
+
+  return {
+    awarded: true,
+    stampsEarned: 1,
+    pointsEarned: settings.pointsPerVisit,
+    stampsBalance,
+    pointsBalance: customer.pointsBalance,
+    stampRewardCode,
+    welcomeRewardCode,
+  };
+}
+
+export async function discountForReward(tx: Tx, rewardId: string, customerId: string, subtotal: number) {
+  const reward = await tx.reward.findUnique({ where: { id: rewardId }, include: { rule: true } });
+  if (!reward || reward.customerId !== customerId) throw new Error("Reward not found for this customer.");
+  if (reward.status !== "AVAILABLE") throw new Error("This reward is no longer available.");
+  if (reward.expiresAt.getTime() < Date.now()) throw new Error("This reward has expired.");
+
+  const config = (reward.rule.config ?? {}) as { discountPct?: number; freeProductSku?: string };
+  let discount = 0;
+  if (typeof config.discountPct === "number") discount = round2((subtotal * config.discountPct) / 100);
+  if (config.freeProductSku) {
+    const product = await tx.product.findUnique({ where: { sku: config.freeProductSku } });
+    discount = product ? round2(Number(product.price)) : 0;
+  }
+  return { reward, discount: Math.min(discount, subtotal) };
+}
+
+export async function redeemReward(
+  tx: Tx,
+  input: { rewardId: string; orderId: string; branchId: string; customerId: string; staffId?: string | null; subtotal: number }
+) {
+  const { reward, discount } = await discountForReward(tx, input.rewardId, input.customerId, input.subtotal);
+  await tx.reward.update({ where: { id: reward.id }, data: { status: "REDEEMED", redeemedAt: new Date() } });
+  await tx.redemption.create({
+    data: {
+      rewardId: reward.id,
+      orderId: input.orderId,
+      branchId: input.branchId,
+      customerId: input.customerId,
+      staffId: input.staffId ?? null,
+      discountAmount: discount,
+    },
+  });
+  return { code: reward.code, discount };
+}
+
+export async function adjustLoyalty(input: {
+  customerId: string;
+  stampsDelta?: number;
+  pointsDelta?: number;
+  note: string;
+  staffId: string;
+}) {
+  const stampsDelta = Math.trunc(input.stampsDelta ?? 0);
+  const pointsDelta = Math.trunc(input.pointsDelta ?? 0);
+  if (!stampsDelta && !pointsDelta) return { ok: false, error: "Enter a stamp or point adjustment." };
+
+  await prisma.$transaction(async (tx) => {
+    const customer = await tx.customer.findUniqueOrThrow({ where: { id: input.customerId } });
+    const stampsBalance = customer.stampsBalance + stampsDelta;
+    const pointsBalance = customer.pointsBalance + pointsDelta;
+    if (stampsBalance < 0 || pointsBalance < 0) throw new Error("Adjustment would make the balance negative.");
+
+    await tx.customer.update({ where: { id: customer.id }, data: { stampsBalance, pointsBalance } });
+    if (stampsDelta) {
+      await tx.stampLedger.create({
+        data: {
+          customerId: customer.id,
+          delta: stampsDelta,
+          balanceAfter: stampsBalance,
+          reason: "ADJUSTMENT",
+          note: input.note,
+          staffId: input.staffId,
+        },
+      });
+    }
+    if (pointsDelta) {
+      await tx.pointsLedger.create({
+        data: {
+          customerId: customer.id,
+          delta: pointsDelta,
+          balanceAfter: pointsBalance,
+          reason: "ADJUSTMENT",
+          note: input.note,
+          staffId: input.staffId,
+          expiresAt: new Date(Date.now() + 365 * 24 * 60 * 60 * 1000),
+        },
+      });
+    }
+  });
+
+  return { ok: true };
+}
+
+export async function expireLapsedRewards() {
+  const result = await prisma.reward.updateMany({
+    where: { status: "AVAILABLE", expiresAt: { lt: new Date() } },
+    data: { status: "EXPIRED" },
+  });
+  return result.count;
+}
+
+export async function expirePointsLots() {
+  const cutoff = new Date();
+  const lots = await prisma.pointsLedger.findMany({
+    where: { delta: { gt: 0 }, expiresAt: { lt: cutoff }, reason: { in: ["PURCHASE", "ADJUSTMENT", "REFERRAL", "BIRTHDAY"] } },
+    orderBy: { createdAt: "asc" },
+  });
+  let expiredTotal = 0;
+  for (const lot of lots) {
+    let remaining = lot.delta;
+    const used = await prisma.pointsLedger.aggregate({
+      where: { customerId: lot.customerId, delta: { lt: 0 }, createdAt: { gte: lot.createdAt } },
+      _sum: { delta: true },
+    });
+    const usedAbsolute = Math.abs(used._sum.delta ?? 0);
+    if (usedAbsolute >= lot.delta) continue;
+    remaining = lot.delta - usedAbsolute;
+    if (remaining <= 0) continue;
+
+    const customer = await prisma.customer.findUniqueOrThrow({ where: { id: lot.customerId } });
+    const delta = -Math.min(remaining, customer.pointsBalance);
+    if (delta === 0) continue;
+    await prisma.$transaction([
+      prisma.customer.update({ where: { id: customer.id }, data: { pointsBalance: { increment: delta } } }),
+      prisma.pointsLedger.create({
+        data: {
+          customerId: customer.id,
+          delta,
+          balanceAfter: customer.pointsBalance + delta,
+          reason: "EXPIRY",
+          note: `Expired points lot from ${lot.createdAt.toISOString().slice(0, 10)}`,
+        },
+      }),
+    ]);
+    expiredTotal += Math.abs(delta);
+  }
+  return expiredTotal;
+}
+
+export async function issueBirthdayRewards() {
+  const now = new Date();
+  const customers = await prisma.customer.findMany({
+    where: { birthDate: { not: null }, isActive: true, deletedAt: null },
+    select: { id: true, birthDate: true },
+  });
+  const year = now.getFullYear();
+  let issued = 0;
+  const rule = await prisma.rewardRule.findUnique({ where: { key: "BIRTHDAY_15" } });
+  if (!rule) return 0;
+
+  for (const customer of customers) {
+    if (!customer.birthDate) continue;
+    if (customer.birthDate.getMonth() !== now.getMonth() || customer.birthDate.getDate() !== now.getDate()) continue;
+    const periodKey = `${year}-birthday`;
+    const existing = await prisma.reward.findFirst({ where: { customerId: customer.id, ruleId: rule.id, periodKey } });
+    if (existing) continue;
+    await prisma.reward.create({
+      data: {
+        customerId: customer.id,
+        ruleId: rule.id,
+        code: rewardCode("B"),
+        periodKey,
+        expiresAt: new Date(Date.now() + rule.validityDays * 24 * 60 * 60 * 1000),
+      },
+    });
+    issued++;
+  }
+  return issued;
+}
+
+export async function findRewardRule(key: string) {
+  return prisma.rewardRule.findUnique({ where: { key } });
+}
+
+export function randomId() {
+  return crypto.randomBytes(6).toString("hex");
+}

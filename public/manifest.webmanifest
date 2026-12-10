@@ -1,0 +1,22 @@
+{
+  "name": "Shawarma Bab-Alyemen",
+  "short_name": "Bab-Alyemen",
+  "description": "Order shawarma and bakery favourites, collect stamps and earn rewards at Shawarma Bab-Alyemen, Port Louis.",
+  "start_url": "/en/portal",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#FAF5EC",
+  "theme_color": "#A8322D",
+  "orientation": "portrait",
+  "lang": "en",
+  "icons": [
+    { "src": "/brand/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/brand/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/brand/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "My loyalty card", "url": "/en/portal/qr" },
+    { "name": "Order online", "url": "/en/order" },
+    { "name": "Menu", "url": "/en/menu" }
+  ]
+}

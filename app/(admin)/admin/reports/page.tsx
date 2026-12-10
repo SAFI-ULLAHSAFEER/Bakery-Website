@@ -1,0 +1,118 @@
+import { redirect } from "next/navigation";
+import type { Metadata } from "next";
+import { prisma } from "@/lib/prisma";
+import { getCurrentStaff } from "@/lib/auth/session";
+import { can } from "@/lib/auth/rbac";
+import { businessDateParts, formatDateTime } from "@/lib/dates";
+import { formatMoney } from "@/lib/money";
+import { buttonClass } from "@/components/ui/button";
+
+export const dynamic = "force-dynamic";
+export const metadata: Metadata = { title: "Reports · Admin" };
+
+export default async function AdminReportsPage() {
+  const staff = await getCurrentStaff();
+  if (!staff) redirect("/staff/login");
+  if (!can(staff, "reports.view")) redirect("/admin");
+
+  const now = businessDateParts();
+  const monthStart = new Date(Date.UTC(now.year, now.month - 1, 1, -4, 0, 0));
+  const period = `${now.year}-${String(now.month).padStart(2, "0")}`;
+
+  const [orders, newCustomers, rewards, liability, snapshots, redemptionCount] = await Promise.all([
+    prisma.order.findMany({
+      where: { status: "PAID", paidAt: { gte: monthStart } },
+      select: { total: true, customerId: true, branchId: true },
+    }),
+    prisma.customer.count({ where: { createdAt: { gte: monthStart }, deletedAt: null } }),
+    prisma.reward.count({ where: { status: "AVAILABLE", expiresAt: { gt: new Date() } } }),
+    prisma.customer.aggregate({ _sum: { pointsBalance: true }, where: { deletedAt: null } }),
+    prisma.reportSnapshot.findMany({ orderBy: { createdAt: "desc" }, take: 12 }),
+    prisma.redemption.count({ where: { createdAt: { gte: monthStart }, revertedAt: null } }),
+  ]);
+
+  const revenue = orders.reduce((sum, order) => sum + Number(order.total), 0);
+  const visitCounts = new Map<string, number>();
+  for (const order of orders) {
+    if (!order.customerId) continue;
+    visitCounts.set(order.customerId, (visitCounts.get(order.customerId) ?? 0) + 1);
+  }
+  const uniqueCustomers = visitCounts.size;
+  const repeatCustomers = [...visitCounts.values()].filter((count) => count > 1).length;
+  const repeatRate = uniqueCustomers ? Math.round((repeatCustomers / uniqueCustomers) * 100) : 0;
+  const avgOrder = orders.length ? revenue / orders.length : 0;
+  const pointsLiability = liability._sum.pointsBalance ?? 0;
+
+  const kpis = [
+    ["Revenue", formatMoney(revenue)],
+    ["Orders", String(orders.length)],
+    ["Avg order", formatMoney(avgOrder)],
+    ["New customers", String(newCustomers)],
+    ["Repeat rate", `${repeatRate}%`],
+    ["Rewards redeemed", String(redemptionCount)],
+    ["Active rewards", String(rewards)],
+    ["Points liability", `${pointsLiability} pts`],
+  ];
+
+  const exportMonths = [...new Set(snapshots.map((snapshot) => snapshot.period))].slice(0, 6);
+
+  return (
+    <div className="space-y-5">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <p className="eyebrow">Insights</p>
+          <h1 className="mt-1 font-display text-3xl font-semibold">Monthly report · {period}</h1>
+          <p className="text-sm text-ink/50">Live totals for the current month ({visitCounts.size} loyalty customers served).</p>
+        </div>
+        <a href={`/api/exports/orders?month=${period}`} className={buttonClass("secondary", "sm")} download>Download orders CSV</a>
+      </div>
+
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+        {kpis.map(([label, value]) => (
+          <div key={label} className="rounded-2xl border border-ink/10 bg-white/60 p-4">
+            <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-ink/35">{label}</p>
+            <p className="mt-1 font-display text-2xl font-semibold">{value}</p>
+          </div>
+        ))}
+      </div>
+
+      <div className="grid gap-4 lg:grid-cols-[1.4fr_1fr]">
+        <div className="overflow-x-auto rounded-2xl border border-ink/10 bg-white/60">
+          <table className="w-full min-w-[560px] text-sm">
+            <thead>
+              <tr className="text-[10px] font-bold uppercase tracking-[0.16em] text-ink/35">
+                <th className="p-3 text-start">Period</th>
+                <th className="p-3 text-start">Generated</th>
+                <th className="p-3 text-end">CSV</th>
+              </tr>
+            </thead>
+            <tbody>
+              {snapshots.map((snapshot) => (
+                <tr key={snapshot.id} className="border-t border-ink/5">
+                  <td className="p-3 font-mono text-xs">{snapshot.period}</td>
+                  <td className="p-3 text-xs text-ink/50">{formatDateTime(snapshot.createdAt)}</td>
+                  <td className="p-3 text-end">
+                    <a href={`/api/exports/orders?month=${snapshot.period}`} className="text-xs font-semibold text-pomegranate hover:underline">Export</a>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          {!snapshots.length ? <p className="p-6 text-center text-sm text-ink/45">No snapshots yet — the monthly cron creates them.</p> : null}
+        </div>
+
+        <div className="rounded-2xl border border-ink/10 bg-white/60 p-5">
+          <h2 className="font-display text-lg font-semibold">CSV export</h2>
+          <p className="mt-1 text-xs text-ink/50">Order-level export of every paid order in the month, including branch and customer.</p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            {exportMonths.length
+              ? exportMonths.map((month) => (
+                  <a key={month} href={`/api/exports/orders?month=${month}`} className={buttonClass("outline", "sm")} download>{month}</a>
+                ))
+              : <a href={`/api/exports/orders?month=${period}`} className={buttonClass("outline", "sm")} download>{period}</a>}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

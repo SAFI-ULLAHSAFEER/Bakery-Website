@@ -1,0 +1,159 @@
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { ArrowUpRight, Gift, Receipt, Users, Wallet } from "lucide-react";
+import { prisma } from "@/lib/prisma";
+import { getCurrentStaff } from "@/lib/auth/session";
+import { can } from "@/lib/auth/rbac";
+import { addDays, businessDateParts, formatDateTime, startOfBusinessDay } from "@/lib/dates";
+import { formatMoney } from "@/lib/money";
+import { Badge } from "@/components/ui/badge";
+import { RevenueChart } from "./revenue-chart";
+
+export const dynamic = "force-dynamic";
+
+export default async function AdminDashboardPage() {
+  const staff = await getCurrentStaff();
+  if (!staff) redirect("/staff/login");
+  if (!can(staff, "reports.view")) redirect("/staff/pos");
+
+  const today = startOfBusinessDay();
+  const { year, month } = businessDateParts();
+  const monthStart = new Date(Date.UTC(year, month - 1, 1, -4));
+  const chartStart = addDays(today, -13);
+
+  const [todaySales, customerCount, newCustomers, activeRewards, pointsLiability, recentOrders, chartOrders, topCustomers, openOrders] =
+    await Promise.all([
+      prisma.order.aggregate({ where: { status: "PAID", createdAt: { gte: today } }, _sum: { total: true }, _count: true }),
+      prisma.customer.count({ where: { deletedAt: null } }),
+      prisma.customer.count({ where: { deletedAt: null, createdAt: { gte: monthStart } } }),
+      prisma.reward.count({ where: { status: "AVAILABLE", expiresAt: { gt: new Date() } } }),
+      prisma.customer.aggregate({ where: { deletedAt: null }, _sum: { pointsBalance: true } }),
+      prisma.order.findMany({
+        where: { createdAt: { gte: chartStart } },
+        include: { customer: true, branch: true },
+        orderBy: { createdAt: "desc" },
+        take: 8,
+      }),
+      prisma.order.findMany({
+        where: { status: "PAID", createdAt: { gte: chartStart } },
+        select: { createdAt: true, total: true },
+      }),
+      prisma.customer.findMany({ where: { deletedAt: null }, orderBy: { totalSpend: "desc" }, take: 5 }),
+      prisma.order.count({ where: { status: "DRAFT" } }),
+    ]);
+
+  const chartMap = new Map<string, { revenue: number; orders: number }>();
+  for (let i = 13; i >= 0; i--) {
+    const date = addDays(today, -i);
+    const label = new Intl.DateTimeFormat("en-GB", { timeZone: "Indian/Mauritius", day: "2-digit", month: "short" }).format(date);
+    chartMap.set(label, { revenue: 0, orders: 0 });
+  }
+  for (const order of chartOrders) {
+    const label = new Intl.DateTimeFormat("en-GB", { timeZone: "Indian/Mauritius", day: "2-digit", month: "short" }).format(order.createdAt);
+    const entry = chartMap.get(label);
+    if (entry) {
+      entry.revenue += Number(order.total);
+      entry.orders += 1;
+    }
+  }
+  const chartData = Array.from(chartMap.entries()).map(([day, value]) => ({ day, ...value }));
+
+  const kpis = [
+    { label: "Revenue today", value: formatMoney(Number(todaySales._sum.total ?? 0)), sub: `${todaySales._count} paid orders`, icon: Wallet },
+    { label: "Customers", value: String(customerCount), sub: `+${newCustomers} this month`, icon: Users },
+    { label: "Active rewards", value: String(activeRewards), sub: `${openOrders} orders awaiting payment`, icon: Gift },
+    { label: "Points liability", value: `${(pointsLiability._sum.pointsBalance ?? 0).toLocaleString()} pts`, sub: "Outstanding balance", icon: Receipt },
+  ];
+
+  return (
+    <div className="space-y-6">
+      <div>
+        <p className="eyebrow">Owner dashboard</p>
+        <h1 className="mt-2 font-display text-3xl font-semibold">Good day, {staff.name.split(" ")[0]}</h1>
+        <p className="mt-1 text-sm text-ink/50">Plaine Verte branch performance at a glance.</p>
+      </div>
+
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        {kpis.map((kpi) => (
+          <div key={kpi.label} className="rounded-2xl border border-ink/10 bg-white/70 p-5 shadow-[var(--shadow-card)]">
+            <div className="flex items-center justify-between">
+              <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-ink/40">{kpi.label}</p>
+              <kpi.icon className="h-4 w-4 text-pomegranate/60" />
+            </div>
+            <p className="mt-3 font-display text-3xl font-semibold">{kpi.value}</p>
+            <p className="mt-1 text-xs text-ink/45">{kpi.sub}</p>
+          </div>
+        ))}
+      </div>
+
+      <div className="grid gap-5 xl:grid-cols-[1.6fr_1fr]">
+        <div className="rounded-2xl border border-ink/10 bg-white/70 p-5">
+          <div className="flex items-center justify-between">
+            <div>
+              <h2 className="font-display text-lg font-semibold">Revenue · last 14 days</h2>
+              <p className="text-xs text-ink/45">Paid orders only</p>
+            </div>
+            <Link href="/admin/reports" className="text-xs font-semibold text-pomegranate hover:underline">Reports →</Link>
+          </div>
+          <div className="mt-4">
+            <RevenueChart data={chartData} />
+          </div>
+        </div>
+
+        <div className="rounded-2xl border border-ink/10 bg-white/70 p-5">
+          <h2 className="font-display text-lg font-semibold">Top customers</h2>
+          <ul className="mt-4 space-y-3">
+            {topCustomers.map((customer, index) => (
+              <li key={customer.id} className="flex items-center gap-3">
+                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-sand text-xs font-bold">{index + 1}</span>
+                <div className="min-w-0 flex-1">
+                  <Link href={`/admin/customers/${customer.id}`} className="truncate text-sm font-semibold hover:text-pomegranate">
+                    {customer.name}
+                  </Link>
+                  <p className="text-[11px] text-ink/45">{customer.totalVisits} visits · {customer.pointsBalance} pts</p>
+                </div>
+                <span className="text-sm font-bold">{formatMoney(Number(customer.totalSpend))}</span>
+              </li>
+            ))}
+          </ul>
+          <Link href="/admin/customers" className="mt-5 inline-flex items-center gap-1 text-xs font-semibold text-pomegranate hover:underline">
+            All customers <ArrowUpRight className="h-3 w-3" />
+          </Link>
+        </div>
+      </div>
+
+      <div className="rounded-2xl border border-ink/10 bg-white/60 p-5">
+        <div className="flex items-center justify-between">
+          <h2 className="font-display text-lg font-semibold">Latest orders</h2>
+          <Link href="/admin/orders" className="text-xs font-semibold text-pomegranate hover:underline">All orders →</Link>
+        </div>
+        <div className="mt-3 overflow-x-auto">
+          <table className="w-full text-sm">
+            <thead>
+              <tr className="text-start text-[10px] font-bold uppercase tracking-[0.16em] text-ink/35">
+                <th className="pb-2 text-start">Order</th>
+                <th className="pb-2 text-start">Customer</th>
+                <th className="pb-2 text-start">Channel</th>
+                <th className="pb-2 text-start">Status</th>
+                <th className="pb-2 text-start">Time</th>
+                <th className="pb-2 text-end">Total</th>
+              </tr>
+            </thead>
+            <tbody>
+              {recentOrders.map((order) => (
+                <tr key={order.id} className="border-t border-ink/5">
+                  <td className="py-2.5 font-mono text-xs">{order.orderNo}</td>
+                  <td className="py-2.5 text-xs">{order.customer?.name ?? "Walk-in"}</td>
+                  <td className="py-2.5 text-xs text-ink/50">{order.channel}</td>
+                  <td className="py-2.5"><Badge tone={order.status === "PAID" ? "olive" : order.status === "REFUNDED" ? "red" : "outline"}>{order.status}</Badge></td>
+                  <td className="py-2.5 text-xs text-ink/45">{formatDateTime(order.createdAt)}</td>
+                  <td className="py-2.5 text-end font-semibold">{formatMoney(Number(order.total))}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  );
+}
