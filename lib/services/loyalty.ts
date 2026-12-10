@@ -3,6 +3,7 @@ import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { DEFAULT_LOYALTY_SETTINGS, type LoyaltySettings } from "@/lib/settings";
 import { round2 } from "@/lib/money";
+import { queueNotification, type OutboxChannel } from "@/lib/providers";
 import { rewardCode } from "@/lib/services/ids";
 
 type Tx = Prisma.TransactionClient;
@@ -318,6 +319,83 @@ export async function issueBirthdayRewards() {
     issued++;
   }
   return issued;
+}
+
+const REMINDER_WINDOW_MS = 7 * 24 * 60 * 60 * 1000;
+
+export async function sendExpiryReminders() {
+  const now = new Date();
+  const cutoff = new Date(now.getTime() + REMINDER_WINDOW_MS);
+
+  const [rewards, lots] = await Promise.all([
+    prisma.reward.findMany({
+      where: { status: "AVAILABLE", expiresAt: { gte: now, lte: cutoff } },
+      select: { customerId: true, expiresAt: true },
+    }),
+    prisma.pointsLedger.findMany({
+      where: { delta: { gt: 0 }, expiresAt: { gte: now, lte: cutoff } },
+      select: { customerId: true, delta: true, expiresAt: true },
+    }),
+  ]);
+
+  const pending = new Map<string, { rewards: number; points: number; expiresAt: Date }>();
+  const track = (customerId: string, expiresAt: Date, patch: { reward?: boolean; points?: number }) => {
+    const entry = pending.get(customerId) ?? { rewards: 0, points: 0, expiresAt };
+    if (expiresAt < entry.expiresAt) entry.expiresAt = expiresAt;
+    if (patch.reward) entry.rewards += 1;
+    if (patch.points) entry.points += patch.points;
+    pending.set(customerId, entry);
+  };
+  for (const reward of rewards) track(reward.customerId, reward.expiresAt, { reward: true });
+  for (const lot of lots) track(lot.customerId, lot.expiresAt!, { points: lot.delta });
+  if (!pending.size) return 0;
+
+  const customers = await prisma.customer.findMany({
+    where: { id: { in: [...pending.keys()] }, isActive: true, deletedAt: null },
+    include: { consents: true },
+  });
+
+  const recentlyNotified = new Set(
+    (
+      await prisma.notification.findMany({
+        where: {
+          customerId: { in: customers.map((customer) => customer.id) },
+          event: "loyalty.expiry_reminder",
+          createdAt: { gte: new Date(now.getTime() - REMINDER_WINDOW_MS) },
+        },
+        select: { customerId: true },
+      })
+    ).map((row) => row.customerId)
+  );
+
+  let sent = 0;
+  for (const customer of customers) {
+    const info = pending.get(customer.id);
+    if (!info || recentlyNotified.has(customer.id)) continue;
+    const granted = (type: string) => customer.consents.some((consent) => consent.type === type && consent.granted);
+    const channel: OutboxChannel | null = granted("MARKETING_WHATSAPP")
+      ? "WHATSAPP"
+      : granted("MARKETING_SMS")
+        ? "SMS"
+        : granted("MARKETING_EMAIL") && customer.email
+          ? "EMAIL"
+          : null;
+    if (!channel) continue;
+
+    await queueNotification({
+      customerId: customer.id,
+      recipient: channel === "EMAIL" ? customer.email : customer.mobile,
+      channel,
+      event: "loyalty.expiry_reminder",
+      payload: {
+        rewardCount: info.rewards,
+        points: info.points,
+        expiresAt: info.expiresAt.toISOString(),
+      },
+    });
+    sent++;
+  }
+  return sent;
 }
 
 export async function findRewardRule(key: string) {

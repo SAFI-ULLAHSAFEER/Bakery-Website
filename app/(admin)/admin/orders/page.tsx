@@ -94,7 +94,10 @@ export default async function AdminOrdersPage({
                 <td className="p-3 text-xs text-ink/50">{order.channel}</td>
                 <td className="p-3 text-xs text-ink/50">{order.items.reduce((n, item) => n + item.quantity, 0)}</td>
                 <td className="p-3"><Badge tone={order.status === "PAID" ? "olive" : order.status === "REFUNDED" ? "red" : "outline"}>{order.status}</Badge></td>
-                <td className="p-3 text-xs text-ink/45">{formatDateTime(order.createdAt)}</td>
+                <td className="p-3 text-xs text-ink/45">
+                  {formatDateTime(order.createdAt)}
+                  {order.scheduledFor ? <p className="text-[10px] font-semibold text-pomegranate">For {formatDateTime(order.scheduledFor)}</p> : null}
+                </td>
                 <td className="p-3 text-end font-semibold">{formatMoney(Number(order.total))}</td>
                 <td className="p-3 text-end">
                   {order.status === "PAID" && can(staff, "orders.refund") ? (

@@ -18,6 +18,7 @@ export type CheckoutState = {
     pointsBalance: number | null;
     rewardCode: string | null;
     stampRewardCode: string | null;
+    scheduledFor: string | null;
   };
 };
 
@@ -57,6 +58,28 @@ export async function placeOrderAction(_prev: CheckoutState, formData: FormData)
   if (channel === "DELIVERY" && address.length < 6) return { error: "Enter a delivery address." };
   if (rewardId && !customer) return { error: "Sign in to use a loyalty reward." };
 
+  const scheduleRaw = field(formData, "scheduledFor");
+  let scheduledFor: Date | null = null;
+  if (scheduleRaw) {
+    const [datePart, timePart] = scheduleRaw.split("T");
+    const dateMatch = /^(\d{4})-(\d{2})-(\d{2})$/.exec(datePart ?? "");
+    const timeMatch = /^(\d{2}):(\d{2})$/.exec(timePart ?? "");
+    if (!dateMatch || !timeMatch) return { error: "Choose a valid date and time." };
+    const hour = Number(timeMatch[1]);
+    const minute = Number(timeMatch[2]);
+    if (hour < 10 || hour > 21 || (hour === 21 && minute > 30) || (minute !== 0 && minute !== 30)) {
+      return { error: "Advance orders can be collected between 10:00 and 21:30." };
+    }
+    scheduledFor = new Date(`${datePart}T${timePart}:00+04:00`);
+    const now = Date.now();
+    if (Number.isNaN(scheduledFor.getTime()) || scheduledFor.getTime() < now + 20 * 60 * 1000) {
+      return { error: "Choose a time at least 20 minutes from now." };
+    }
+    if (scheduledFor.getTime() > now + 7 * 24 * 60 * 60 * 1000) {
+      return { error: "Advance orders can be scheduled up to 7 days ahead." };
+    }
+  }
+
   const branch = await prisma.branch.findFirst({ where: { isActive: true }, orderBy: { code: "asc" } });
   if (!branch) return { error: "Online ordering is unavailable right now." };
 
@@ -73,6 +96,7 @@ export async function placeOrderAction(_prev: CheckoutState, formData: FormData)
       couponCode: couponCode || null,
       rewardId: rewardId || null,
       notes: notes || null,
+      scheduledFor,
       idempotencyKey,
     });
 
@@ -89,6 +113,7 @@ export async function placeOrderAction(_prev: CheckoutState, formData: FormData)
         pointsBalance: outcome.pointsBalance,
         rewardCode: outcome.rewardCode,
         stampRewardCode: outcome.stampRewardCode,
+        scheduledFor: scheduledFor?.toISOString() ?? null,
       },
     };
   } catch (error) {

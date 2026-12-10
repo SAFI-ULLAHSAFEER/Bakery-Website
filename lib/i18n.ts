@@ -226,6 +226,11 @@ const en = {
     rewardSelect: "Use a reward",
     loginHint: "Sign in to earn stamps and points on this order.",
     paid: "Paid",
+    scheduleFor: "Schedule this order",
+    orderDate: "Date",
+    pickTime: "Time",
+    scheduledFor: "Scheduled for",
+    scheduleHint: "Advance orders up to 7 days ahead — pay at collection.",
   },
   notFound: {
     title: "Page not found",
@@ -359,6 +364,8 @@ const fr: Dictionary = {
     subtotal: "Sous-total", discount: "Réduction", deliveryFee: "Livraison", total: "Total",
     coupon: "Code promo", apply: "Appliquer", rewardSelect: "Utiliser une récompense",
     loginHint: "Connectez-vous pour gagner tampons et points.", paid: "Payé",
+    scheduleFor: "Planifier cette commande", orderDate: "Date", pickTime: "Heure",
+    scheduledFor: "Prévu le", scheduleHint: "Commandes à l'avance jusqu'à 7 jours — paiement au retrait.",
   },
   notFound: {
     title: "Page introuvable", text: "La page que vous cherchez a été mangée.", home: "Retour à l'accueil",
@@ -476,6 +483,8 @@ const ar: Dictionary = {
     subtotal: "المجموع الفرعي", discount: "الخصم", deliveryFee: "التوصيل", total: "الإجمالي",
     coupon: "رمز الكوبون", apply: "تطبيق", rewardSelect: "استخدم مكافأة",
     loginHint: "سجّل الدخول لكسب الأختام والنقاط.", paid: "مدفوع",
+    scheduleFor: "جدولة هذا الطلب", orderDate: "التاريخ", pickTime: "الوقت",
+    scheduledFor: "مجدول في", scheduleHint: "طلبات مسبقة حتى ٧ أيام — الدفع عند الاستلام.",
   },
   notFound: {
     title: "الصفحة غير موجودة", text: "الصفحة التي تبحث عنها أُكلت.", home: "العودة للرئيسية",

@@ -7,9 +7,9 @@ import { getCurrentStaff } from "@/lib/auth/session";
 import { can, type Permission } from "@/lib/auth/rbac";
 import { refundOrder } from "@/lib/services/orders";
 import { adjustLoyalty } from "@/lib/services/loyalty";
-import { queueNotification } from "@/lib/providers";
+import { dispatchCampaign } from "@/lib/services/campaigns";
 import { getLoyaltySettings } from "@/lib/settings";
-import type { CampaignChannel, CouponType, Role } from "@prisma/client";
+import type { CampaignChannel, CouponType, CampaignRecurrence, Role } from "@prisma/client";
 
 export type AdminState = { error?: string; success?: string };
 
@@ -94,18 +94,25 @@ export async function saveCampaignAction(_prev: AdminState, formData: FormData):
   const message = field(formData, "message");
   const audience = field(formData, "audience") || "ALL";
   if (!name || !message) return { error: "Campaign name and message are required." };
+
+  const recurrence: CampaignRecurrence = field(formData, "recurrence") === "WEEKLY" ? "WEEKLY" : "NONE";
+  const scheduleRaw = field(formData, "scheduledAt");
+  let scheduledAt: Date | null = null;
+  if (scheduleRaw && recurrence === "NONE") {
+    scheduledAt = new Date(/T\d{2}:\d{2}$/.test(scheduleRaw) ? `${scheduleRaw}:00+04:00` : scheduleRaw);
+    if (Number.isNaN(scheduledAt.getTime())) return { error: "Enter a valid send date and time." };
+    if (scheduledAt.getTime() <= Date.now()) return { error: "The send date must be in the future." };
+  }
+
+  const status = recurrence === "WEEKLY" || scheduledAt ? "SCHEDULED" : "DRAFT";
   await prisma.campaign.create({
-    data: { name, channel, templateKey: "custom", message, audience, createdById: staff.id },
+    data: { name, channel, templateKey: "custom", message, audience, createdById: staff.id, recurrence, scheduledAt, status },
   });
   revalidatePath("/admin/campaigns");
+  if (recurrence === "WEEKLY") return { success: "Weekly campaign scheduled — fires automatically every Monday and Friday." };
+  if (scheduledAt) return { success: "Campaign scheduled." };
   return { success: "Campaign drafted." };
 }
-
-const consentFor: Record<string, string> = {
-  WHATSAPP: "MARKETING_WHATSAPP",
-  SMS: "MARKETING_SMS",
-  EMAIL: "MARKETING_EMAIL",
-};
 
 export async function sendCampaignAction(_prev: AdminState, formData: FormData): Promise<AdminState> {
   const { staff, error } = await requirePermission("campaigns.manage");
@@ -113,45 +120,17 @@ export async function sendCampaignAction(_prev: AdminState, formData: FormData):
   const campaignId = field(formData, "campaignId");
   const campaign = await prisma.campaign.findUnique({ where: { id: campaignId } });
   if (!campaign) return { error: "Campaign not found." };
-  if (campaign.status === "SENT") return { error: "Campaign already sent." };
+  if (campaign.status === "SENT" || campaign.status === "CANCELLED") return { error: "This campaign has already been sent." };
 
-  const inactiveCutoff = new Date(Date.now() - 60 * 24 * 60 * 60 * 1000);
-  const customers = await prisma.customer.findMany({
-    where: {
-      deletedAt: null,
-      isActive: true,
-      ...(campaign.audience === "INACTIVE_60"
-        ? { OR: [{ lastVisitAt: null }, { lastVisitAt: { lt: inactiveCutoff } }] }
-        : {}),
-      ...(campaign.audience === "BIRTHDAY_MONTH" ? { birthDate: { not: null } } : {}),
-    },
-    include: { consents: true },
-    take: 300,
-  });
-
-  const consentType = consentFor[campaign.channel];
-  let sent = 0;
-  for (const customer of customers) {
-    const consent = customer.consents.find((c) => c.type === consentType);
-    if (campaign.channel !== "EMAIL" && !consent?.granted) continue;
-    if (campaign.channel === "EMAIL" && (!consent?.granted || !customer.email)) continue;
-    await queueNotification({
-      customerId: customer.id,
-      recipient: campaign.channel === "EMAIL" ? customer.email : customer.mobile,
-      channel: campaign.channel === "SMS" ? "SMS" : campaign.channel === "EMAIL" ? "EMAIL" : "WHATSAPP",
-      event: "campaign.send",
-      payload: { campaignId: campaign.id, name: campaign.name, message: campaign.message },
-    });
-    sent++;
-  }
-
-  await prisma.campaign.update({
-    where: { id: campaign.id },
-    data: { status: "SENT", sentAt: new Date(), sentCount: sent },
-  });
+  const sent = await dispatchCampaign(campaign);
   revalidatePath("/admin/campaigns");
   revalidatePath("/admin/outbox");
-  return { success: `Campaign sent to ${sent} customers (sandbox outbox).` };
+  return {
+    success:
+      campaign.recurrence === "WEEKLY"
+        ? `Sent to ${sent} customers. Weekly schedule remains active (next Mon/Fri).`
+        : `Campaign sent to ${sent} customers (sandbox outbox).`,
+  };
 }
 
 export async function toggleRewardRuleAction(formData: FormData): Promise<void> {

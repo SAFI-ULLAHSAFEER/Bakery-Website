@@ -64,7 +64,11 @@ export default async function AdminReportsPage() {
           <h1 className="mt-1 font-display text-3xl font-semibold">Monthly report · {period}</h1>
           <p className="text-sm text-ink/50">Live totals for the current month ({visitCounts.size} loyalty customers served).</p>
         </div>
-        <a href={`/api/exports/orders?month=${period}`} className={buttonClass("secondary", "sm")} download>Download orders CSV</a>
+        <div className="flex flex-wrap gap-2">
+          <a href={`/api/exports/orders?month=${period}`} className={buttonClass("secondary", "sm")} download>Orders CSV</a>
+          <a href="/api/exports/customers" className={buttonClass("outline", "sm")} download>Customers CSV</a>
+          <a href="/api/exports/rewards" className={buttonClass("outline", "sm")} download>Rewards CSV</a>
+        </div>
       </div>
 
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">

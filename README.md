@@ -16,13 +16,13 @@ A complete full-stack customer retention platform for Shawarma Bab-Alyemen (Port
 
 | Area | What is included |
 | --- | --- |
-| Public site | Home, menu + product pages, offers, loyalty explainer, about, contact + map, privacy/terms, EN/FR/AR + RTL |
+| Public site | Home, menu + product pages, offers, loyalty explainer, about, contact + map, privacy/terms, EN/FR/AR + RTL, advance order date/time slots (up to 7 days) |
 | Acquisition | Counter QR per branch (`/register?b=PL01&s=…` HMAC), referral links `?ref=CODE`, welcome reward on first order |
-| Loyalty | 1 stamp + configurable points per verified order, 10 stamps → free bread, welcome/birthday/referral rewards, 90-day expiry, ledgers and balance guards |
+| Loyalty | 1 stamp + configurable points per verified order, 10 stamps → free bread, welcome/birthday/referral rewards, 90-day expiry with automated 7-day reminders, ledgers and balance guards |
 | Customer portal | Dashboard, stamp card, rewards, orders, rotating QR (60 s), profile/password, installable PWA |
-| POS | Staff login, camera QR scan, mobile/ID lookup, cart, coupon/reward redemption, cash/card/Juice sandbox, receipt |
-| Admin | KPIs + chart, orders & refunds, customers + balance adjustments, reward rules, coupons, campaigns, QR downloads, staff & roles, branches, monthly reports + CSV, outbox, audit log, loyalty settings |
-| Jobs | `/api/cron/daily` (expiry + birthday) and `/api/cron/retention` (secured by `CRON_SECRET`, scheduled in `vercel.json`; individual endpoints also remain for manual runs) |
+| POS | Staff login, camera QR scan, mobile/ID lookup, cart, coupon/reward redemption, cash/card/Juice sandbox, printable receipt with signup QR |
+| Admin | KPIs + chart, orders & refunds, customers + balance adjustments, reward rules, coupons, campaigns (one-time or weekly Mon/Fri auto-send), QR downloads, staff & roles, branches, monthly reports + CSV (orders, customers, rewards), outbox, audit log, loyalty settings |
+| Jobs | `/api/cron/daily` (expiry + birthday + expiry reminders + scheduled campaigns) and `/api/cron/retention` (secured by `CRON_SECRET`, scheduled in `vercel.json`; individual endpoints also remain for manual runs) |
 | Providers | Sandbox by default; live mode requires client credentials (see below) |
 
 ## Local setup

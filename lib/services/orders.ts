@@ -131,6 +131,7 @@ async function persistOrder(input: {
   notes?: string | null;
   deliveryFee?: number;
   idempotencyKey: string;
+  scheduledFor?: Date | null;
   customerNameSnapshot?: string | null;
   customerMobileSnapshot?: string | null;
   deliveryAddress?: string | null;
@@ -210,6 +211,7 @@ async function persistOrder(input: {
         total,
         couponCode,
         notes: notesParts.length ? notesParts.join("\n") : null,
+        scheduledFor: input.scheduledFor ?? null,
         idempotencyKey: input.idempotencyKey,
         paidAt: paid ? new Date() : null,
         items: {
@@ -348,6 +350,7 @@ export async function createOnlineOrder(input: {
   couponCode?: string | null;
   rewardId?: string | null;
   notes?: string | null;
+  scheduledFor?: Date | null;
   idempotencyKey: string;
 }) {
   if (input.channel === "DELIVERY" && !input.address?.trim()) throw new Error("Delivery address is required.");
@@ -362,6 +365,7 @@ export async function createOnlineOrder(input: {
     rewardId: input.rewardId,
     notes: input.notes,
     deliveryFee,
+    scheduledFor: input.scheduledFor ?? null,
     idempotencyKey: input.idempotencyKey,
     customerNameSnapshot: input.customerId ? null : input.customerName,
     customerMobileSnapshot: input.customerId ? null : input.customerMobile,

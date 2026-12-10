@@ -19,6 +19,8 @@ export function OrderClient({
   dict,
   customer,
   rewards,
+  scheduleDays,
+  timeSlots,
 }: {
   locale: string;
   dict: {
@@ -27,13 +29,19 @@ export function OrderClient({
     payment: string; payAtCounter: string; payJuice: string; placeOrder: string; confirmation: string;
     confirmationText: string; orderNo: string; whatsapp: string; continue: string; subtotal: string;
     discount: string; deliveryFee: string; total: string; coupon: string; apply: string; rewardSelect: string;
-    loginHint: string; paid: string;
+    loginHint: string; paid: string; scheduleFor: string; orderDate: string; pickTime: string;
+    scheduledFor: string; scheduleHint: string;
   };
   customer: { id: string; name: string; mobile: string; stampsBalance: number; pointsBalance: number } | null;
   rewards: RewardOption[];
+  scheduleDays: { value: string; label: string }[];
+  timeSlots: string[];
 }) {
   const [items, setItems] = useState<CartItem[]>([]);
   const [channel, setChannel] = useState<"PICKUP" | "DELIVERY">("PICKUP");
+  const [scheduled, setScheduled] = useState(false);
+  const [scheduleDay, setScheduleDay] = useState(scheduleDays[0]?.value ?? "");
+  const [scheduleTime, setScheduleTime] = useState("18:00");
   const [state, formAction, pending] = useActionState<CheckoutState, FormData>(placeOrderAction, {});
   const [idempotencyKey] = useState(() => (typeof crypto !== "undefined" ? crypto.randomUUID() : String(Date.now())));
 
@@ -76,6 +84,21 @@ export function OrderClient({
             <span className="text-ink/50">{dict.total}</span>
             <span className="font-bold">{formatMoney(outcome.total)}</span>
           </div>
+          {outcome.scheduledFor ? (
+            <div className="mt-2 flex justify-between">
+              <span className="text-ink/50">{dict.scheduledFor}</span>
+              <span className="font-semibold">
+                {new Intl.DateTimeFormat(locale, {
+                  timeZone: "Indian/Mauritius",
+                  weekday: "short",
+                  day: "numeric",
+                  month: "short",
+                  hour: "2-digit",
+                  minute: "2-digit",
+                }).format(new Date(outcome.scheduledFor))}
+              </span>
+            </div>
+          ) : null}
           {outcome.stampsEarned ? (
             <div className="mt-2 flex justify-between text-pomegranate">
               <span>Loyalty</span>
@@ -152,6 +175,7 @@ export function OrderClient({
         <h2 className="font-display text-xl font-semibold">{dict.checkout}</h2>
         <input type="hidden" name="locale" value={locale} />
         <input type="hidden" name="idempotencyKey" value={idempotencyKey} />
+        <input type="hidden" name="scheduledFor" value={scheduled ? `${scheduleDay}T${scheduleTime}` : ""} />
         <input type="hidden" name="items" value={JSON.stringify(items.map((i) => ({ productId: i.id, quantity: i.quantity })))} />
         <FormMessage error={state.error} />
 
@@ -207,6 +231,37 @@ export function OrderClient({
             <Textarea id="address" name="address" required placeholder="Street, area, landmark…" />
           </Field>
         ) : null}
+
+        <div className="rounded-2xl border border-ink/10 bg-white p-4">
+          <label className="flex cursor-pointer items-center gap-2.5 text-sm font-semibold">
+            <input
+              type="checkbox"
+              checked={scheduled}
+              onChange={(event) => setScheduled(event.target.checked)}
+              className="h-4 w-4 accent-pomegranate"
+            />
+            {dict.scheduleFor}
+          </label>
+          {scheduled ? (
+            <div className="mt-3 grid grid-cols-2 gap-3">
+              <Field label={dict.orderDate} htmlFor="scheduleDay">
+                <Select id="scheduleDay" value={scheduleDay} onChange={(event) => setScheduleDay(event.target.value)}>
+                  {scheduleDays.map((day) => (
+                    <option key={day.value} value={day.value}>{day.label}</option>
+                  ))}
+                </Select>
+              </Field>
+              <Field label={dict.pickTime} htmlFor="scheduleTime">
+                <Select id="scheduleTime" value={scheduleTime} onChange={(event) => setScheduleTime(event.target.value)}>
+                  {timeSlots.map((slot) => (
+                    <option key={slot} value={slot}>{slot}</option>
+                  ))}
+                </Select>
+              </Field>
+              <p className="col-span-2 text-xs text-ink/45">{dict.scheduleHint}</p>
+            </div>
+          ) : null}
+        </div>
 
         <Field label={dict.notes} htmlFor="notes">
           <Input id="notes" name="notes" placeholder="No onions, extra sauce…" />

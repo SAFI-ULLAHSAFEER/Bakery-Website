@@ -2,6 +2,7 @@
 
 import { type FormEvent, useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { BrowserQRCodeReader } from "@zxing/browser";
+import { QRCodeSVG } from "qrcode.react";
 import {
   Camera,
   Minus,
@@ -80,10 +81,12 @@ export function PosClient({
   branches,
   products,
   staffName,
+  registerUrls,
 }: {
   branches: { id: string; name: string; code: string }[];
   products: Product[];
   staffName: string;
+  registerUrls: Record<string, string>;
 }) {
   const [lookupState, setLookupState] = useState<PosLookupState>({});
   const [lookupPending, startLookup] = useTransition();
@@ -200,7 +203,18 @@ export function PosClient({
               {receipt.welcomeRewardCode ? <p className="mt-2 font-mono text-xs font-bold">Welcome reward: {receipt.welcomeRewardCode}</p> : null}
             </div>
           ) : null}
-          <div className="mt-6 flex gap-3">
+          {registerUrls[branchId] ? (
+            <div className="mt-4 flex items-center gap-3 rounded-2xl border border-dashed border-ink/15 p-3">
+              <QRCodeSVG value={registerUrls[branchId]} size={84} level="M" bgColor="#ffffff" fgColor="#1A1614" />
+              <div>
+                <p className="text-xs font-semibold">Join the loyalty club</p>
+                <p className="mt-0.5 text-[10px] leading-relaxed text-ink/45">
+                  Scan with a phone camera to earn stamps and points on every visit.
+                </p>
+              </div>
+            </div>
+          ) : null}
+          <div className="mt-6 flex gap-3 print:hidden">
             <button type="button" onClick={() => window.print()} className={buttonClass("outline", "md", "flex-1")}>
               <Printer className="h-4 w-4" /> Print
             </button>

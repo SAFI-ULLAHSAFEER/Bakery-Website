@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { getCurrentStaff } from "@/lib/auth/session";
+import { buildCounterRegisterUrl } from "@/lib/services/qr";
 import { PosClient } from "./pos-client";
 
 export const dynamic = "force-dynamic";
@@ -24,10 +25,16 @@ export default async function PosPage() {
     }),
   ]);
 
+  const origin = process.env.APP_URL ?? "http://localhost:3000";
+  const registerUrls = Object.fromEntries(
+    branches.map((branch) => [branch.id, buildCounterRegisterUrl(origin, branch.code)])
+  );
+
   return (
     <PosClient
       staffName={staff.name}
       branches={branches}
+      registerUrls={registerUrls}
       products={products.map((product) => ({
         id: product.id,
         name: product.nameEn,

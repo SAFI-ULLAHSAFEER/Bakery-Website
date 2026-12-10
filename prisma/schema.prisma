@@ -102,6 +102,11 @@ enum CampaignStatus {
   CANCELLED
 }
 
+enum CampaignRecurrence {
+  NONE
+  WEEKLY
+}
+
 enum NotificationStatus {
   QUEUED
   SENT
@@ -291,6 +296,7 @@ model Order {
   currency       String        @default("MUR")
   notes          String?
   couponCode     String?
+  scheduledFor   DateTime?
   idempotencyKey String?       @unique
   paidAt         DateTime?
   createdAt      DateTime      @default(now())
@@ -475,6 +481,8 @@ model Campaign {
   audience      String         @default("ALL")
   status        CampaignStatus @default(DRAFT)
   scheduledAt   DateTime?
+  recurrence    CampaignRecurrence @default(NONE)
+  lastRunOn     String?
   sentAt        DateTime?
   sentCount     Int            @default(0)
   createdById   String?

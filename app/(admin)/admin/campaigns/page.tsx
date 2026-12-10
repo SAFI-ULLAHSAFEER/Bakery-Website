@@ -33,14 +33,25 @@ export default async function AdminCampaignsPage() {
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div>
                   <p className="font-display text-lg font-semibold">{campaign.name}</p>
-                  <p className="text-xs text-ink/45">{campaign.channel} · audience {campaign.audience.replaceAll("_", " ").toLowerCase()}</p>
+                  <p className="text-xs text-ink/45">
+                    {campaign.channel} · audience {campaign.audience.replaceAll("_", " ").toLowerCase()}
+                    {campaign.recurrence === "WEEKLY" ? " · weekly Mon & Fri" : ""}
+                  </p>
                 </div>
                 <StatusBadge status={campaign.status} />
               </div>
               <p className="mt-2 rounded-xl bg-cream/70 p-3 text-xs leading-relaxed text-ink/70">{campaign.message}</p>
               <div className="mt-2 flex items-center justify-between gap-3 text-[11px] text-ink/40">
-                <span>{campaign.sentAt ? `Sent ${formatDateTime(campaign.sentAt)} · ${campaign.sentCount} messages` : "Draft — not sent"}</span>
-                {campaign.status === "DRAFT" ? (
+                <span>
+                  {campaign.status === "SCHEDULED"
+                    ? campaign.recurrence === "WEEKLY"
+                      ? `Recurring Mon & Fri${campaign.lastRunOn ? ` · last run ${campaign.lastRunOn} · ${campaign.sentCount} messages` : " · not run yet"}`
+                      : `Scheduled ${formatDateTime(campaign.scheduledAt)}`
+                    : campaign.sentAt
+                      ? `Sent ${formatDateTime(campaign.sentAt)} · ${campaign.sentCount} messages`
+                      : "Draft — not sent"}
+                </span>
+                {campaign.status === "DRAFT" || campaign.status === "SCHEDULED" ? (
                   <ActionForm action={sendCampaignAction} submitLabel="Send now" size="sm" className="min-w-28" confirm="Send this campaign to the audience?">
                     <input type="hidden" name="campaignId" value={campaign.id} />
                   </ActionForm>
@@ -52,7 +63,7 @@ export default async function AdminCampaignsPage() {
         </div>
       </div>
 
-      <ActionForm action={saveCampaignAction} submitLabel="Save draft" className="h-fit rounded-2xl border border-ink/10 bg-white/70 p-5">
+      <ActionForm action={saveCampaignAction} submitLabel="Save campaign" className="h-fit rounded-2xl border border-ink/10 bg-white/70 p-5">
         <h2 className="font-display text-xl font-semibold">New campaign</h2>
         <div className="mt-3 space-y-3">
           <Field label="Name" htmlFor="name"><Input id="name" name="name" placeholder="Weekend shawarma promo" required /></Field>
@@ -75,6 +86,17 @@ export default async function AdminCampaignsPage() {
           <Field label="Message" htmlFor="message" hint="Use the customer's name in your copy.">
             <Textarea id="message" name="message" placeholder="Hi! Fresh shawarma today — show this message for Rs 20 off." required />
           </Field>
+          <div className="grid grid-cols-2 gap-3">
+            <Field label="Schedule" htmlFor="recurrence" hint="Weekly sends automatically every Monday & Friday.">
+              <Select id="recurrence" name="recurrence" defaultValue="NONE">
+                <option value="NONE">One-time / draft</option>
+                <option value="WEEKLY">Weekly · Mon & Fri</option>
+              </Select>
+            </Field>
+            <Field label="One-time send at" htmlFor="scheduledAt" hint="Optional — ignored for weekly.">
+              <Input id="scheduledAt" name="scheduledAt" type="datetime-local" />
+            </Field>
+          </div>
         </div>
       </ActionForm>
     </div>
