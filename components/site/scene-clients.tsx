@@ -1,0 +1,38 @@
+"use client";
+
+/**
+ * Client-side wrappers for all Three.js 3D scenes.
+ * `ssr: false` is only valid inside Client Components — these wrappers
+ * allow Server Components (page.tsx, footer.tsx) to use them safely.
+ */
+import dynamic from "next/dynamic";
+
+export const HomeCinematicClient = dynamic(
+  () => import("@/components/site/home-cinematic").then(m => ({ default: m.HomeCinematic })),
+  { ssr: false }
+);
+
+export const ShawarmaStackClient = dynamic(
+  () => import("@/components/site/shawarma-assembly").then(m => ({ default: m.ShawarmaStack })),
+  { ssr: false }
+);
+
+export const HeroScene3DClient = dynamic(
+  () => import("@/components/site/laam-3d").then(m => ({ default: m.HeroScene3D })),
+  { ssr: false }
+);
+
+export const BuilderScene3DClient = dynamic(
+  () => import("@/components/site/laam-3d").then(m => ({ default: m.BuilderScene3D })),
+  { ssr: false }
+);
+
+export const DrinksScene3DClient = dynamic(
+  () => import("@/components/site/laam-3d").then(m => ({ default: m.DrinksScene3D })),
+  { ssr: false }
+);
+
+export const RainScene3DClient = dynamic(
+  () => import("@/components/site/laam-3d").then(m => ({ default: m.RainScene3D })),
+  { ssr: false }
+);

@@ -1,7 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import lazyLoad from "next/dynamic";
 import {
   ArrowUpRight,
   ChevronDown,
@@ -19,13 +18,13 @@ import { FALLBACK_PRODUCTS } from "@/lib/menu-fallback";
 import { SafeImage } from "@/components/site/safe-image";
 import { EdgeWave } from "@/components/site/edge-wave";
 import { BrandDoodles } from "@/components/site/brand-doodles";
-
-/* Heavy 3D / animation components — deferred so they never block LCP */
-const HomeCinematic  = lazyLoad(() => import("@/components/site/home-cinematic").then(m => ({ default: m.HomeCinematic })),   { ssr: false });
-const ShawarmaStack  = lazyLoad(() => import("@/components/site/shawarma-assembly").then(m => ({ default: m.ShawarmaStack })), { ssr: false });
-const HeroScene3D    = lazyLoad(() => import("@/components/site/laam-3d").then(m => ({ default: m.HeroScene3D })),             { ssr: false });
-const BuilderScene3D = lazyLoad(() => import("@/components/site/laam-3d").then(m => ({ default: m.BuilderScene3D })),          { ssr: false });
-const DrinksScene3D  = lazyLoad(() => import("@/components/site/laam-3d").then(m => ({ default: m.DrinksScene3D })),           { ssr: false });
+import {
+  HomeCinematicClient as HomeCinematic,
+  ShawarmaStackClient as ShawarmaStack,
+  HeroScene3DClient as HeroScene3D,
+  BuilderScene3DClient as BuilderScene3D,
+  DrinksScene3DClient as DrinksScene3D,
+} from "@/components/site/scene-clients";
 
 export const dynamic = "force-dynamic";
 
