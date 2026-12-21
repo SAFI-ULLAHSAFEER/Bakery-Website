@@ -18,7 +18,7 @@ export function TrackAutoRefresh({ label }: { label: string }) {
       onClick={() => router.refresh()}
       title={label}
       aria-label={label}
-      className="flex shrink-0 items-center gap-2 rounded-full border border-ink/15 bg-white/70 px-3 py-2 text-[11px] font-semibold text-ink/60 hover:bg-white"
+      className="flex shrink-0 items-center gap-2 rounded-full border border-laam-sand/25 bg-navy/60 px-3 py-2 text-[10px] font-bold uppercase tracking-[0.16em] text-laam-sand/60 transition hover:border-laam-sand/50 hover:text-laam-sand"
     >
       <RefreshCw className="h-3.5 w-3.5" />
       <span className="hidden sm:inline">{label}</span>

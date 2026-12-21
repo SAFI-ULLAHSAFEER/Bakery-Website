@@ -209,6 +209,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
          ===================================================================== */}
       <section
         id="story"
+        data-topas-bg="#F4ECE0"
         className="relative isolate overflow-hidden bg-navy px-4 py-20 sm:px-8 sm:py-28"
       >
         <div className="relative mx-auto max-w-4xl">
@@ -273,7 +274,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       {/* =====================================================================
           03 — BUILD (#build) — Pinned scroll-driven ShawarmaStack
          ===================================================================== */}
-      <section id="build" data-laam-build className="relative isolate overflow-hidden bg-navy">
+      <section id="build" data-laam-build data-topas-bg="#121d36" className="relative isolate overflow-hidden bg-navy">
         <div
           data-laam-build-inner
           className="flex min-h-[100svh] flex-col justify-center px-4 py-16 sm:px-8 lg:py-14"
@@ -326,7 +327,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       {/* =====================================================================
           04 — MENU (#menu) — Pinned horizontal favorites gallery (6 dishes)
          ===================================================================== */}
-      <section id="menu" data-laam-gallery className="relative isolate overflow-hidden bg-navy">
+      <section id="menu" data-laam-gallery data-topas-bg="#1A2948" className="relative isolate overflow-hidden bg-navy">
         <div
           data-laam-gallery-pin
           className="flex min-h-[100svh] flex-col justify-center overflow-hidden py-16 lg:py-0"
@@ -489,7 +490,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       {/* =====================================================================
           06 — VISIT & HOURS (#visit)
          ===================================================================== */}
-      <section id="visit" className="relative isolate overflow-hidden bg-slate-navy text-laam-cream">
+      <section id="visit" data-topas-bg="#14223D" className="relative isolate overflow-hidden bg-slate-navy text-laam-cream">
         <div className="relative mx-auto grid max-w-[84rem] items-center gap-12 px-4 py-20 sm:px-8 sm:py-28 lg:grid-cols-2">
           <div className="relative z-10">
             <p className="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.28em] text-laam-sand">

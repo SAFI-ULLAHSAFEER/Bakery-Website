@@ -11,6 +11,7 @@ import { SmoothScroll } from "@/components/site/smooth-scroll";
 import { CustomCursor } from "@/components/site/custom-cursor";
 import { SiteIntro } from "@/components/site/site-intro";
 import { PageCurtain } from "@/components/site/page-curtain";
+import { TopasMotion } from "@/components/site/topas-motion";
 
 export default async function PublicLayout({
   children,
@@ -28,6 +29,7 @@ export default async function PublicLayout({
     <div className="public-shell flex min-h-dvh flex-col">
       <MotionEffects />
       <EditorialMotion />
+      <TopasMotion />
       <PageSignatures />
       <SmoothScroll />
       <CustomCursor />

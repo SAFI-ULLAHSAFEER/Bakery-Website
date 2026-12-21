@@ -1,4 +1,4 @@
-@import "tailwindcss";
+﻿@import "tailwindcss";
 
 @theme {
   /* LAAM Brand Palette (sampled directly from uploaded LAAM logo) */
@@ -562,7 +562,7 @@ html.ed-armed [data-ed-media] {
   }
 }
 
-/* Product cards — editorial hover + staggered entrance */
+/* Product cards â€” editorial hover + staggered entrance */
 .product-title {
   background-image: linear-gradient(currentColor, currentColor);
   background-repeat: no-repeat;
@@ -636,7 +636,7 @@ html.ed-armed [data-ed-media] {
     linear-gradient(270deg, rgba(18, 29, 54, 0.94), rgba(18, 29, 54, 0.25) 62%, rgba(18, 29, 54, 0.04));
 }
 
-/* Custom cursor — fine pointers only */
+/* Custom cursor â€” fine pointers only */
 .cursor-layer {
   display: none;
 }
@@ -1813,7 +1813,7 @@ html.intro-lock body {
 
 
 /* ==========================================================================
-   LAAM — Bar Topas-inspired animated poster system
+   LAAM â€” Bar Topas-inspired animated poster system
    Exact shop navy: #1A2948 | Warm sand/gold: #D8C0A0 | Cream: #F4ECE0
    ========================================================================== */
 
@@ -2264,4 +2264,305 @@ html.laam-marquee-gsap .laam-names-track {
 .def-word {
   display: inline;
   transition: opacity 0.2s linear;
+}
+
+/* =====================================================================
+   BAR-TOPAS.CH SIGNATURE ANIMATION SYSTEM
+   ===================================================================== */
+
+/* ── Skew sections ───────────────────────────────────────────────────── */
+[data-topas-skew] {
+  will-change: transform;
+  transform-origin: center center;
+}
+
+/* ── Kinetic drifting BG text ─────────────────────────────────────────── */
+[data-topas-kinetic] {
+  will-change: transform;
+  user-select: none;
+  pointer-events: none;
+}
+
+/* ── Header scrolled state ────────────────────────────────────────────── */
+header.header-scrolled > div {
+  /* tighten the pill containers slightly when scrolled */
+  --header-blur: blur(18px);
+}
+
+header.header-scrolled nav {
+  background: rgba(26, 41, 72, 0.96) !important;
+  backdrop-filter: blur(18px);
+  border-color: rgba(216, 192, 160, 0.55) !important;
+}
+
+/* ── Topas tilt cards ─────────────────────────────────────────────────── */
+[data-topas-tilt] {
+  transform:
+    perspective(900px)
+    rotateX(var(--topas-rx, 0deg))
+    rotateY(var(--topas-ry, 0deg));
+  transition: box-shadow 0.3s ease;
+  will-change: transform;
+}
+
+/* ── Grain / noise overlay ────────────────────────────────────────────── */
+.topas-grain {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.045'/%3E%3C/svg%3E");
+  background-size: 180px 180px;
+  mix-blend-mode: overlay;
+  opacity: 0.55;
+}
+
+/* ── Count-up numbers ─────────────────────────────────────────────────── */
+[data-topas-count] {
+  font-variant-numeric: tabular-nums;
+  display: inline-block;
+}
+
+/* ── Topas floating label ─────────────────────────────────────────────── */
+[data-topas-label] {
+  display: inline-block;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.44em;
+  text-transform: uppercase;
+}
+
+/* ── Section slide entrance ───────────────────────────────────────────── */
+[data-topas-section] {
+  will-change: transform, opacity;
+}
+
+/* ── Topas horizontal slide ───────────────────────────────────────────── */
+[data-topas-slide] {
+  will-change: transform, opacity;
+}
+
+/* ── Topas scale reveal ───────────────────────────────────────────────── */
+[data-topas-scale] {
+  will-change: transform, opacity;
+}
+
+/* ── Topas iris clip-path reveal ──────────────────────────────────────── */
+[data-topas-iris] {
+  will-change: clip-path;
+}
+
+/* ── Topas stagger cards ──────────────────────────────────────────────── */
+[data-topas-cards] > * {
+  will-change: transform, opacity;
+}
+
+/* ── Large tilted section number badge ───────────────────────────────── */
+.topas-num-badge {
+  font-family: var(--font-poster);
+  font-weight: 900;
+  line-height: 0.82;
+  letter-spacing: -0.04em;
+  color: transparent;
+  -webkit-text-stroke: 1.5px rgba(216, 192, 160, 0.4);
+  user-select: none;
+  pointer-events: none;
+}
+
+/* ── Smooth section entrance line ────────────────────────────────────── */
+.topas-line-reveal {
+  display: block;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--color-laam-sand), transparent);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+.topas-line-reveal.revealed {
+  transform: scaleX(1);
+  transition: transform 1.1s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* ── Topas scroll indicator text rotation ────────────────────────────── */
+.topas-scroll-hint {
+  writing-mode: vertical-lr;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--color-laam-sand);
+  opacity: 0.65;
+  animation: topas-scroll-hint-pulse 2.4s ease-in-out infinite;
+}
+
+@keyframes topas-scroll-hint-pulse {
+  0%, 100% { opacity: 0.4; transform: translateY(0); }
+  50% { opacity: 0.75; transform: translateY(6px); }
+}
+
+/* ── Progress/scan line in cart (order-ticket) ───────────────────────── */
+.order-scan {
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent 0%, var(--color-gold) 50%, transparent 100%);
+  box-shadow: 0 0 10px 2px rgba(214, 162, 58, 0.5);
+  pointer-events: none;
+  z-index: 10;
+}
+
+/* ── Laam build step pills ────────────────────────────────────────────── */
+.laam-build-step {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  transition: all 0.3s ease;
+}
+
+.laam-build-step.is-active {
+  background: rgba(216, 192, 160, 0.18) !important;
+  border-color: rgba(216, 192, 160, 0.55) !important;
+  color: var(--color-laam-cream);
+}
+
+.laam-build-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 1.5rem;
+  width: 1.5rem;
+  border-radius: 9999px;
+  background: rgba(216, 192, 160, 0.14);
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: var(--color-laam-sand);
+}
+
+.laam-build-step.is-active .laam-build-num {
+  background: var(--color-laam-sand);
+  color: var(--color-navy-deep);
+}
+
+.laam-build-progress {
+  height: 2px;
+  width: 100%;
+  overflow: hidden;
+  border-radius: 9999px;
+  background: rgba(216, 192, 160, 0.14);
+}
+
+.laam-build-progress-fill {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, var(--color-laam-sand), var(--color-laam-cream));
+  transform: scaleX(0.05);
+  transform-origin: left;
+  border-radius: 9999px;
+  will-change: transform;
+}
+
+/* ── Topas stamp-card outline type ────────────────────────────────────── */
+.laam-outline {
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(216, 192, 160, 0.28);
+}
+
+/* ── Page transition curtain ──────────────────────────────────────────── */
+.page-curtain {
+  position: fixed;
+  inset: 0;
+  z-index: 110;
+  display: none;
+  place-items: center;
+  background: var(--color-navy);
+  overflow: hidden;
+}
+
+.page-curtain-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.page-curtain-mark {
+  width: 3.4rem;
+  height: 3.4rem;
+  border-radius: 9999px;
+  overflow: hidden;
+  border: 2px solid var(--color-laam-sand);
+  display: block;
+}
+
+.page-curtain-name {
+  font-family: var(--font-poster);
+  font-size: 1.5rem;
+  font-weight: 900;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--color-laam-cream);
+}
+
+.page-curtain-line {
+  display: block;
+  height: 1.5px;
+  width: 2.4rem;
+  background: var(--color-laam-sand);
+  border-radius: 9999px;
+}
+
+/* ── Stamp card postage style ─────────────────────────────────────────── */
+.stamp-card-outer {
+  position: relative;
+  padding: 2px;
+}
+
+.stamp-card-frame {
+  border-radius: 1rem;
+  border: 2px solid rgba(26, 41, 72, 0.14);
+  background: var(--color-laam-cream);
+  padding: 2.5rem;
+  box-shadow:
+    0 36px 72px -36px rgba(10, 16, 34, 0.18),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.85);
+}
+
+/* ── Topas stamp badge ornament ───────────────────────────────────────── */
+.topas-stamp-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  border: 1.5px solid currentColor;
+  padding: 0.25rem 0.75rem;
+  font-family: var(--font-poster);
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* ── Reduced motion safety ────────────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  [data-topas-skew],
+  [data-topas-kinetic],
+  [data-topas-section],
+  [data-topas-slide],
+  [data-topas-scale],
+  [data-topas-iris],
+  [data-topas-cards] > *,
+  [data-topas-label] {
+    transform: none !important;
+    opacity: 1 !important;
+    clip-path: none !important;
+  }
+
+  .topas-scroll-hint {
+    animation: none;
+  }
+
+  header.header-scrolled nav {
+    backdrop-filter: none;
+  }
 }
