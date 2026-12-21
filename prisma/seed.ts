@@ -161,7 +161,7 @@ async function main() {
   const main = await prisma.branch.create({
     data: {
       code: "PL01",
-      name: "Bab-AlYemen — Port Louis",
+      name: "LAAM — Port Louis",
       address: "Plaine Verte, Port Louis, Mauritius",
       phone: "+230 5812 3456",
       timezone: "Indian/Mauritius",
@@ -175,7 +175,7 @@ async function main() {
   await prisma.branch.create({
     data: {
       code: "CP02",
-      name: "Bab-AlYemen — Expansion (planned)",
+      name: "LAAM — Expansion (planned)",
       address: "Location to be confirmed, Mauritius",
       phone: "+230 5812 3456",
       timezone: "Indian/Mauritius",
@@ -188,7 +188,7 @@ async function main() {
   const hash = await bcrypt.hash("Owner#2026", 10);
   const owner = await prisma.staffUser.create({
     data: {
-      email: "owner@babalyemen.mu",
+      email: "owner@laam.mu",
       phone: "+230 5812 3456",
       name: "Loai Ismail Jaffar",
       passwordHash: hash,
@@ -199,7 +199,7 @@ async function main() {
   });
   const staff = await prisma.staffUser.create({
     data: {
-      email: "staff@babalyemen.mu",
+      email: "staff@laam.mu",
       phone: "+230 5812 3457",
       name: "Aisha Currimjee",
       passwordHash: await bcrypt.hash("Staff#2026", 10),
@@ -223,7 +223,7 @@ async function main() {
   await prisma.setting.createMany({
     data: [
       { key: "loyalty", value: loyaltySettings },
-      { key: "business", value: { name: "Shawarma Bab-AlYemen", city: "Port Louis", country: "Mauritius", currency: "MUR", phone: "+230 5786 2535", email: "loaijaffar@yahoo.com" } },
+      { key: "business", value: { name: "LAAM Shawarma & Falafel", city: "Port Louis", country: "Mauritius", currency: "MUR", phone: "+230 5786 2535", email: "loaijaffar@yahoo.com" } },
     ],
   });
 

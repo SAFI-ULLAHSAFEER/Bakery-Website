@@ -27,18 +27,7 @@ export default async function StaffLoginPage() {
             <StaffLoginForm />
           </div>
         </div>
-        <div className="mt-4 rounded-2xl border border-dashed border-ink/15 bg-white/50 p-4 text-xs leading-relaxed text-ink/65">
-          <p className="font-semibold text-ink/60">Two kinds of login</p>
-          <p className="mt-1">
-            <span className="font-semibold text-ink/70">Owner</span> sees the dashboard, customers, rewards and reports.
-          </p>
-          <p>
-            <span className="font-semibold text-ink/70">Staff</span> sees the till only — perfect for daily sales.
-          </p>
-          <p className="mt-2 font-semibold text-ink/60">Demo accounts</p>
-          <p className="mt-1 font-mono">owner@laam.mu · Owner#2026</p>
-          <p className="font-mono">staff@laam.mu · Staff#2026</p>
-        </div>
+
       </div>
     </div>
   );
