@@ -1,10 +1,12 @@
 import Image from "next/image";
 import Link from "next/link";
+import dynamic from "next/dynamic";
 import { ArrowUpRight, MessageCircle, MapPin, Phone } from "lucide-react";
 import { buildWhatsAppLink } from "@/lib/providers";
 import { LanguageSwitcher } from "@/components/site/language-switcher";
-import { RainScene3D } from "@/components/site/laam-3d";
 import type { Dictionary, Locale } from "@/lib/i18n";
+
+const RainScene3D = dynamic(() => import("@/components/site/laam-3d").then(m => ({ default: m.RainScene3D })), { ssr: false });
 
 export function SiteFooter({ locale, dict }: { locale: Locale; dict: Dictionary }) {
   return (

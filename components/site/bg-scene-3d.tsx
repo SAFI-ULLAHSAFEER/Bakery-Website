@@ -40,7 +40,14 @@ export function BgScene3D() {
     let raf = 0;
     let cleanup = () => {};
 
-    import("three").then((THREE) => {
+    /* Defer behind idle callback so Three.js never competes with LCP */
+    const idleCb = "requestIdleCallback" in window
+      ? window.requestIdleCallback
+      : (cb: () => void) => window.setTimeout(cb, 300);
+
+    const idleId = (idleCb as (cb: () => void, opts?: { timeout: number }) => number)(
+      () => {
+        import("three").then((THREE) => {
       if (disposed) return;
 
       /* ── Renderer ── */
@@ -277,11 +284,17 @@ export function BgScene3D() {
         wrapTex.dispose(); khubzTex.dispose();
         renderer.dispose();
       };
-    });
+        });
+      },
+      { timeout: 2000 },
+    );
 
     return () => {
       disposed = true;
       window.cancelAnimationFrame(raf);
+      if ("cancelIdleCallback" in window) {
+        window.cancelIdleCallback(idleId as number);
+      }
       cleanup();
     };
   // eslint-disable-next-line react-hooks/exhaustive-deps
