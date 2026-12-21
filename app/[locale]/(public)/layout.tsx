@@ -15,9 +15,8 @@ import {
   PageCurtainClient,
   BgScene3DClient,
   RichMotionClient,
-  BgParticlesClient,
-  BgLiveClient,
   SectionBgAnimatorClient,
+  LiveKitchenMotionClient,
 } from "@/components/site/layout-clients";
 
 export default async function PublicLayout({
@@ -36,12 +35,14 @@ export default async function PublicLayout({
     <div className="public-shell flex min-h-dvh flex-col">
       {/* Fixed 3D background canvas — z-index 0, always behind everything */}
       <BgScene3DClient />
-      {/* All motion/animation controllers */}
+
+      {/* Motion controllers — order matters: base → editorial → topas → kitchen */}
       <MotionEffectsClient />
       <EditorialMotionClient />
       <TopasMotionClient />
       <RichMotionClient />
       <SectionBgAnimatorClient />
+      <LiveKitchenMotionClient />
       <PageSignaturesClient />
       <SmoothScrollClient />
       <CustomCursorClient />

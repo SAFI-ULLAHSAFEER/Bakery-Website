@@ -82,3 +82,8 @@ export const SectionBgAnimatorClient = dynamic(
   () => import("@/components/site/section-bg-animator").then(m => ({ default: m.SectionBgAnimator })),
   { ssr: false }
 );
+
+export const LiveKitchenMotionClient = dynamic(
+  () => import("@/components/site/live-kitchen-motion").then(m => ({ default: m.LiveKitchenMotion })),
+  { ssr: false }
+);

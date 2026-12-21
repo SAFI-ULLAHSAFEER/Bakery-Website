@@ -3291,3 +3291,192 @@ canvas[style*="zIndex: 0"],
 canvas[style*="z-index: 0"] {
   pointer-events: none !important;
 }
+
+/* ============================================================
+   LIVE KITCHEN MOTION — real restaurant animation styles
+   ============================================================ */
+
+/* ── 1. Steam wisps ── */
+.lkm-steam {
+  position: absolute;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+/* ── 3. Plate drop — card ready state ── */
+.product-card {
+  will-change: transform, opacity;
+}
+
+/* ── 5. Heat shimmer ── */
+.lkm-heat-shimmer {
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+/* ── 10. Gallery card 3D tilt via CSS vars ── */
+[data-laam-gallery-card] {
+  --card-rx: 0deg;
+  --card-ry: 0deg;
+  --card-shadow: 0;
+  transform: perspective(900px) rotateX(var(--card-rx)) rotateY(var(--card-ry));
+  box-shadow:
+    0 32px 70px -30px rgba(4,8,18,0.95),
+    0 0 0 calc(var(--card-shadow) * 1.5px) rgba(216,192,160,0.35);
+  transition: box-shadow 0.3s ease;
+  will-change: transform;
+}
+
+/* ── Celebrate confetti bits ── */
+.celebrate-bit {
+  position: fixed;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+/* ── Sizzle cursor drops ── */
+.lkm-sizzle-drop {
+  position: fixed;
+  pointer-events: none;
+  border-radius: 50%;
+  will-change: transform, opacity;
+}
+
+/* ── Product card steam area ── */
+.product-card .relative {
+  overflow: hidden;
+}
+
+/* ── Sauce drizzle SVG in hero ── */
+[data-laam-hero-title] > svg {
+  overflow: visible;
+  pointer-events: none;
+}
+
+/* ── Build step number stamp animation ── */
+.laam-build-num {
+  display: inline-block;
+  will-change: transform, color;
+  transform-origin: center;
+}
+
+/* ── YALLA neon flicker ── */
+[data-laam-end-big] {
+  will-change: opacity;
+}
+
+/* ── Order confirmed celebration ── */
+[data-celebrate-scope] {
+  position: relative;
+  overflow: visible;
+}
+
+/* ── Price tag receipt roll ── */
+[data-price-roll] {
+  will-change: clip-path, transform;
+}
+
+/* ── Menu story cinematic chapters — image transition ── */
+[data-story-media] {
+  transition: filter 0.3s ease;
+}
+
+[data-story-media]:hover img {
+  filter: brightness(1.08) saturate(1.1);
+}
+
+/* ── Add to cart — feedback ring ── */
+button[class*="group"]:active {
+  transform: scale(0.96);
+  transition: transform 0.08s ease;
+}
+
+/* ── Hero orbit cards — depth shadow pulse ── */
+@keyframes orbitDepth {
+  0%, 100% {
+    box-shadow:
+      0 20px 40px -18px rgba(6,10,22,0.9),
+      0 0 0 2px rgba(216,192,160,0.85);
+  }
+  50% {
+    box-shadow:
+      0 28px 60px -18px rgba(6,10,22,0.95),
+      0 0 0 2px rgba(216,192,160,0.4),
+      0 0 22px 4px rgba(216,192,160,0.18);
+  }
+}
+
+[data-laam-orbit] {
+  animation: orbitDepth 4s ease-in-out infinite;
+}
+[data-laam-orbit]:nth-child(2) { animation-delay: 1s; }
+[data-laam-orbit]:nth-child(3) { animation-delay: 2s; }
+[data-laam-orbit]:nth-child(4) { animation-delay: 3s; }
+
+/* ── Sizzle ring ── */
+@keyframes sizzleRing {
+  from { transform: scale(1); opacity: 0.8; }
+  to   { transform: scale(3); opacity: 0; }
+}
+
+/* ── Page transition curtain — kitchen reveal ── */
+.page-curtain {
+  background: linear-gradient(
+    160deg,
+    #1a2948 0%,
+    #121d36 55%,
+    #1a2948 100%
+  );
+}
+
+/* ── Cart icon pulse when item added ── */
+@keyframes cartPop {
+  0%   { transform: scale(1); }
+  35%  { transform: scale(1.35) rotate(-8deg); }
+  65%  { transform: scale(0.92) rotate(4deg); }
+  100% { transform: scale(1) rotate(0deg); }
+}
+
+[data-cart-icon-anim] {
+  animation: cartPop 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* ── Fly-to-cart trail ── */
+.fly-to-cart-img {
+  position: fixed;
+  pointer-events: none;
+  z-index: 9999;
+  border-radius: 50%;
+  will-change: transform, opacity;
+}
+
+/* ── Ingredient hover glow on product cards ── */
+.product-card:hover {
+  --shadow-card: 0 24px 60px -24px rgba(10,16,30,0.55);
+  box-shadow:
+    var(--shadow-card),
+    0 0 0 1.5px rgba(216,192,160,0.35),
+    inset 0 0 0 1px rgba(250,245,236,0.8);
+}
+
+/* ── Menu nav links — underline draw ── */
+.nav-link::after {
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(216,192,160,0.9) 35%,
+    rgba(169,134,87,0.9) 65%,
+    transparent
+  );
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lkm-steam,
+  .lkm-heat-shimmer,
+  [data-laam-orbit],
+  [data-laam-end-big],
+  [data-price-roll] {
+    animation: none !important;
+    will-change: auto !important;
+  }
+}
