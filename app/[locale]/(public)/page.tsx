@@ -18,6 +18,7 @@ import { formatMoney } from "@/lib/money";
 import { FALLBACK_PRODUCTS } from "@/lib/menu-fallback";
 import { SafeImage } from "@/components/site/safe-image";
 import { EdgeWave } from "@/components/site/edge-wave";
+import { BrandDoodles } from "@/components/site/brand-doodles";
 
 /* Heavy 3D / animation components — deferred so they never block LCP */
 const HomeCinematic  = lazyLoad(() => import("@/components/site/home-cinematic").then(m => ({ default: m.HomeCinematic })),   { ssr: false });
@@ -218,11 +219,12 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         data-topas-bg="#F4ECE0"
         className="relative isolate overflow-hidden bg-navy px-4 py-20 sm:px-8 sm:py-28"
       >
+        <BrandDoodles variant="navy" />
         <div className="relative mx-auto max-w-4xl">
           <div
             data-laam-float="42"
             data-laam-rot="-7"
-            className="absolute -start-10 -top-8 z-10 hidden w-44 overflow-hidden rounded-2xl border-4 border-laam-cream bg-navy shadow-[0_28px_60px_-24px_rgba(6,10,22,0.9)] lg:block xl:-start-24 xl:w-52"
+            className="absolute -start-10 -top-8 z-10 hidden w-44 overflow-hidden rounded-2xl border-4 border-laam-cream bg-navy shadow-[0_28px_60px_-24px_rgba(6,10,22,0.9)] xl:block xl:-start-24 xl:w-52"
           >
             <div className="relative aspect-[4/5]">
               <SafeImage src="/brand/products/mixed-shawarma.webp" alt="LAAM Shawarma" sizes="208px" />
@@ -232,7 +234,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
           <div
             data-laam-float="-36"
             data-laam-rot="6"
-            className="absolute -bottom-10 -end-10 z-10 hidden w-44 overflow-hidden rounded-2xl border-4 border-laam-cream bg-navy shadow-[0_28px_60px_-24px_rgba(6,10,22,0.9)] lg:block xl:-end-24 xl:w-52"
+            className="absolute -bottom-10 -end-10 z-10 hidden w-44 overflow-hidden rounded-2xl border-4 border-laam-cream bg-navy shadow-[0_28px_60px_-24px_rgba(6,10,22,0.9)] xl:block xl:-end-24 xl:w-52"
           >
             <div className="relative aspect-[4/5]">
               <SafeImage src="/brand/products/falafel-wrap.webp" alt="LAAM Falafel" sizes="208px" />
@@ -422,7 +424,8 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       {/* =====================================================================
           05 — DUO SPLIT-WIPE MOMENT (Warm Cream #F4ECE0)
          ===================================================================== */}
-      <section className="relative isolate overflow-hidden bg-laam-cream px-4 py-20 text-navy sm:px-8 sm:py-28">
+      <section className="relative isolate overflow-hidden overflow-x-hidden bg-laam-cream px-4 py-20 text-navy sm:px-8 sm:py-28">
+        <BrandDoodles variant="cream" />
         <div className="mx-auto max-w-5xl">
           <div className="text-center">
             <h2
@@ -440,7 +443,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
             </p>
           </div>
 
-          <div data-laam-duo className="mt-12 sm:mt-16">
+          <div data-laam-duo className="mt-12 overflow-x-hidden sm:mt-16">
             <div data-laam-duo-pin className="duo-stage">
               <div className="duo-layer">
                 <SafeImage

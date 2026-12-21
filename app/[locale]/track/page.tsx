@@ -126,14 +126,14 @@ export default async function TrackPage({
           {/* Order meta pill */}
           <div className="mx-6 mb-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-laam-sand/15 bg-navy/60 px-5 py-3.5 sm:mx-8">
             <div>
-              <p className="text-[9px] font-bold uppercase tracking-[0.22em] text-laam-sand/55">
+              <p className="text-[9px] font-bold uppercase tracking-[0.22em] text-laam-sand/80">
                 {dict.track.order}
               </p>
               <p className="mt-0.5 font-mono text-lg font-bold text-laam-cream">{order.orderNo}</p>
             </div>
             <div className="text-end">
-              <p className="text-[9px] text-laam-sand/55">{dict.track.placed}</p>
-              <p className="mt-0.5 text-sm font-semibold text-laam-cream/85">
+              <p className="text-[9px] text-laam-sand/80">{dict.track.placed}</p>
+              <p className="mt-0.5 text-sm font-semibold text-laam-cream">
                 {timeFormat.format(order.paidAt ?? order.createdAt)}
               </p>
             </div>
@@ -188,14 +188,14 @@ export default async function TrackPage({
                       {step.label}
                     </p>
                     {step.time ? (
-                      <p className="mt-0.5 text-xs text-laam-sand/55">
+                      <p className="mt-0.5 text-xs text-laam-sand/80">
                         {timeFormat.format(step.time)}
                       </p>
                     ) : done ? null : (
-                      <p className="mt-0.5 text-xs text-laam-cream/20">—</p>
+                      <p className="mt-0.5 text-xs text-laam-cream/60">—</p>
                     )}
                     {isNow && (
-                      <p className="mt-1 text-xs text-laam-sand/70">{statusHint}</p>
+                      <p className="mt-1 text-xs text-laam-sand/80">{statusHint}</p>
                     )}
                   </div>
                 </li>
@@ -211,13 +211,13 @@ export default async function TrackPage({
 
           {/* Items */}
           <div className="mx-6 mb-6 rounded-2xl border border-laam-sand/15 bg-navy/50 p-4 sm:mx-8">
-            <p className="text-[9px] font-bold uppercase tracking-[0.22em] text-laam-sand/55">
+            <p className="text-[9px] font-bold uppercase tracking-[0.22em] text-laam-sand/80">
               {dict.track.items}
             </p>
             <ul className="mt-3 space-y-2 text-sm">
               {order.items.map((item) => (
                 <li key={item.id} className="flex justify-between gap-3 border-b border-laam-sand/10 pb-2 last:border-0 last:pb-0">
-                  <span className="min-w-0 truncate text-laam-cream/80">
+                  <span className="min-w-0 truncate text-laam-cream">
                     {item.quantity}× {item.nameSnapshot}
                   </span>
                   <span className="font-semibold text-laam-cream">{formatMoney(Number(item.lineTotal))}</span>

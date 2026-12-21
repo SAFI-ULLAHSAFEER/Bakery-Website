@@ -15,7 +15,7 @@ export function LanguageSwitcher({ locale, className }: { locale: Locale; classN
   }
 
   return (
-    <div className={cn("flex items-center gap-0.5 rounded-full border border-laam-sand/25 bg-white/60 p-1", className)}>
+    <div className={cn("flex items-center gap-0.5 rounded-full border border-ink/20 bg-white/80 p-1", className)}>
       {locales.map((l) => {
         const next = [...segments];
         next[0] = l;
@@ -27,7 +27,7 @@ export function LanguageSwitcher({ locale, className }: { locale: Locale; classN
               "rounded-full px-3 py-1.5 text-[11px] font-bold uppercase tracking-wide transition",
               l === locale
                 ? "bg-laam-sand text-navy-deep"
-                : "text-current opacity-65 hover:opacity-100"
+                : "text-ink/70 hover:text-ink hover:bg-ink/5"
             )}
             aria-current={l === locale ? "true" : undefined}
             title={localeLabels[l]}

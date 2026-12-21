@@ -151,12 +151,14 @@ export function MenuBrowser({
       setQuery("");
     });
     window.setTimeout(() => {
-      const card = document.querySelector<HTMLElement>(`[data-product-id="${pick.id}"]`);
-      if (!card) return;
-      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      card.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "center" });
-      card.classList.add("card-spotlight");
-      window.setTimeout(() => card.classList.remove("card-spotlight"), 2000);
+      requestAnimationFrame(() => {
+        const card = document.querySelector<HTMLElement>(`[data-product-id="${pick.id}"]`);
+        if (!card) return;
+        const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        card.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "center" });
+        card.classList.add("card-spotlight");
+        window.setTimeout(() => card.classList.remove("card-spotlight"), 2000);
+      });
     }, 420);
   };
 
@@ -220,7 +222,7 @@ export function MenuBrowser({
       {filtered.length ? (
         <div
           ref={gridRef}
-          className="menu-grid grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3 xl:grid-cols-4"
+          className="menu-grid grid min-h-[480px] grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3 xl:grid-cols-4"
         >
           {filtered.map((product, index) => (
             <ProductCard

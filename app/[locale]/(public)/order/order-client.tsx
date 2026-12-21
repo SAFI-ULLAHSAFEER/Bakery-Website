@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { useActionState } from "react";
 import { Minus, Plus, ShoppingBag } from "lucide-react";
@@ -17,69 +18,16 @@ import { cn } from "@/lib/utils";
 
 type RewardOption = { id: string; name: string; code: string };
 
-/** Slight rotation per slot so slips look hand-stacked in a basket */
-const SLIP_ROTATIONS = [-2, 1.5, -1, 2.5, -1.5, 1, -2.5];
+/** Slip rotations — all zero for clean, straight cards */
+const SLIP_ROTATIONS = [0, 0, 0, 0, 0, 0, 0];
 
-/** Wicker basket SVG — decorative bottom of the basket section */
-function BasketSVG() {
+/** Warm gradient divider replacing the wicker basket SVG */
+function BasketDivider() {
   return (
-    <svg
-      viewBox="0 0 600 90"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-      aria-hidden
-      className="pointer-events-none w-full select-none"
-    >
-      {/* basket body */}
-      <path
-        d="M10 30 Q300 10 590 30 L570 85 Q300 70 30 85 Z"
-        fill="#c9a97a"
-        opacity="0.18"
-      />
-      {/* horizontal weave lines */}
-      {[38, 52, 66, 80].map((y) => (
-        <line
-          key={y}
-          x1="28"
-          y1={y}
-          x2="572"
-          y2={y}
-          stroke="#a07840"
-          strokeWidth="1.4"
-          strokeDasharray="8 6"
-          opacity="0.5"
-        />
-      ))}
-      {/* vertical weave lines */}
-      {Array.from({ length: 24 }, (_, i) => 32 + i * 23).map((x) => (
-        <line
-          key={x}
-          x1={x}
-          y1="30"
-          x2={x - 4}
-          y2="84"
-          stroke="#a07840"
-          strokeWidth="1"
-          opacity="0.35"
-        />
-      ))}
-      {/* top rim */}
-      <path
-        d="M10 30 Q300 10 590 30"
-        stroke="#c9a97a"
-        strokeWidth="3"
-        strokeLinecap="round"
-        opacity="0.7"
-      />
-      {/* bottom rim */}
-      <path
-        d="M30 84 Q300 70 570 84"
-        stroke="#a07840"
-        strokeWidth="2"
-        strokeLinecap="round"
-        opacity="0.5"
-      />
-    </svg>
+    <div className="mt-2">
+      <div className="h-px w-full bg-gradient-to-r from-transparent via-gold/40 to-transparent" />
+      <p className="mt-1 text-center text-[10px] font-bold uppercase tracking-widest text-ink/35">Your Basket</p>
+    </div>
   );
 }
 
@@ -114,6 +62,23 @@ function BasketSlip({
       className="relative rounded-2xl border border-gold/30 bg-laam-cream px-4 py-3 shadow-[0_4px_18px_-6px_rgba(10,16,30,0.18)] transition-shadow"
     >
       <div className="flex items-center gap-3">
+        {/* thumbnail */}
+        <div className="h-12 w-12 shrink-0 overflow-hidden rounded-xl bg-sand border border-ink/10">
+          {item.image ? (
+            <Image
+              src={item.image}
+              alt={item.name}
+              width={48}
+              height={48}
+              className="h-full w-full object-cover"
+            />
+          ) : (
+            <div className="flex h-full w-full items-center justify-center bg-sand text-sm font-bold text-ink/40">
+              {item.name.charAt(0).toUpperCase()}
+            </div>
+          )}
+        </div>
+
         <div className="min-w-0 flex-1">
           <p className="truncate text-sm font-semibold text-ink">{item.name}</p>
           <p className="mt-0.5 text-xs text-ink/55">{formatMoney(item.price)} × {item.quantity}</p>
@@ -490,9 +455,9 @@ export function OrderClient({
               ))}
             </div>
 
-            {/* decorative wicker basket bottom */}
+            {/* clean basket divider */}
             <div className="relative -mt-1 w-full overflow-hidden rounded-b-2xl opacity-80">
-              <BasketSVG />
+              <BasketDivider />
             </div>
           </div>
 

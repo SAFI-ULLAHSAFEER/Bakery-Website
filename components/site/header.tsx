@@ -47,7 +47,7 @@ export function SiteHeader({
   ];
 
   return (
-    <header className="pointer-events-none fixed inset-x-0 top-0 z-50 px-3 pt-3 sm:px-6 sm:pt-4">
+    <header className="pointer-events-none fixed inset-x-0 top-0 z-50 px-3 pt-3 transition-all duration-300 sm:px-6 sm:pt-4">
       <div className="mx-auto flex max-w-[90rem] items-center justify-between gap-2">
 
         {/* ── Left: tilted oval logo badge ── */}
@@ -58,6 +58,7 @@ export function SiteHeader({
           data-cursor-label="Salam!"
           aria-label="LAAM Shawarma & Falafel — Home"
           className="topbar-logo-oval pointer-events-auto inline-flex items-center gap-2 rounded-full border-2 border-laam-sand/85 bg-laam-cream px-2.5 py-1.5 shadow-[0_14px_30px_-14px_rgba(8,12,24,0.65)] transition hover:bg-laam-sand sm:px-3.5 sm:py-1.5"
+          style={{ transform: "none" }}
         >
           <span className="relative h-8 w-8 shrink-0 overflow-hidden rounded-full bg-navy sm:h-9 sm:w-9">
             <Image
@@ -102,7 +103,6 @@ export function SiteHeader({
               data-cart-target
               href={`/${locale}/order`}
               data-magnetic=""
-              data-cursor-label="Bag"
               aria-label={dict.order.cartTitle}
               className="relative inline-flex h-10 w-10 items-center justify-center rounded-full border border-laam-sand/70 bg-navy text-laam-cream shadow-[0_12px_28px_-14px_rgba(8,12,24,0.7)] transition hover:bg-navy-light sm:h-11 sm:w-11"
             >

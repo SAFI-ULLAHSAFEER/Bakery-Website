@@ -106,6 +106,12 @@ export default async function LoyaltyPage({ params }: { params: Promise<{ locale
         <p className="mt-8 text-sm text-ink/65">
           {dict.contact.title} · <Link href={`/${locale}/contact`} className="font-semibold text-pomegranate hover:underline">{dict.nav.contact}</Link>
         </p>
+        <p className="mt-4 pb-10 text-xs text-ink/50 text-center">
+          By joining you agree to our{" "}
+          <Link href={`/${locale}/terms`} className="underline hover:text-pomegranate">Terms</Link>
+          {" "}and{" "}
+          <Link href={`/${locale}/privacy`} className="underline hover:text-pomegranate">Privacy Policy</Link>.
+        </p>
       </section>
     </>
   );

@@ -13,6 +13,7 @@ import { DishScene } from "@/components/site/dish-scene";
 import { ProductCard } from "@/components/site/product-card";
 import { Badge } from "@/components/ui/badge";
 import { buttonClass } from "@/components/ui/button";
+import { ScrollReset } from "@/components/site/scroll-reset";
 
 export const dynamic = "force-dynamic";
 
@@ -63,6 +64,7 @@ export default async function ProductPage({
 
   return (
     <section className="container-page pb-14 pt-24 lg:pb-16 lg:pt-28">
+      <ScrollReset />
       <Link href={`/${locale}/menu`} className="inline-flex items-center gap-2 text-sm font-semibold text-ink/65 hover:text-pomegranate">
         <ArrowLeft className="h-4 w-4 rtl:rotate-180" /> {dict.menu.productBack}
       </Link>

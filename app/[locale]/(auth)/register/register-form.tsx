@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import { registerAction, type AuthState } from "@/app/actions/auth";
 import { Field, FormMessage, Input } from "@/components/ui/field";
 import { SubmitButton } from "@/components/ui/submit-button";
@@ -18,6 +18,7 @@ export function RegisterForm({
   next?: string;
 }) {
   const [state, formAction, pending] = useActionState<AuthState, FormData>(registerAction, {});
+  const [password, setPassword] = useState("");
 
   return (
     <form action={formAction} className="space-y-4">
@@ -40,7 +41,29 @@ export function RegisterForm({
       </Field>
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label={dict.password} htmlFor="password" hint={dict.passwordHint}>
-          <Input id="password" name="password" type="password" autoComplete="new-password" required minLength={10} />
+          <Input
+            id="password"
+            name="password"
+            type="password"
+            autoComplete="new-password"
+            required
+            minLength={10}
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+          />
+          {password.length > 0 && (
+            <ul className="mt-2 space-y-1 text-[11px]">
+              {[
+                { label: "At least 10 characters", ok: password.length >= 10 },
+                { label: "One letter", ok: /[a-zA-Z]/.test(password) },
+                { label: "One number", ok: /[0-9]/.test(password) },
+              ].map((r) => (
+                <li key={r.label} className={`flex items-center gap-1.5 ${r.ok ? "text-olive" : "text-ink/50"}`}>
+                  <span>{r.ok ? "✓" : "○"}</span> {r.label}
+                </li>
+              ))}
+            </ul>
+          )}
         </Field>
         <Field label={dict.referral} htmlFor="referral">
           <Input id="referral" name="referral" defaultValue={defaultReferral} placeholder="SBA-XXXX" />
@@ -49,7 +72,12 @@ export function RegisterForm({
       <div className="space-y-2 rounded-2xl border border-ink/10 bg-cream/60 p-4">
         <label className="flex items-start gap-3 text-xs leading-relaxed text-ink/65">
           <input type="checkbox" name="consentTerms" required className="mt-0.5 h-4 w-4 rounded border-ink/20 accent-pomegranate" />
-          <span>{dict.consentTerms}</span>
+          <span>
+            I agree to the{" "}
+            <a href={`/${locale}/terms`} target="_blank" rel="noopener noreferrer" className="font-semibold text-pomegranate hover:underline">Terms &amp; Conditions</a>
+            {" "}and{" "}
+            <a href={`/${locale}/privacy`} target="_blank" rel="noopener noreferrer" className="font-semibold text-pomegranate hover:underline">Privacy Policy</a>
+          </span>
         </label>
         <label className="flex items-start gap-3 text-xs leading-relaxed text-ink/65">
           <input type="checkbox" name="consentMarketing" className="mt-0.5 h-4 w-4 rounded border-ink/20 accent-pomegranate" />

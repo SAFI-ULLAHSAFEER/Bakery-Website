@@ -179,8 +179,8 @@ export function HomeCinematic() {
                   {
                     rotation: 360,
                     scale: 1.08,
-                    duration: 0.85,
-                    ease: "back.out(1.8)",
+                    duration: 1.2,
+                    ease: "back.out(1.6)",
                     onComplete: () => {
                       gsap.set(heroLogo, { rotation: 0, scale: 1 });
                     },
