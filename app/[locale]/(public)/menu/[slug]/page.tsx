@@ -13,6 +13,7 @@ import { DishScene } from "@/components/site/dish-scene";
 import { ProductCard } from "@/components/site/product-card";
 import { Badge } from "@/components/ui/badge";
 import { buttonClass } from "@/components/ui/button";
+import { IngredientCustomizer } from "@/components/site/ingredient-customizer";
 
 export const dynamic = "force-dynamic";
 
@@ -103,6 +104,32 @@ export default async function ProductPage({
             </div>
           ) : null}
 
+          {!dbProduct && "nutrition" in product && product.nutrition ? (
+            <div className="mt-6" data-ed-fade>
+              <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-ink/60">Nutrition</p>
+              <div className="mt-3 grid grid-cols-3 gap-2">
+                <div className="flex flex-col items-center gap-1 rounded-xl bg-navy px-3 py-3 text-center">
+                  <span className="text-xl">🔥</span>
+                  <span className="font-display text-lg font-semibold text-laam-sand">{product.nutrition.calories}</span>
+                  <span className="text-[10px] font-bold uppercase tracking-widest text-laam-sand/60">kcal</span>
+                  <span className="text-[11px] text-laam-cream/70">Calories</span>
+                </div>
+                <div className="flex flex-col items-center gap-1 rounded-xl bg-navy px-3 py-3 text-center">
+                  <span className="text-xl">💪</span>
+                  <span className="font-display text-lg font-semibold text-laam-sand">{product.nutrition.protein}</span>
+                  <span className="text-[10px] font-bold uppercase tracking-widest text-laam-sand/60">g</span>
+                  <span className="text-[11px] text-laam-cream/70">Protein</span>
+                </div>
+                <div className="flex flex-col items-center gap-1 rounded-xl bg-navy px-3 py-3 text-center">
+                  <span className="text-xl">🌾</span>
+                  <span className="font-display text-lg font-semibold text-laam-sand">{product.nutrition.fiber}</span>
+                  <span className="text-[10px] font-bold uppercase tracking-widest text-laam-sand/60">g</span>
+                  <span className="text-[11px] text-laam-cream/70">Fiber</span>
+                </div>
+              </div>
+            </div>
+          ) : null}
+
           <div className="mt-8 flex flex-wrap gap-3" data-ed-fade>
             <AddToCartButton
               product={{ id: product.id, name, price: Number(product.price), image: product.image }}
@@ -112,6 +139,13 @@ export default async function ProductPage({
               <MessageCircle className="h-4 w-4" /> {dict.menu.orderWhatsApp}
             </a>
           </div>
+
+          <IngredientCustomizer
+            productId={product.id}
+            productName={name}
+            baseIngredients={[]}
+            locale={locale}
+          />
         </div>
       </div>
 

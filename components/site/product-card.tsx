@@ -15,6 +15,11 @@ export type ProductCardData = {
   image: string | null;
   isFeatured?: boolean;
   categoryName?: string;
+  nutrition?: {
+    calories: number;
+    protein: number;
+    fiber: number;
+  };
 };
 
 export function ProductCard({
@@ -93,6 +98,15 @@ export function ProductCard({
                 {name}
               </Link>
             </h3>
+            {product.nutrition ? (
+              <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[10px] text-ink/55 sm:text-[11px]">
+                <span>🔥 {product.nutrition.calories} kcal</span>
+                <span className="text-ink/30">·</span>
+                <span>💪 {product.nutrition.protein}g</span>
+                <span className="text-ink/30">·</span>
+                <span>🌾 {product.nutrition.fiber}g</span>
+              </p>
+            ) : null}
           </div>
           <p className="shrink-0 self-start rounded-full bg-laam-sand/30 px-2.5 py-0.5 text-xs font-bold text-navy transition duration-300 group-hover:-translate-y-0.5 group-hover:bg-navy group-hover:text-laam-cream sm:px-3 sm:py-1 sm:text-sm">
             {formatMoney(Number(product.price))}

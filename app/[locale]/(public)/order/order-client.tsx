@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useActionState } from "react";
-import { Minus, Plus, ShoppingBag, Trash2 } from "lucide-react";
+import { Minus, Plus, ShoppingBag } from "lucide-react";
 import { placeOrderAction, type CheckoutState } from "@/app/actions/checkout";
 import { cartTotal, clearCart, readCart, removeFromCart, setQuantity, type CartItem, CART_EVENT } from "@/lib/cart-client";
 import { afterIntro } from "@/lib/after-intro";
@@ -16,6 +16,149 @@ import { OrderCelebration } from "@/components/site/order-celebration";
 import { cn } from "@/lib/utils";
 
 type RewardOption = { id: string; name: string; code: string };
+
+/** Slight rotation per slot so slips look hand-stacked in a basket */
+const SLIP_ROTATIONS = [-2, 1.5, -1, 2.5, -1.5, 1, -2.5];
+
+/** Wicker basket SVG — decorative bottom of the basket section */
+function BasketSVG() {
+  return (
+    <svg
+      viewBox="0 0 600 90"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      aria-hidden
+      className="pointer-events-none w-full select-none"
+    >
+      {/* basket body */}
+      <path
+        d="M10 30 Q300 10 590 30 L570 85 Q300 70 30 85 Z"
+        fill="#c9a97a"
+        opacity="0.18"
+      />
+      {/* horizontal weave lines */}
+      {[38, 52, 66, 80].map((y) => (
+        <line
+          key={y}
+          x1="28"
+          y1={y}
+          x2="572"
+          y2={y}
+          stroke="#a07840"
+          strokeWidth="1.4"
+          strokeDasharray="8 6"
+          opacity="0.5"
+        />
+      ))}
+      {/* vertical weave lines */}
+      {Array.from({ length: 24 }, (_, i) => 32 + i * 23).map((x) => (
+        <line
+          key={x}
+          x1={x}
+          y1="30"
+          x2={x - 4}
+          y2="84"
+          stroke="#a07840"
+          strokeWidth="1"
+          opacity="0.35"
+        />
+      ))}
+      {/* top rim */}
+      <path
+        d="M10 30 Q300 10 590 30"
+        stroke="#c9a97a"
+        strokeWidth="3"
+        strokeLinecap="round"
+        opacity="0.7"
+      />
+      {/* bottom rim */}
+      <path
+        d="M30 84 Q300 70 570 84"
+        stroke="#a07840"
+        strokeWidth="2"
+        strokeLinecap="round"
+        opacity="0.5"
+      />
+    </svg>
+  );
+}
+
+/** Individual receipt slip */
+function BasketSlip({
+  item,
+  index,
+  total,
+  dictDecrease,
+  dictIncrease,
+  dictRemove,
+  onRemove,
+  onQtyChange,
+}: {
+  item: CartItem;
+  index: number;
+  total: number;
+  dictDecrease: string;
+  dictIncrease: string;
+  dictRemove: string;
+  onRemove: (id: string, element: HTMLDivElement) => void;
+  onQtyChange: (id: string, qty: number) => void;
+}) {
+  const slipRef = useRef<HTMLDivElement>(null);
+  const rotation = SLIP_ROTATIONS[index % SLIP_ROTATIONS.length] ?? 0;
+
+  return (
+    <div
+      ref={slipRef}
+      data-ticket-row={item.id}
+      style={{ rotate: `${rotation}deg`, zIndex: total - index }}
+      className="relative rounded-2xl border border-gold/30 bg-laam-cream px-4 py-3 shadow-[0_4px_18px_-6px_rgba(10,16,30,0.18)] transition-shadow"
+    >
+      <div className="flex items-center gap-3">
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-sm font-semibold text-ink">{item.name}</p>
+          <p className="mt-0.5 text-xs text-ink/55">{formatMoney(item.price)} × {item.quantity}</p>
+        </div>
+
+        {/* qty controls */}
+        <div className="flex items-center gap-1.5">
+          <button
+            type="button"
+            onClick={() => onQtyChange(item.id, item.quantity - 1)}
+            className="flex h-7 w-7 items-center justify-center rounded-full border border-ink/15 text-ink/60 hover:bg-white"
+            aria-label={dictDecrease}
+          >
+            <Minus className="h-3 w-3" />
+          </button>
+          <span className="w-5 text-center text-sm font-semibold tabular-nums text-ink">{item.quantity}</span>
+          <button
+            type="button"
+            onClick={() => onQtyChange(item.id, item.quantity + 1)}
+            className="flex h-7 w-7 items-center justify-center rounded-full border border-ink/15 text-ink/60 hover:bg-white"
+            aria-label={dictIncrease}
+          >
+            <Plus className="h-3 w-3" />
+          </button>
+        </div>
+
+        <p data-ticket-total className="w-20 text-end text-sm font-bold text-ink">
+          {formatMoney(item.price * item.quantity)}
+        </p>
+
+        {/* remove — triggers hand animation */}
+        <button
+          type="button"
+          onClick={() => slipRef.current && onRemove(item.id, slipRef.current)}
+          className="flex h-7 w-7 items-center justify-center rounded-full text-ink/40 hover:text-pomegranate"
+          aria-label={dictRemove}
+        >
+          <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="1.6">
+            <path d="M2 4h12M6 4V2h4v2M6 7v5M10 7v5M3 4l1 9h8l1-9" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  );
+}
 
 export function OrderClient({
   locale,
@@ -54,6 +197,8 @@ export function OrderClient({
   const ticketRef = useRef<HTMLDivElement>(null);
   const printedRef = useRef(false);
   const qtySnapshot = useRef<Record<string, number> | null>(null);
+  /** The hand overlay element (rendered once, moved via GSAP) */
+  const handRef = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
     const sync = () => setItems(readCart());
@@ -66,6 +211,7 @@ export function OrderClient({
     };
   }, []);
 
+  /* Scan-print entrance animation (unchanged) */
   useEffect(() => {
     const list = ticketRef.current;
     if (!list || printedRef.current || items.length === 0) return;
@@ -116,6 +262,7 @@ export function OrderClient({
     };
   }, [items.length]);
 
+  /* Gold flash on qty change */
   useEffect(() => {
     const previous = qtySnapshot.current;
     qtySnapshot.current = Object.fromEntries(items.map((item) => [item.id, item.quantity]));
@@ -132,10 +279,10 @@ export function OrderClient({
           { boxShadow: "0 0 0 2px rgba(214,162,58,0.55)" },
           { boxShadow: "0 0 0 0 rgba(214,162,58,0)", duration: 0.6, ease: "power2.out", clearProps: "boxShadow" },
         );
-        const total = row.querySelector<HTMLElement>("[data-ticket-total]");
-        if (total) {
+        const totalEl = row.querySelector<HTMLElement>("[data-ticket-total]");
+        if (totalEl) {
           gsap.fromTo(
-            total,
+            totalEl,
             { y: -7, opacity: 0.2 },
             { y: 0, opacity: 1, duration: 0.4, ease: "back.out(2.4)", clearProps: "transform,opacity" },
           );
@@ -149,6 +296,52 @@ export function OrderClient({
     clearCart();
     if (state.outcome.paymentUrl) window.location.assign(state.outcome.paymentUrl);
   }, [state.outcome]);
+
+  /** Animated hand-grab remove */
+  const handleRemove = (id: string, slipEl: HTMLDivElement) => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      removeFromCart(id);
+      return;
+    }
+
+    const hand = handRef.current;
+    if (!hand) {
+      removeFromCart(id);
+      return;
+    }
+
+    void import("gsap").then(({ gsap }) => {
+      const slipRect = slipEl.getBoundingClientRect();
+      const targetX = slipRect.left + slipRect.width / 2;
+      const targetY = slipRect.top + slipRect.height / 2;
+
+      // start off-screen right, vertically centred on the slip
+      gsap.set(hand, {
+        display: "block",
+        x: window.innerWidth + 40,
+        y: targetY - 20,
+        opacity: 1,
+        scale: 1,
+      });
+
+      const tl = gsap.timeline({
+        onComplete: () => {
+          gsap.set(hand, { display: "none" });
+          removeFromCart(id);
+        },
+      });
+
+      tl
+        // slide hand in to the slip centre
+        .to(hand, { x: targetX - 18, duration: 0.42, ease: "power2.out" })
+        // brief pause — hand "grabs"
+        .to(hand, { scale: 0.88, duration: 0.12, ease: "power1.in" })
+        // lift slip + hand up and off-screen together
+        .to([hand, slipEl], { y: "-=220", opacity: 0, duration: 0.48, ease: "power2.in" }, "+=0.08")
+        // reset slip opacity for the React rerender
+        .call(() => { slipEl.style.opacity = ""; slipEl.style.transform = ""; });
+    });
+  };
 
   const subtotal = useMemo(() => cartTotal(items), [items]);
   const deliveryFee = channel === "DELIVERY" ? 50 : 0;
@@ -260,193 +453,202 @@ export function OrderClient({
         ]}
       />
       <div className="grid gap-8 lg:grid-cols-[1.1fr_0.9fr]">
-      <div className="space-y-4">
-        <h1 className="font-display text-3xl font-semibold">{dict.cartTitle}</h1>
-        <div ref={ticketRef} className="order-ticket relative space-y-4">
-        {items.map((item) => (
-          <div key={item.id} data-ticket-row={item.id} className="flex items-center gap-4 rounded-2xl border border-ink/10 bg-white/60 p-4">
-            <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-semibold">{item.name}</p>
-              <p className="mt-1 text-xs text-ink/65">{formatMoney(item.price)}</p>
-            </div>
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() => setQuantity(item.id, item.quantity - 1)}
-                className="flex h-8 w-8 items-center justify-center rounded-full border border-ink/15 hover:bg-white"
-                aria-label={dict.decrease}
-              >
-                <Minus className="h-3.5 w-3.5" />
-              </button>
-              <span className="w-6 text-center text-sm font-semibold">{item.quantity}</span>
-              <button
-                type="button"
-                onClick={() => setQuantity(item.id, item.quantity + 1)}
-                className="flex h-8 w-8 items-center justify-center rounded-full border border-ink/15 hover:bg-white"
-                aria-label={dict.increase}
-              >
-                <Plus className="h-3.5 w-3.5" />
-              </button>
-            </div>
-            <p data-ticket-total className="w-20 text-end text-sm font-bold">{formatMoney(item.price * item.quantity)}</p>
-            <button type="button" onClick={() => removeFromCart(item.id)} className="text-ink/65 hover:text-pomegranate" aria-label={dict.remove}>
-              <Trash2 className="h-4 w-4" />
-            </button>
-          </div>
-        ))}
-        </div>
-        <Link href={`/${locale}/menu`} className="inline-block text-sm font-semibold text-pomegranate hover:underline">
-          + {dict.browseMenu}
-        </Link>
-      </div>
 
-      <form action={formAction} className="space-y-4 rounded-[2rem] border border-ink/10 bg-white/70 p-6 shadow-[var(--shadow-card)]">
-        <h2 className="font-display text-xl font-semibold">{dict.checkout}</h2>
-        <input type="hidden" name="locale" value={locale} />
-        <input type="hidden" name="idempotencyKey" value={idempotencyKey} />
-        <input type="hidden" name="scheduledFor" value={scheduled ? `${scheduleDay}T${scheduleTime}` : ""} />
-        <input type="hidden" name="items" value={JSON.stringify(items.map((i) => ({ productId: i.id, quantity: i.quantity })))} />
-        <FormMessage error={state.error} />
+        {/* ── LEFT: stacked basket ── */}
+        <div className="space-y-4">
+          <h1 className="font-display text-3xl font-semibold">{dict.cartTitle}</h1>
 
-        {customer ? (
-          <p className="rounded-xl bg-olive/10 px-3 py-2 text-xs text-olive">
-            {customer.name} · {customer.mobile} · {customer.stampsBalance} {dict.stampShort} · {customer.pointsBalance} {dict.pointsShort}
-          </p>
-        ) : (
-          <>
-            <Field label={dict.yourName} htmlFor="name">
-              <Input id="name" name="name" required />
-            </Field>
-            <Field label={dict.yourMobile} htmlFor="mobile">
-              <Input id="mobile" name="mobile" type="tel" placeholder="5712 3456" required />
-            </Field>
-            <Field label={dict.yourEmail} htmlFor="email">
-              <Input id="email" name="email" type="email" autoComplete="email" placeholder="you@example.com" />
-            </Field>
-            <p className="-mt-2 text-xs text-ink/60">{dict.emailHint}</p>
-            <p className="text-xs text-ink/60">
-              {dict.loginHint}{" "}
-              <Link href={`/${locale}/login`} className="font-semibold text-pomegranate hover:underline">
-                {dict.signIn}
-              </Link>
-            </p>
-          </>
-        )}
+          {/* basket wrapper — slips sit above the wicker edge */}
+          <div className="relative">
+            {/* hand overlay — absolutely positioned, hidden until an item is removed */}
+            <span
+              ref={handRef}
+              aria-hidden
+              className="pointer-events-none fixed z-50 hidden text-4xl"
+              style={{ top: 0, left: 0 }}
+            >
+              ✋
+            </span>
 
-        <div>
-          <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-ink/60">{dict.collection}</p>
-          <div className="grid grid-cols-2 gap-2">
-            {(["PICKUP", "DELIVERY"] as const).map((option) => (
-              <label
-                key={option}
-                className={cn(
-                  "cursor-pointer rounded-xl border px-4 py-3 text-center text-sm font-semibold transition",
-                  channel === option ? "border-pomegranate bg-pomegranate/5 text-pomegranate" : "border-ink/10 bg-white text-ink/60"
-                )}
-              >
-                <input
-                  type="radio"
-                  name="channel"
-                  value={option}
-                  checked={channel === option}
-                  onChange={() => setChannel(option)}
-                  className="sr-only"
+            {/* stacked slips */}
+            <div
+              ref={ticketRef}
+              className="relative flex flex-col gap-2.5 pb-2"
+            >
+              {items.map((item, index) => (
+                <BasketSlip
+                  key={item.id}
+                  item={item}
+                  index={index}
+                  total={items.length}
+                  dictDecrease={dict.decrease}
+                  dictIncrease={dict.increase}
+                  dictRemove={dict.remove}
+                  onRemove={handleRemove}
+                  onQtyChange={setQuantity}
                 />
-                {option === "PICKUP" ? dict.pickup : dict.delivery}
-                {option === "DELIVERY" ? <span className="block text-[11px] font-normal text-ink/60">+ Rs 50</span> : null}
-              </label>
-            ))}
-          </div>
-        </div>
-
-        {channel === "DELIVERY" ? (
-          <Field label={dict.address} htmlFor="address">
-            <Textarea id="address" name="address" required placeholder={dict.addressPlaceholder} />
-          </Field>
-        ) : null}
-
-        <div className="rounded-2xl border border-ink/10 bg-white p-4">
-          <label className="flex cursor-pointer items-center gap-2.5 text-sm font-semibold">
-            <input
-              type="checkbox"
-              checked={scheduled}
-              onChange={(event) => setScheduled(event.target.checked)}
-              className="h-4 w-4 accent-pomegranate"
-            />
-            {dict.scheduleFor}
-          </label>
-          {scheduled ? (
-            <div className="mt-3 grid grid-cols-2 gap-3">
-              <Field label={dict.orderDate} htmlFor="scheduleDay">
-                <Select id="scheduleDay" value={scheduleDay} onChange={(event) => setScheduleDay(event.target.value)}>
-                  {scheduleDays.map((day) => (
-                    <option key={day.value} value={day.value}>{day.label}</option>
-                  ))}
-                </Select>
-              </Field>
-              <Field label={dict.pickTime} htmlFor="scheduleTime">
-                <Select id="scheduleTime" value={scheduleTime} onChange={(event) => setScheduleTime(event.target.value)}>
-                  {timeSlots.map((slot) => (
-                    <option key={slot} value={slot}>{slot}</option>
-                  ))}
-                </Select>
-              </Field>
-              <p className="col-span-2 text-xs text-ink/60">{dict.scheduleHint}</p>
+              ))}
             </div>
-          ) : null}
+
+            {/* decorative wicker basket bottom */}
+            <div className="relative -mt-1 w-full overflow-hidden rounded-b-2xl opacity-80">
+              <BasketSVG />
+            </div>
+          </div>
+
+          <Link href={`/${locale}/menu`} className="inline-block text-sm font-semibold text-pomegranate hover:underline">
+            + {dict.browseMenu}
+          </Link>
         </div>
 
-        <Field label={dict.notes} htmlFor="notes">
-          <Input id="notes" name="notes" placeholder={dict.notesPlaceholder} />
-        </Field>
+        {/* ── RIGHT: checkout form (unchanged) ── */}
+        <form action={formAction} className="space-y-4 rounded-[2rem] border border-ink/10 bg-white/70 p-6 shadow-[var(--shadow-card)]">
+          <h2 className="font-display text-xl font-semibold">{dict.checkout}</h2>
+          <input type="hidden" name="locale" value={locale} />
+          <input type="hidden" name="idempotencyKey" value={idempotencyKey} />
+          <input type="hidden" name="scheduledFor" value={scheduled ? `${scheduleDay}T${scheduleTime}` : ""} />
+          <input type="hidden" name="items" value={JSON.stringify(items.map((i) => ({ productId: i.id, quantity: i.quantity })))} />
+          <FormMessage error={state.error} />
 
-        <div className="grid gap-4 sm:grid-cols-2">
-          <Field label={dict.coupon} htmlFor="coupon">
-            <Input id="coupon" name="coupon" placeholder="WELCOME10" />
-          </Field>
-          {customer && rewards.length ? (
-            <Field label={dict.rewardSelect} htmlFor="rewardId">
-              <Select id="rewardId" name="rewardId" defaultValue="">
-                <option value="">—</option>
-                {rewards.map((reward) => (
-                  <option key={reward.id} value={reward.id}>
-                    {reward.name} ({reward.code})
-                  </option>
-                ))}
-              </Select>
+          {customer ? (
+            <p className="rounded-xl bg-olive/10 px-3 py-2 text-xs text-olive">
+              {customer.name} · {customer.mobile} · {customer.stampsBalance} {dict.stampShort} · {customer.pointsBalance} {dict.pointsShort}
+            </p>
+          ) : (
+            <>
+              <Field label={dict.yourName} htmlFor="name">
+                <Input id="name" name="name" required />
+              </Field>
+              <Field label={dict.yourMobile} htmlFor="mobile">
+                <Input id="mobile" name="mobile" type="tel" placeholder="5712 3456" required />
+              </Field>
+              <Field label={dict.yourEmail} htmlFor="email">
+                <Input id="email" name="email" type="email" autoComplete="email" placeholder="you@example.com" />
+              </Field>
+              <p className="-mt-2 text-xs text-ink/60">{dict.emailHint}</p>
+              <p className="text-xs text-ink/60">
+                {dict.loginHint}{" "}
+                <Link href={`/${locale}/login`} className="font-semibold text-pomegranate hover:underline">
+                  {dict.signIn}
+                </Link>
+              </p>
+            </>
+          )}
+
+          <div>
+            <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-ink/60">{dict.collection}</p>
+            <div className="grid grid-cols-2 gap-2">
+              {(["PICKUP", "DELIVERY"] as const).map((option) => (
+                <label
+                  key={option}
+                  className={cn(
+                    "cursor-pointer rounded-xl border px-4 py-3 text-center text-sm font-semibold transition",
+                    channel === option ? "border-pomegranate bg-pomegranate/5 text-pomegranate" : "border-ink/10 bg-white text-ink/60"
+                  )}
+                >
+                  <input
+                    type="radio"
+                    name="channel"
+                    value={option}
+                    checked={channel === option}
+                    onChange={() => setChannel(option)}
+                    className="sr-only"
+                  />
+                  {option === "PICKUP" ? dict.pickup : dict.delivery}
+                  {option === "DELIVERY" ? <span className="block text-[11px] font-normal text-ink/60">+ Rs 50</span> : null}
+                </label>
+              ))}
+            </div>
+          </div>
+
+          {channel === "DELIVERY" ? (
+            <Field label={dict.address} htmlFor="address">
+              <Textarea id="address" name="address" required placeholder={dict.addressPlaceholder} />
             </Field>
           ) : null}
-        </div>
 
-        <Field label={dict.payment} htmlFor="payment">
-          <Select id="payment" name="payment" defaultValue="CASH">
-            <option value="CASH">{dict.payAtCounter}</option>
-            <option value="JUICE">{dict.payJuice}</option>
-          </Select>
-        </Field>
-
-        <div className="space-y-1.5 border-t border-ink/10 pt-4 text-sm">
-          <div className="flex justify-between text-ink/60">
-            <span>{dict.subtotal}</span>
-            <span>{formatMoney(subtotal)}</span>
+          <div className="rounded-2xl border border-ink/10 bg-white p-4">
+            <label className="flex cursor-pointer items-center gap-2.5 text-sm font-semibold">
+              <input
+                type="checkbox"
+                checked={scheduled}
+                onChange={(event) => setScheduled(event.target.checked)}
+                className="h-4 w-4 accent-pomegranate"
+              />
+              {dict.scheduleFor}
+            </label>
+            {scheduled ? (
+              <div className="mt-3 grid grid-cols-2 gap-3">
+                <Field label={dict.orderDate} htmlFor="scheduleDay">
+                  <Select id="scheduleDay" value={scheduleDay} onChange={(event) => setScheduleDay(event.target.value)}>
+                    {scheduleDays.map((day) => (
+                      <option key={day.value} value={day.value}>{day.label}</option>
+                    ))}
+                  </Select>
+                </Field>
+                <Field label={dict.pickTime} htmlFor="scheduleTime">
+                  <Select id="scheduleTime" value={scheduleTime} onChange={(event) => setScheduleTime(event.target.value)}>
+                    {timeSlots.map((slot) => (
+                      <option key={slot} value={slot}>{slot}</option>
+                    ))}
+                  </Select>
+                </Field>
+                <p className="col-span-2 text-xs text-ink/60">{dict.scheduleHint}</p>
+              </div>
+            ) : null}
           </div>
-          {deliveryFee ? (
+
+          <Field label={dict.notes} htmlFor="notes">
+            <Input id="notes" name="notes" placeholder={dict.notesPlaceholder} />
+          </Field>
+
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field label={dict.coupon} htmlFor="coupon">
+              <Input id="coupon" name="coupon" placeholder="WELCOME10" />
+            </Field>
+            {customer && rewards.length ? (
+              <Field label={dict.rewardSelect} htmlFor="rewardId">
+                <Select id="rewardId" name="rewardId" defaultValue="">
+                  <option value="">—</option>
+                  {rewards.map((reward) => (
+                    <option key={reward.id} value={reward.id}>
+                      {reward.name} ({reward.code})
+                    </option>
+                  ))}
+                </Select>
+              </Field>
+            ) : null}
+          </div>
+
+          <Field label={dict.payment} htmlFor="payment">
+            <Select id="payment" name="payment" defaultValue="CASH">
+              <option value="CASH">{dict.payAtCounter}</option>
+              <option value="JUICE">{dict.payJuice}</option>
+            </Select>
+          </Field>
+
+          <div className="space-y-1.5 border-t border-ink/10 pt-4 text-sm">
             <div className="flex justify-between text-ink/60">
-              <span>{dict.deliveryFee}</span>
-              <span>{formatMoney(deliveryFee)}</span>
+              <span>{dict.subtotal}</span>
+              <span>{formatMoney(subtotal)}</span>
             </div>
-          ) : null}
-          <div className="flex justify-between pt-2 text-base font-bold">
-            <span>{dict.total}</span>
-            <span>{formatMoney(subtotal + deliveryFee)}</span>
+            {deliveryFee ? (
+              <div className="flex justify-between text-ink/60">
+                <span>{dict.deliveryFee}</span>
+                <span>{formatMoney(deliveryFee)}</span>
+              </div>
+            ) : null}
+            <div className="flex justify-between pt-2 text-base font-bold">
+              <span>{dict.total}</span>
+              <span>{formatMoney(subtotal + deliveryFee)}</span>
+            </div>
+            <p className="text-[11px] text-ink/60">{dict.couponNote}</p>
           </div>
-          <p className="text-[11px] text-ink/60">{dict.couponNote}</p>
-        </div>
 
-        <SubmitButton pending={pending} size="lg" className="w-full">
-          {dict.placeOrder}
-        </SubmitButton>
-      </form>
+          <SubmitButton pending={pending} size="lg" className="w-full">
+            {dict.placeOrder}
+          </SubmitButton>
+        </form>
       </div>
     </div>
   );

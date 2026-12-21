@@ -8,6 +8,12 @@ export type FallbackCategory = {
   isActive: boolean;
 };
 
+export type NutritionInfo = {
+  calories: number; // kcal
+  protein: number;  // g
+  fiber: number;    // g
+};
+
 export type FallbackProduct = {
   id: string;
   slug: string;
@@ -25,6 +31,7 @@ export type FallbackProduct = {
   sortOrder: number;
   categoryId: string;
   allergens: string[];
+  nutrition?: NutritionInfo;
   category: FallbackCategory;
 };
 
@@ -70,6 +77,7 @@ export const FALLBACK_PRODUCTS: FallbackProduct[] = [
     sortOrder: 1,
     categoryId: wrapsCategory.id,
     allergens: ["Gluten"],
+    nutrition: { calories: 520, protein: 32, fiber: 4 },
     category: wrapsCategory,
   },
   {
@@ -89,6 +97,7 @@ export const FALLBACK_PRODUCTS: FallbackProduct[] = [
     sortOrder: 2,
     categoryId: wrapsCategory.id,
     allergens: ["Gluten", "Sesame"],
+    nutrition: { calories: 610, protein: 38, fiber: 4 },
     category: wrapsCategory,
   },
   {
@@ -108,6 +117,7 @@ export const FALLBACK_PRODUCTS: FallbackProduct[] = [
     sortOrder: 3,
     categoryId: wrapsCategory.id,
     allergens: ["Gluten", "Sesame"],
+    nutrition: { calories: 420, protein: 16, fiber: 8 },
     category: wrapsCategory,
   },
   {
@@ -127,6 +137,7 @@ export const FALLBACK_PRODUCTS: FallbackProduct[] = [
     sortOrder: 4,
     categoryId: wrapsCategory.id,
     allergens: ["Gluten"],
+    nutrition: { calories: 780, protein: 48, fiber: 6 },
     category: wrapsCategory,
   },
   {
@@ -146,6 +157,7 @@ export const FALLBACK_PRODUCTS: FallbackProduct[] = [
     sortOrder: 5,
     categoryId: breadTeaCategory.id,
     allergens: ["Gluten", "Sesame"],
+    nutrition: { calories: 180, protein: 6, fiber: 2 },
     category: breadTeaCategory,
   },
   {
@@ -165,6 +177,7 @@ export const FALLBACK_PRODUCTS: FallbackProduct[] = [
     sortOrder: 6,
     categoryId: breadTeaCategory.id,
     allergens: ["Dairy"],
+    nutrition: { calories: 90, protein: 3, fiber: 0 },
     category: breadTeaCategory,
   },
 ];
