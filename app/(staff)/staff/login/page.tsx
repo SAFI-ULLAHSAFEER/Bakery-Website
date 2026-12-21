@@ -4,7 +4,7 @@ import { getCurrentStaff } from "@/lib/auth/session";
 import { Logo } from "@/components/site/logo";
 import { StaffLoginForm } from "./login-form";
 
-export const metadata = { title: "Staff sign in · Bab-AlYemen" };
+export const metadata = { title: "Staff sign in · LAAM" };
 
 export default async function StaffLoginPage() {
   const staff = await getCurrentStaff();
@@ -36,8 +36,8 @@ export default async function StaffLoginPage() {
             <span className="font-semibold text-ink/70">Staff</span> sees the till only — perfect for daily sales.
           </p>
           <p className="mt-2 font-semibold text-ink/60">Demo accounts</p>
-          <p className="mt-1 font-mono">owner@babalyemen.mu · Owner#2026</p>
-          <p className="font-mono">staff@babalyemen.mu · Staff#2026</p>
+          <p className="mt-1 font-mono">owner@laam.mu · Owner#2026</p>
+          <p className="font-mono">staff@laam.mu · Staff#2026</p>
         </div>
       </div>
     </div>

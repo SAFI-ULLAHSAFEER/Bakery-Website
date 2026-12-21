@@ -102,7 +102,7 @@ export function DishScene({ label }: { label: string }) {
         </defs>
         <text>
           <textPath href="#dish-seal-path" startOffset="0">
-            {`${label} • Bab-AlYemen • `}
+            {`${label} • LAAM • `}
           </textPath>
         </text>
       </svg>

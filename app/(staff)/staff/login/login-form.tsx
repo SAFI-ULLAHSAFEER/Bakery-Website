@@ -12,7 +12,7 @@ export function StaffLoginForm() {
     <form action={formAction} className="space-y-4">
       <FormMessage error={state.error} />
       <Field label="Staff email" htmlFor="email">
-        <Input id="email" name="email" type="email" autoComplete="username" required placeholder="owner@babalyemen.mu" />
+        <Input id="email" name="email" type="email" autoComplete="username" required placeholder="owner@laam.mu" />
       </Field>
       <Field label="Password" htmlFor="password">
         <Input id="password" name="password" type="password" autoComplete="current-password" required />

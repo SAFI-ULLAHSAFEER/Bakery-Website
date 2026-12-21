@@ -12,7 +12,7 @@ export function emailSenderAddress() {
 
 export function mailFrom() {
   const user = emailSenderAddress();
-  const name = process.env.EMAIL_FROM_NAME?.trim() || "Bab-AlYemen Bakery";
+  const name = process.env.EMAIL_FROM_NAME?.trim() || "LAAM Shawarma & Falafel";
   return `"${name.replace(/"/g, "")}" <${user}>`;
 }
 
@@ -86,11 +86,12 @@ function publicBaseUrl() {
 }
 
 const BRAND = {
-  cream: "#faf4e8",
-  sand: "#f1e6d2",
-  gold: "#c99a3c",
-  ink: "#1a1614",
-  muted: "#6b6157",
+  cream: "#F4ECE0",
+  sand: "#D8C0A0",
+  gold: "#a98657",
+  navy: "#1A2948",
+  ink: "#1A2948",
+  muted: "#7a8fa6",
 };
 
 function emailShell(title: string, body: string, options: { dir?: "rtl"; footerNote?: string } = {}) {
@@ -103,28 +104,28 @@ function emailShell(title: string, body: string, options: { dir?: "rtl"; footerN
         <td align="center">
           <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border:1px solid ${BRAND.sand};border-radius:16px;overflow:hidden;">
             <tr>
-              <td style="padding:26px 32px 4px;text-align:center;background:${BRAND.cream};">
-                <img src="${publicBaseUrl()}/brand/logo/babalyemen-arch.png" width="62" height="41" alt="Bab-AlYemen" style="display:inline-block;border:0;outline:none;text-decoration:none;height:auto;" />
-                <p style="margin:8px 0 0;font-size:15px;letter-spacing:4px;text-transform:uppercase;color:${BRAND.ink};font-family:Arial,Helvetica,sans-serif;font-weight:bold;">Bab-AlYemen</p>
-                <p style="margin:4px 0 20px;font-size:9px;letter-spacing:3px;text-transform:uppercase;color:${BRAND.muted};font-family:Arial,Helvetica,sans-serif;">Shawarma &middot; Falafel &middot; Bakery &middot; Plaine Verte</p>
-                <div style="height:2px;background:linear-gradient(90deg,transparent,${BRAND.gold},transparent);"></div>
+              <td style="padding:26px 32px 4px;text-align:center;background:${BRAND.navy};">
+                <img src="${publicBaseUrl()}/brand/logo/laam-logo.jpg" width="56" height="56" alt="LAAM" style="display:inline-block;border-radius:50%;border:2px solid ${BRAND.sand};outline:none;text-decoration:none;" />
+                <p style="margin:10px 0 0;font-size:22px;letter-spacing:5px;text-transform:uppercase;color:${BRAND.sand};font-family:Arial,Helvetica,sans-serif;font-weight:900;">LAAM</p>
+                <p style="margin:4px 0 20px;font-size:9px;letter-spacing:3px;text-transform:uppercase;color:${BRAND.muted};font-family:Arial,Helvetica,sans-serif;">Shawarma &middot; Falafel &middot; Plaine Verte</p>
+                <div style="height:2px;background:linear-gradient(90deg,transparent,${BRAND.sand},transparent);"></div>
               </td>
             </tr>
             <tr>
-              <td${dirAttr} style="padding:24px 32px 0;">
+              <td${dirAttr} style="padding:24px 32px 0;background:#ffffff;">
                 <h1 style="margin:0 0 16px;font-size:24px;line-height:1.3;font-weight:600;color:${BRAND.ink};">${escapeHtml(title)}</h1>
               </td>
             </tr>
             <tr>
-              <td${dirAttr} style="padding:0 32px 28px;font-size:15px;line-height:1.7;color:${BRAND.ink};font-family:Arial,Helvetica,sans-serif;">
+              <td${dirAttr} style="padding:0 32px 28px;background:#ffffff;font-size:15px;line-height:1.7;color:${BRAND.ink};font-family:Arial,Helvetica,sans-serif;">
                 ${body}
               </td>
             </tr>
             <tr>
-              <td style="padding:18px 32px 26px;border-top:1px solid ${BRAND.sand};text-align:center;background:${BRAND.cream};">
+              <td style="padding:18px 32px 26px;border-top:1px solid ${BRAND.sand};text-align:center;background:${BRAND.navy};">
                 <p style="margin:0;font-size:12px;line-height:1.6;color:${BRAND.muted};font-family:Arial,Helvetica,sans-serif;">
-                  Bab-AlYemen Bakery &middot; Plaine Verte, Port Louis, Mauritius<br />
-                  Freshly baked every day.
+                  LAAM Shawarma &amp; Falafel &middot; Plaine Verte, Port Louis, Mauritius<br />
+                  Made fresh every day.
                 </p>
                 ${options.footerNote ? `<p style="margin:10px 0 0;font-size:11px;line-height:1.6;color:${BRAND.muted};font-family:Arial,Helvetica,sans-serif;">${escapeHtml(options.footerNote)}</p>` : ""}
               </td>
@@ -181,10 +182,10 @@ type WelcomeCopy = {
 
 const WELCOME_COPY: Record<"en" | "fr" | "ar", WelcomeCopy> = {
   en: {
-    title: "Welcome to the Bab-AlYemen family",
+    title: "Welcome to the LAAM family",
     hi: (name: string) => `Hi ${name},`,
     intro:
-      "Your loyalty account is ready. Every visit earns you a stamp — collect ten and your next classic bakery bread is on us.",
+      "Your loyalty account is ready. Every visit earns you a stamp — collect ten and your next classic wrap is on us.",
     bullets: [
       "Points on every order, online or at the counter",
       "Show your personal QR at the counter to collect stamps",
@@ -192,13 +193,13 @@ const WELCOME_COPY: Record<"en" | "fr" | "ar", WelcomeCopy> = {
     ],
     codeLabel: "Your welcome reward code",
     cta: "Open my loyalty portal",
-    note: "You are receiving this email because you created a Bab-AlYemen loyalty account.",
+    note: "You are receiving this email because you created a LAAM loyalty account.",
   },
   fr: {
-    title: "Bienvenue dans la famille Bab-AlYemen",
+    title: "Bienvenue dans la famille LAAM",
     hi: (name: string) => `Bonjour ${name},`,
     intro:
-      "Votre compte de fidélité est prêt. Chaque visite vous rapporte un tampon — dix tampons et votre prochain pain frais est offert.",
+      "Votre compte de fidélité est prêt. Chaque visite vous rapporte un tampon — dix tampons et votre prochain wrap est offert.",
     bullets: [
       "Des points à chaque commande, en ligne ou au comptoir",
       "Présentez votre QR personnel au comptoir pour collecter vos tampons",
@@ -206,12 +207,12 @@ const WELCOME_COPY: Record<"en" | "fr" | "ar", WelcomeCopy> = {
     ],
     codeLabel: "Votre code de bienvenue",
     cta: "Ouvrir mon espace fidélité",
-    note: "Vous recevez cet e-mail car vous avez créé un compte de fidélité Bab-AlYemen.",
+    note: "Vous recevez cet e-mail car vous avez créé un compte de fidélité LAAM.",
   },
   ar: {
-    title: "مرحباً بك في عائلة باب اليمن",
+    title: "مرحباً بك في عائلة لام",
     hi: (name: string) => `مرحباً ${name}،`,
-    intro: "حساب الولاء الخاص بك جاهز. كل زيارة تمنحك ختمًا — اجمع عشرة واحصل على خبزنا الطازج مجانًا.",
+    intro: "حساب الولاء الخاص بك جاهز. كل زيارة تمنحك ختمًا — اجمع عشرة واحصل على شاورماك الطازج مجانًا.",
     bullets: [
       "نقاط مع كل طلب، عبر الإنترنت أو في المتجر",
       "أظهر رمز QR الخاص بك عند الكاشير لجمع الأختام",
@@ -219,7 +220,7 @@ const WELCOME_COPY: Record<"en" | "fr" | "ar", WelcomeCopy> = {
     ],
     codeLabel: "رمز مكافأة الترحيب",
     cta: "افتح بوابة الولاء",
-    note: "تلقيت هذا البريد لأنك أنشأت حساب ولاء في باب اليمن.",
+    note: "تلقيت هذا البريد لأنك أنشأت حساب ولاء في لام.",
   },
 };
 
@@ -241,7 +242,7 @@ export function notificationEmail(event: string, payload: Record<string, unknown
     const rewardCode = typeof payload.rewardCode === "string" ? payload.rewardCode : "";
     const portalUrl = `${base}/${locale}/portal`;
     return {
-      subject: locale === "fr" ? `Bienvenue chez Bab-AlYemen, ${firstName}` : locale === "ar" ? `مرحباً بك في باب اليمن، ${firstName}` : `Welcome to Bab-AlYemen, ${firstName}`,
+      subject: locale === "fr" ? `Bienvenue chez LAAM, ${firstName}` : locale === "ar" ? `مرحباً بك في لام، ${firstName}` : `Welcome to LAAM, ${firstName}`,
       text: [
         copy.hi(firstName),
         copy.intro,
@@ -270,7 +271,7 @@ export function notificationEmail(event: string, payload: Record<string, unknown
     const branchName = typeof payload.branchName === "string" && payload.branchName ? payload.branchName : "All branches";
     const loginUrl = `${base}/staff/login`;
     return {
-      subject: "Your Bab-AlYemen staff account is ready",
+      subject: "Your LAAM staff account is ready",
       text: [
         `Welcome to the team, ${firstName}.`,
         `The owner created a ${role} account for you (${branchName}).`,
@@ -284,7 +285,7 @@ export function notificationEmail(event: string, payload: Record<string, unknown
          ${detailRow("Branch", branchName)}
          ${button(loginUrl, "Sign in to the staff portal")}
          <p style="margin:16px 0 0;font-size:13px;color:${BRAND.muted};">For security, your password is set by the owner and is never sent by email. Ask the owner to reset it if you cannot sign in.</p>`,
-        { footerNote: "This account email was sent automatically by the Bab-AlYemen staff portal." },
+        { footerNote: "This account email was sent automatically by the LAAM staff portal." },
       ),
     };
   }
@@ -324,8 +325,8 @@ export function notificationEmail(event: string, payload: Record<string, unknown
         ? payload.trackPath
         : `/${locale}/portal/orders`;
     const trackUrl = `${base}${trackPath}`;
-    const thanks = "Thank you for shopping with us! Your order is confirmed and our team is preparing it fresh.";
-    const subject = `Thank you for shopping with us — Order ${orderNo} confirmed`;
+    const thanks = "Thank you for ordering with LAAM! Your order is confirmed and our team is preparing it fresh.";
+    const subject = `Your LAAM order ${orderNo} is confirmed`;
     const text = [
       greeting,
       thanks,
@@ -344,7 +345,7 @@ export function notificationEmail(event: string, payload: Record<string, unknown
       subject,
       text,
       html: emailShell(
-        "Thank you for shopping with us",
+        "Order confirmed — thank you!",
         `${paragraph(greeting)}
          ${paragraph(thanks)}
          ${detailRow("Order number", orderNo)}
@@ -364,9 +365,9 @@ export function notificationEmail(event: string, payload: Record<string, unknown
     const rewardCode = typeof payload.rewardCode === "string" ? payload.rewardCode : "";
     const rewardsUrl = `${base}/${locale}/portal/rewards`;
     return {
-      subject: "Your loyalty reward is ready — Bab-AlYemen",
+      subject: "Your LAAM loyalty reward is ready",
       text: [
-        message || "A reward is waiting in your Bab-AlYemen account.",
+        message || "A reward is waiting in your LAAM account.",
         rewardCode ? `Reward code: ${rewardCode}` : "",
         `View rewards: ${rewardsUrl}`,
       ]
@@ -374,7 +375,7 @@ export function notificationEmail(event: string, payload: Record<string, unknown
         .join("\n"),
       html: emailShell(
         "A reward is waiting for you",
-        `${paragraph(message || "Your loyalty reward is now available in your Bab-AlYemen account.")}
+        `${paragraph(message || "Your loyalty reward is now available in your LAAM account.")}
          ${rewardCode ? codeBox(rewardCode, "Reward code") : ""}
          ${button(rewardsUrl, "View my rewards")}
          <p style="margin:16px 0 0;font-size:13px;color:${BRAND.muted};">Show this code at the counter when you next visit us.</p>`,
@@ -391,7 +392,7 @@ export function notificationEmail(event: string, payload: Record<string, unknown
       : "soon";
     const rewardsUrl = `${base}/${locale}/portal/rewards`;
     return {
-      subject: "Your Bab-AlYemen rewards are expiring",
+      subject: "Your LAAM rewards are expiring",
       text: [
         `You have ${rewards} reward(s) and ${points} points expiring on ${expiry}.`,
         `Visit us or check your portal: ${rewardsUrl}`,
@@ -401,27 +402,27 @@ export function notificationEmail(event: string, payload: Record<string, unknown
         `${paragraph(`You still have ${rewards} reward${rewards === 1 ? "" : "s"}${points ? ` and ${points} points` : ""} waiting in your loyalty account.`)}
          ${detailRow("Expires", expiry)}
          ${button(rewardsUrl, "Use my rewards")}
-         <p style="margin:16px 0 0;font-size:13px;color:${BRAND.muted};">Visit Bab-AlYemen before the expiry date so nothing goes to waste.</p>`,
+         <p style="margin:16px 0 0;font-size:13px;color:${BRAND.muted};">Visit LAAM before the expiry date so nothing goes to waste.</p>`,
       ),
     };
   }
 
   if (event === "campaign.send") {
-    const name = typeof payload.name === "string" && payload.name.trim() ? payload.name.trim() : "News from Bab-AlYemen";
+    const name = typeof payload.name === "string" && payload.name.trim() ? payload.name.trim() : "News from LAAM";
     const body = typeof payload.message === "string" ? payload.message : "";
     const bodyHtml = body.split(/\n{2,}/).map(paragraph).join("");
     return {
       subject: name,
-      text: `${body}\n\nOrder online: ${base}/${locale}/menu\n\nYou are receiving this because you opted in to Bab-AlYemen offers.`,
+      text: `${body}\n\nOrder online: ${base}/${locale}/menu\n\nYou are receiving this because you opted in to LAAM offers.`,
       html: emailShell(
         name,
         `${bodyHtml}${button(`${base}/${locale}/menu`, "Order online")}`,
-        { dir: locale === "ar" ? "rtl" : undefined, footerNote: "You are receiving this email because you opted in to Bab-AlYemen offers. Reply to this email to unsubscribe." },
+        { dir: locale === "ar" ? "rtl" : undefined, footerNote: "You are receiving this email because you opted in to LAAM offers. Reply to this email to unsubscribe." },
       ),
     };
   }
 
-  const subject = "A message from Bab-AlYemen";
+  const subject = "A message from LAAM";
   return {
     subject,
     text: message || event,

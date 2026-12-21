@@ -106,9 +106,9 @@ const en = {
     returnKicker: "A taste worth returning for",
     storyTitle: "Flour, fire and patience",
     storyText1:
-      "Bab-AlYemen started with one stone oven and a simple belief: bread is better when it is baked close to the people who eat it.",
+      "LAAM started with one stone oven and a simple belief: food is better when it is made close to the people who eat it.",
     storyText2:
-      "Today the same dough is shaped by hand every morning in Plaine Verte — for shawarma, for the table, and for the next neighbour who walks in.",
+      "Today the same care goes into every wrap shaped by hand every morning in Plaine Verte — for shawarma, for the table, and for the next neighbour who walks in.",
     storyCta: "More about us",
     voicesTitle: "What our neighbours say",
     voicesSubtitle: "Notes from the counter — the people who keep coming back.",
@@ -122,7 +122,7 @@ const en = {
     socialText: "A little of what leaves the oven every day. Order on WhatsApp — we reply during opening hours.",
   },
   loyalty: {
-    title: "The Bab-AlYemen Loyalty Club",
+    title: "The LAAM Loyalty Club",
     subtitle: "Digital stamps, real rewards. No plastic cards, no app store — just a better reason to come back.",
     joinCta: "Create my free account",
     members: "Already a member? Sign in",
@@ -158,7 +158,7 @@ const en = {
     productBack: "Back to menu",
     moreFrom: "More from",
     orderWhatsApp: "Order on WhatsApp",
-    whatsappMsg: "Hello Bab-AlYemen! I'd like to order: {item} ({price}).",
+    whatsappMsg: "Hello LAAM! I'd like to order: {item} ({price}).",
     customCakes: "Custom cakes: ask our team in store about occasion cakes and platters.",
   },
   offers: {
@@ -191,13 +191,13 @@ const en = {
     },
   },
   about: {
-    title: "A bakery with Yemeni roots",
-    subtitle: "From Bab-AlYemen to Port Louis — bread, fire and hospitality.",
-    p1: "Bab-AlYemen began with a simple promise: feed our neighbours the way we feed our own family. Our bread is mixed at dawn, our chicken marinated overnight, and our coffee poured with cardamom.",
-    p2: "Everything is made in small batches in our Plaine Verte kitchen. When the shelves are empty, we bake again — that is the rhythm of a real bakery.",
+    title: "A shawarma & falafel house with Yemeni roots",
+    subtitle: "From the streets of Plaine Verte to your table — warmth, fire and hospitality.",
+    p1: "LAAM began with a simple promise: feed our neighbours the way we feed our own family. Our khubz is baked at dawn, our chicken marinated overnight, and our karak poured with cardamom.",
+    p2: "Everything is made in small batches in our Plaine Verte kitchen. When the shelf is empty, we bake again — that is the rhythm of a real shawarma house.",
     p3: "Our counter is in Plaine Verte, and the loyalty club grows with every neighbour who walks in.",
     valuesTitle: "What we stand for",
-    value1: "Baked fresh, never frozen",
+    value1: "Made fresh, never pre-made",
     value2: "Family recipes, honest prices",
     value3: "A neighbourhood that feels like home",
   },
@@ -509,9 +509,9 @@ const fr: Dictionary = {
     returnKicker: "Un goût qui donne envie de revenir",
     storyTitle: "Farine, feu et patience",
     storyText1:
-      "Bab-AlYemen a commencé avec un four de pierre et une conviction simple : le pain est meilleur quand il est cuit près de ceux qui le mangent.",
+      "LAAM a commencé avec un four de pierre et une conviction simple : la nourriture est meilleure quand elle est préparée près de ceux qui la mangent.",
     storyText2:
-      "Aujourd'hui, la même pâte est façonnée à la main chaque matin à Plaine Verte — pour le chawarma, pour la table, et pour le prochain voisin qui pousse la porte.",
+      "Aujourd'hui, le même soin est apporté à chaque wrap préparé à la main chaque matin à Plaine Verte — pour le chawarma, pour la table, et pour le prochain voisin qui pousse la porte.",
     storyCta: "En savoir plus",
     voicesTitle: "Ce que disent nos voisins",
     voicesSubtitle: "Des mots du comptoir — ceux qui reviennent encore et encore.",
@@ -525,7 +525,7 @@ const fr: Dictionary = {
     socialText: "Un aperçu de ce qui sort du four chaque jour. Commandez sur WhatsApp — nous répondons pendant les heures d'ouverture.",
   },
   loyalty: {
-    title: "Le Club Fidélité Bab-AlYemen",
+    title: "Le Club Fidélité LAAM",
     subtitle: "Tampons numériques, vraies récompenses. Sans carte plastique ni application.",
     joinCta: "Créer mon compte gratuit", members: "Déjà membre ? Connexion",
     stampCardTitle: "Votre carte à tampons",
@@ -550,7 +550,7 @@ const fr: Dictionary = {
     search: "Rechercher un plat…", empty: "Aucun plat ne correspond.", surprise: "Surprenez-moi", add: "Ajouter à la commande",
     storyKicker: "L'histoire signature", storyTitle: "Un regard de plus près sur nos fours et notre grill.", storyHint: "Continuez à défiler — le menu se dévoile", chapter: "Chapitre",
     allergens: "Allergènes", productBack: "Retour au menu", moreFrom: "Aussi dans", orderWhatsApp: "Commander sur WhatsApp",
-    whatsappMsg: "Bonjour Bab-AlYemen ! Je souhaite commander : {item} ({price}).",
+    whatsappMsg: "Bonjour LAAM ! Je souhaite commander : {item} ({price}).",
     customCakes: "Gâteaux personnalisés : demandez à notre équipe en boutique.",
   },
   offers: {
@@ -571,12 +571,12 @@ const fr: Dictionary = {
     },
   },
   about: {
-    title: "Une boulangerie aux racines yéménites",
-    subtitle: "De Bab-AlYemen à Port-Louis — pain, feu et hospitalité.",
-    p1: "Bab-AlYemen est né d'une promesse simple : nourrir nos voisins comme notre propre famille. Notre pain est pétri à l'aube, notre poulet mariné la veille, notre café versé avec de la cardamome.",
-    p2: "Tout est préparé en petites quantités dans notre cuisine de Plaine Verte. Quand les étagères se vident, nous recuisons — c'est le rythme d'une vraie boulangerie.",
+    title: "Une maison de shawarma & falafel aux racines yéménites",
+    subtitle: "De Plaine Verte à votre table — chaleur, feu et hospitalité.",
+    p1: "LAAM est né d'une promesse simple : nourrir nos voisins comme notre propre famille. Notre khubz est cuit à l'aube, notre poulet mariné la veille, notre karak versé avec de la cardamome.",
+    p2: "Tout est préparé en petites quantités dans notre cuisine de Plaine Verte. Quand le comptoir se vide, nous cuisons à nouveau — c'est le rythme d'une vraie maison de shawarma.",
     p3: "Notre comptoir est à Plaine Verte, et le club fidélité grandit avec chaque voisin qui pousse la porte.",
-    valuesTitle: "Nos valeurs", value1: "Cuit frais, jamais congelé",
+    valuesTitle: "Nos valeurs", value1: "Fait frais, jamais précuit",
     value2: "Recettes familiales, prix honnêtes", value3: "Un quartier qui se sent comme chez soi",
   },
   contact: {

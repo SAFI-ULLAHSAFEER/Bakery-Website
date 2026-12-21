@@ -366,7 +366,7 @@ export function OrderClient({
   if (state.outcome) {
     const { outcome } = state;
     const text = encodeURIComponent(
-      `Hello Bab-AlYemen! My online order ${outcome.orderNo} — total Rs ${outcome.total.toFixed(0)}. Name: ${customer?.name ?? ""}.`
+      `Hello LAAM! My online order ${outcome.orderNo} — total Rs ${outcome.total.toFixed(0)}. Name: ${customer?.name ?? ""}.`
     );
     return (
       <div data-celebrate-scope className="relative mx-auto max-w-xl overflow-hidden rounded-[2rem] border border-ink/10 bg-white/70 p-8 text-center shadow-[var(--shadow-soft)]">

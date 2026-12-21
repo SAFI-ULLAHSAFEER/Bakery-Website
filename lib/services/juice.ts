@@ -60,7 +60,7 @@ export async function startJuicePayment(input: {
   const session = await createJuiceCheckout({
     orderNo: input.orderNo,
     amount: input.total,
-    description: `Bab-AlYemen order ${input.orderNo}`,
+    description: `LAAM order ${input.orderNo}`,
     returnUrl: buildJuiceReturnUrl(input.orderId, input.locale, input.baseUrl),
   });
 

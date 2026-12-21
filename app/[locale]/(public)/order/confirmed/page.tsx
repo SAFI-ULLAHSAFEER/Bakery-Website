@@ -75,7 +75,7 @@ export default async function OrderConfirmedPage({
     minute: "2-digit",
   });
   const whatsapp = buildWhatsAppLink(
-    `Hello Bab-AlYemen! My online order ${order.orderNo} — Rs ${Number(order.total).toFixed(0)}.`
+    `Hello LAAM! My online order ${order.orderNo} — Rs ${Number(order.total).toFixed(0)}.`
   );
 
   return (

@@ -69,7 +69,7 @@ export async function createJuiceCheckout(input: {
     interaction: {
       operation: "PAY",
       returnUrl: input.returnUrl,
-      merchant: { name: "Shawarma Bab-AlYemen" },
+      merchant: { name: "LAAM Shawarma & Falafel" },
     },
     order: {
       id: input.orderNo,

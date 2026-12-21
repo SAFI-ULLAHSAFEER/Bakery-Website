@@ -72,7 +72,7 @@ export async function notifyOrder(input: OrderNotifyInput) {
       channel: "WHATSAPP",
       event: "order.confirmation",
       payload: {
-        message: `Thanks ${firstName}! Order ${input.orderNo} — Rs ${input.total.toFixed(0)}. You earned 1 stamp and ${input.award.pointsEarned} points.`,
+        message: `Thanks ${firstName}! Order ${input.orderNo} — Rs ${input.total.toFixed(0)}. You earned 1 stamp and ${input.award.pointsEarned} points. — LAAM`,
         orderNo: input.orderNo,
         total: input.total,
         locale: customer.locale,
@@ -91,8 +91,8 @@ export async function notifyOrder(input: OrderNotifyInput) {
       event: "loyalty.reward_earned",
       payload: {
         message: input.award.stampRewardCode
-          ? "Your stamp card is complete! A free bread reward is in your account."
-          : "Welcome to the Bab-AlYemen loyalty club — your welcome discount is ready.",
+          ? "Your stamp card is complete! A free wrap reward is in your LAAM account."
+          : "Welcome to the LAAM loyalty club — your welcome discount is ready.",
         rewardCode: code,
         locale: customer.locale,
       },

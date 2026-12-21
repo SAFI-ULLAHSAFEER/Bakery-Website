@@ -41,7 +41,7 @@ export function generateTotpSecret() {
 }
 
 export function totpUri(secret: string, account: string) {
-  return `otpauth://totp/${encodeURIComponent("Bab-AlYemen")}:${encodeURIComponent(account)}?secret=${secret}&issuer=Bab-AlYemen&algorithm=SHA1&digits=6&period=30`;
+  return `otpauth://totp/${encodeURIComponent("LAAM")}:${encodeURIComponent(account)}?secret=${secret}&issuer=LAAM&algorithm=SHA1&digits=6&period=30`;
 }
 
 function hotp(secret: string, counter: number) {

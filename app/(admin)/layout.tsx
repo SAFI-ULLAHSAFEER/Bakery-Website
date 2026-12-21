@@ -7,7 +7,7 @@ const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "sw
 const fraunces = Fraunces({ subsets: ["latin"], variable: "--font-fraunces", display: "swap" });
 
 export const metadata = {
-  title: "Admin · Bab-AlYemen",
+  title: "Admin · LAAM",
   robots: { index: false, follow: false },
 };
 

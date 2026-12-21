@@ -27,7 +27,7 @@ export async function GET(request: Request) {
   const origin = process.env.APP_URL ?? (process.env.NODE_ENV === "production" ? null : url.origin);
   if (!origin) return NextResponse.json({ error: "APP_URL is not configured" }, { status: 500 });
   const target = buildCounterRegisterUrl(origin, branch.code);
-  const filename = `bab-alyemen-${branch.code}-counter-qr.${format}`;
+  const filename = `laam-${branch.code}-counter-qr.${format}`;
 
   if (format === "svg") {
     const svg = await QRCode.toString(target, { type: "svg", width: 512, margin: 2, color: { dark: "#1A1614", light: "#FFFFFF" } });

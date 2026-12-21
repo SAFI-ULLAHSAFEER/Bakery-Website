@@ -4,7 +4,7 @@ import { isLocale } from "@/lib/i18n";
 const sections = [
   {
     h: "Who we are",
-    p: "Shawarma Bab-AlYemen, Plaine Verte, Port Louis, Mauritius, operates this website and loyalty programme.",
+    p: "Shawarma LAAM, Plaine Verte, Port Louis, Mauritius, operates this website and loyalty programme.",
   },
   {
     h: "What we collect",

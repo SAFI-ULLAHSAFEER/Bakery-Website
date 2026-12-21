@@ -19,7 +19,7 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
     <>
       <section className="container-page grid items-center gap-10 pb-14 pt-24 lg:grid-cols-2 lg:pb-20 lg:pt-28">
         <div>
-          <p className="eyebrow" data-ed-track>Bab-AlYemen · Est. Port Louis</p>
+          <p className="eyebrow" data-ed-track>LAAM · Est. Port Louis</p>
           <h1 data-ed-words data-ed-jelly className="mt-4 font-display text-4xl font-semibold leading-tight sm:text-5xl">{dict.about.title}</h1>
           <p className="mt-4 text-lg text-ink/60" data-ed-scrub>{dict.about.subtitle}</p>
           <div className="mt-8 space-y-4 text-sm leading-relaxed text-ink/70" data-ed-group>
@@ -30,7 +30,7 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
         </div>
         <div data-ed-media data-sig-about className="relative aspect-[4/5] overflow-hidden rounded-[2rem] border border-ink/10 bg-sand shadow-[var(--shadow-soft)]">
           <div data-ed-parallax className="absolute inset-0">
-            <SafeImage src="/brand/bakery.png" alt="Fresh bread at Bab-AlYemen" priority sizes="(max-width: 1024px) 100vw, 50vw" />
+            <SafeImage src="/brand/bakery.png" alt="Fresh bread at LAAM" priority sizes="(max-width: 1024px) 100vw, 50vw" />
           </div>
         </div>
       </section>
@@ -57,7 +57,7 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
         <div className="grid gap-4 overflow-hidden rounded-3xl border border-ink/10 bg-white/50 p-3 sm:grid-cols-3" data-ed-group>
           {["/brand/shawarma.png", "/brand/pastries.png", "/brand/drinks.png"].map((src) => (
             <div key={src} data-ed-item data-ed-wipe className="group relative aspect-square overflow-hidden rounded-2xl bg-sand">
-              <SafeImage src={src} alt="Bab-AlYemen food" className="transition duration-700 group-hover:scale-105" />
+              <SafeImage src={src} alt="LAAM food" className="transition duration-700 group-hover:scale-105" />
             </div>
           ))}
         </div>

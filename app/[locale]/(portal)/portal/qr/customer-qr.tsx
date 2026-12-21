@@ -35,7 +35,7 @@ export function CustomerQr({ copy }: { copy: { qrText: string; qrExpires: string
 
   return (
     <div className="mx-auto max-w-md rounded-[2rem] border border-ink/10 bg-white/80 p-7 text-center shadow-[var(--shadow-soft)]">
-      <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-ink/60">Bab-AlYemen · loyalty</p>
+      <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-ink/60">LAAM · loyalty</p>
       <div className="mx-auto mt-5 flex min-h-[240px] w-fit items-center justify-center rounded-3xl bg-white p-4 shadow-inner">
         {token ? (
           <QRCodeSVG value={token} size={220} level="M" marginSize={1} fgColor="#1A1614" bgColor="#FFFFFF" />
