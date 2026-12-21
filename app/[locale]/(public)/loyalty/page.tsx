@@ -28,7 +28,7 @@ export default async function LoyaltyPage({ params }: { params: Promise<{ locale
   return (
     <>
       <section className="border-b border-ink/5 bg-gradient-to-b from-sand/60 to-cream">
-        <div className="container-page grid items-center gap-10 py-14 lg:grid-cols-[1.05fr_0.95fr] lg:py-20">
+        <div className="container-page grid items-center gap-10 pb-14 pt-24 lg:grid-cols-[1.05fr_0.95fr] lg:pb-20 lg:pt-28">
           <div>
             <p className="eyebrow" data-ed-track>{dict.nav.loyalty}</p>
             <h1 data-ed-words data-ed-jelly className="mt-4 max-w-xl font-display text-4xl font-semibold leading-tight sm:text-5xl">{dict.loyalty.title}</h1>

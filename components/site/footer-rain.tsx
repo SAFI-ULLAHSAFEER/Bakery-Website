@@ -34,11 +34,16 @@ export function FooterRain() {
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
+    const host = canvas.parentElement ?? canvas;
+
     let raf = 0;
     let width = 0;
     let height = 0;
     let dpr = 1;
     let visible = true;
+    let lastPointerX = 0;
+    let lastPointerY = 0;
+    let hasPointer = false;
 
     const resize = () => {
       const rect = canvas.getBoundingClientRect();
@@ -52,12 +57,17 @@ export function FooterRain() {
 
     const spawn = (randomY = false): Drop => {
       const pick = PALETTE[Math.floor(Math.random() * PALETTE.length)];
-      const base = pick.kind === "wrap" ? 28 + Math.random() * 14 : pick.kind === "falafel" ? 16 + Math.random() * 10 : 12 + Math.random() * 9;
+      const base =
+        pick.kind === "wrap"
+          ? 28 + Math.random() * 14
+          : pick.kind === "falafel"
+            ? 16 + Math.random() * 10
+            : 12 + Math.random() * 9;
       return {
         x: Math.random() * (width || 1200),
         y: randomY ? Math.random() * (height || 600) : -60 - Math.random() * 140,
         vx: (Math.random() - 0.5) * 0.45,
-        vy: 0.75 + Math.random() * 1.15,
+        vy: 0.72 + Math.random() * 1.1,
         rot: Math.random() * Math.PI * 2,
         vrot: (Math.random() - 0.5) * 0.024,
         size: base,
@@ -80,7 +90,6 @@ export function FooterRain() {
       ctx.fill();
       ctx.stroke();
 
-      // Grill marks
       ctx.strokeStyle = accent;
       ctx.lineWidth = 2.4;
       ctx.lineCap = "round";
@@ -90,7 +99,6 @@ export function FooterRain() {
         ctx.lineTo(s * (offset + 0.14), s * 0.24);
         ctx.stroke();
       }
-      // Paper band
       ctx.fillStyle = "#1A2948";
       ctx.fillRect(s * 0.18, -s * 0.47, s * 0.44, s * 0.94);
       ctx.fillStyle = "#D8C0A0";
@@ -154,12 +162,29 @@ export function FooterRain() {
         const dx = d.x - cx;
         const dy = d.y - cy;
         const dist = Math.hypot(dx, dy);
-        if (dist < 170) {
-          const force = (1 - dist / 170) * 9;
+        if (dist < 185) {
+          const force = (1 - dist / 185) * 9.5;
           const ang = Math.atan2(dy || -1, dx || 0.2);
-          d.vx += Math.cos(ang) * force;
-          d.vy = Math.min(d.vy, 0) + Math.sin(ang) * force - 3.6;
+          d.vx = Math.max(-12, Math.min(12, d.vx + Math.cos(ang) * force));
+          d.vy = Math.max(-11, Math.min(d.vy, 0) + Math.sin(ang) * force - 3.6);
           d.vrot += (Math.random() - 0.5) * 0.24;
+        }
+      }
+    };
+
+    const repelAt = (cx: number, cy: number, mvx: number, mvy: number) => {
+      const radius = 128;
+      for (const d of drops) {
+        const dx = d.x - cx;
+        const dy = d.y - cy;
+        const dist = Math.hypot(dx, dy);
+        if (dist < radius && dist > 0.001) {
+          const strength = (1 - dist / radius) * 2.2;
+          const nx = dx / dist;
+          const ny = dy / dist;
+          d.vx = Math.max(-11, Math.min(11, d.vx + nx * strength + mvx * 0.14));
+          d.vy = Math.max(-9, Math.min(6, d.vy + ny * strength + mvy * 0.1 - 0.35));
+          d.vrot = Math.max(-0.22, Math.min(0.22, d.vrot + (nx * 0.03 - ny * 0.015)));
         }
       }
     };
@@ -167,6 +192,26 @@ export function FooterRain() {
     const onPointerDown = (e: PointerEvent) => {
       const rect = canvas.getBoundingClientRect();
       burstAt(e.clientX - rect.left, e.clientY - rect.top);
+    };
+
+    const onPointerMove = (e: PointerEvent) => {
+      if (!visible) return;
+      const rect = canvas.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+      if (hasPointer) {
+        const mvx = Math.max(-24, Math.min(24, x - lastPointerX));
+        const mvy = Math.max(-24, Math.min(24, y - lastPointerY));
+        repelAt(x, y, mvx, mvy);
+      } else {
+        hasPointer = true;
+      }
+      lastPointerX = x;
+      lastPointerY = y;
+    };
+
+    const onPointerLeave = () => {
+      hasPointer = false;
     };
 
     const observer = new IntersectionObserver(
@@ -183,8 +228,12 @@ export function FooterRain() {
         for (const d of drops) {
           d.x += d.vx;
           d.y += d.vy;
-          d.vy = Math.min(3.2, d.vy + 0.018);
-          d.vx *= 0.992;
+          d.vy = Math.min(3.1, d.vy + 0.022);
+          d.vx *= 0.985;
+          d.vrot *= 0.992;
+          if (Math.abs(d.vrot) < 0.008) {
+            d.vrot = d.vrot < 0 ? -0.008 : 0.008;
+          }
           d.rot += d.vrot;
 
           if (d.y > height + 70) {
@@ -214,14 +263,18 @@ export function FooterRain() {
       raf = window.requestAnimationFrame(tick);
     };
 
-    canvas.addEventListener("pointerdown", onPointerDown);
+    host.addEventListener("pointerdown", onPointerDown);
+    host.addEventListener("pointermove", onPointerMove, { passive: true });
+    host.addEventListener("pointerleave", onPointerLeave);
     window.addEventListener("resize", resize);
     raf = window.requestAnimationFrame(tick);
 
     return () => {
       window.cancelAnimationFrame(raf);
       observer.disconnect();
-      canvas.removeEventListener("pointerdown", onPointerDown);
+      host.removeEventListener("pointerdown", onPointerDown);
+      host.removeEventListener("pointermove", onPointerMove);
+      host.removeEventListener("pointerleave", onPointerLeave);
       window.removeEventListener("resize", resize);
     };
   }, []);

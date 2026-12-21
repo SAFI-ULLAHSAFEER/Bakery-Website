@@ -6,8 +6,8 @@ import { ShawarmaStack } from "@/components/site/shawarma-assembly";
 
 const INTRO_KEY = "laam_intro_v1";
 const PANEL_COUNT = 5;
-const STEP_GAP = 0.26;
-const STEP_START = 0.22;
+const STEP_GAP = 0.18;
+const STEP_START = 0.14;
 
 export function SiteIntro({
   steps,
@@ -73,7 +73,7 @@ export function SiteIntro({
     const skipButton = root.querySelector<HTMLButtonElement>("[data-intro-skip]");
     skipButton?.addEventListener("click", finish);
     window.addEventListener("keydown", onKey);
-    safety = window.setTimeout(finish, 9000);
+    safety = window.setTimeout(finish, 6500);
 
     (async () => {
       const { gsap } = await import("gsap");
@@ -145,36 +145,36 @@ export function SiteIntro({
       if (mark) tl.to(mark, { opacity: 1, scale: 1, rotation: 0, duration: 0.7, ease: "back.out(2)" }, 0.05);
       if (wordmark) tl.to(wordmark, { autoAlpha: 1, y: 0, duration: 0.55 }, 0.18);
       if (tagline) tl.to(tagline, { autoAlpha: 1, y: 0, duration: 0.5, ease: "power2.out" }, 0.4);
-      if (bar) tl.to(bar, { scaleX: 1, duration: 2, ease: "power1.inOut" }, 0.2);
+      if (bar) tl.to(bar, { scaleX: 1, duration: 1.45, ease: "power1.inOut" }, 0.14);
 
       layers.forEach((layer, index) => {
         const at = STEP_START + index * STEP_GAP;
         tl.call(() => setLabel(index), undefined, at + 0.02);
         tl.call(() => setDot(index), undefined, at + 0.02);
-        tl.to(layer, { y: 0, x: 0, opacity: 1, scale: 1, duration: 0.4, ease: "power2.in" }, at);
-        tl.to(layer, { rotation: 0, duration: 0.55, ease: "back.out(2.4)" }, at + 0.3);
+        tl.to(layer, { y: 0, x: 0, opacity: 1, scale: 1, duration: 0.34, ease: "power2.in" }, at);
+        tl.to(layer, { rotation: 0, duration: 0.45, ease: "back.out(2.2)" }, at + 0.24);
         if (stage) {
-          tl.to(stage, { scaleY: 0.9, scaleX: 1.05, duration: 0.07, ease: "power2.out" }, at + 0.33)
-            .to(stage, { scaleY: 1.02, scaleX: 0.99, duration: 0.09, ease: "power1.inOut" }, at + 0.4)
-            .to(stage, { scaleY: 1, scaleX: 1, duration: 0.14, ease: "power2.out" }, at + 0.49);
+          tl.to(stage, { scaleY: 0.91, scaleX: 1.04, duration: 0.06, ease: "power2.out" }, at + 0.27)
+            .to(stage, { scaleY: 1.02, scaleX: 0.99, duration: 0.08, ease: "power1.inOut" }, at + 0.33)
+            .to(stage, { scaleY: 1, scaleX: 1, duration: 0.12, ease: "power2.out" }, at + 0.41);
         }
       });
 
-      const endAt = STEP_START + Math.max(layers.length - 1, 0) * STEP_GAP + 0.55;
+      const endAt = STEP_START + Math.max(layers.length - 1, 0) * STEP_GAP + 0.42;
       tl.call(() => {
         setLabel(-1);
         setDot(dots.length - 1);
         burst();
       }, undefined, endAt);
       if (stage) {
-        tl.to(stage, { scale: 1.04, duration: 0.18, ease: "power2.out" }, endAt)
-          .to(stage, { scale: 1, duration: 0.35, ease: "back.out(2)" }, endAt + 0.18);
+        tl.to(stage, { scale: 1.04, duration: 0.16, ease: "power2.out" }, endAt)
+          .to(stage, { scale: 1, duration: 0.28, ease: "back.out(2)" }, endAt + 0.16);
       }
-      if (content) tl.to(content, { y: -18, autoAlpha: 0, duration: 0.45, ease: "power2.in" }, endAt + 0.7);
-      tl.to(panels, { yPercent: -101, duration: 1.05, stagger: 0.07, ease: "expo.inOut" }, endAt + 0.85);
+      if (content) tl.to(content, { y: -16, autoAlpha: 0, duration: 0.35, ease: "power2.in" }, endAt + 0.42);
+      tl.to(panels, { yPercent: -101, duration: 0.82, stagger: 0.05, ease: "expo.inOut" }, endAt + 0.54);
 
       timeline = tl;
-      safety = window.setTimeout(finish, 9000);
+      safety = window.setTimeout(finish, 6500);
     })();
 
     return () => {

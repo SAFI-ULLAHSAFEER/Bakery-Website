@@ -15,11 +15,13 @@ export default async function ContactPage({ params }: { params: Promise<{ locale
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
   const dict = getDictionary(locale);
-  const whatsapp = buildWhatsAppLink("Hello Bab-AlYemen! I would like to ask about an order.");
+  const phone = process.env.NEXT_PUBLIC_BUSINESS_PHONE?.trim() || "+230 5786 2535";
+  const email = process.env.NEXT_PUBLIC_BUSINESS_EMAIL?.trim() || "hello@laamshawarma.mu";
+  const whatsapp = buildWhatsAppLink("Hello LAAM! I would like to ask about an order.");
 
   return (
     <>
-      <section className="container-page py-14 lg:py-20">
+      <section className="container-page pb-14 pt-24 lg:pb-20 lg:pt-28">
         <p className="eyebrow" data-ed-track>{dict.nav.contact}</p>
         <h1 data-ed-words data-ed-jelly className="mt-4 font-display text-4xl font-semibold sm:text-5xl">{dict.contact.title}</h1>
         <p className="mt-3 max-w-xl text-base text-ink/60" data-ed-fade>{dict.contact.subtitle}</p>
@@ -29,8 +31,8 @@ export default async function ContactPage({ params }: { params: Promise<{ locale
             {[
               { icon: MapPin, label: dict.contact.addressTitle, value: dict.contact.addressValue },
               { icon: Clock, label: dict.contact.hoursTitle, value: dict.contact.hoursValue },
-              { icon: Phone, label: dict.contact.phoneTitle, value: "+230 5786 2535" },
-              { icon: Mail, label: dict.contact.emailTitle, value: "loaijaffar@yahoo.com" },
+              { icon: Phone, label: dict.contact.phoneTitle, value: phone },
+              { icon: Mail, label: dict.contact.emailTitle, value: email },
             ].map((item) => (
               <div key={item.label} data-ed-item className="flex gap-4 rounded-2xl border border-ink/10 bg-white/60 p-5 transition-colors duration-300 hover:border-gold/45">
                 <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-pomegranate/10 text-pomegranate">

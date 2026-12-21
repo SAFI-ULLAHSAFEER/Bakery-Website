@@ -4,6 +4,7 @@ import { BadgePercent, Gift, Sparkles } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { getDictionary, isLocale, fill } from "@/lib/i18n";
 import { formatMoney } from "@/lib/money";
+import { FALLBACK_REWARD_RULES, getFallbackCoupons } from "@/lib/menu-fallback";
 import { Badge } from "@/components/ui/badge";
 
 export const dynamic = "force-dynamic";
@@ -35,7 +36,7 @@ export default async function OffersPage({ params }: { params: Promise<{ locale:
     EID_20: dict.offers.ruleNames.occasion,
   };
 
-  const [coupons, rules] = await Promise.all([
+  const [dbCoupons, dbRules] = await Promise.all([
     prisma.coupon.findMany({
       where: { isActive: true, validTo: { gt: new Date() } },
       orderBy: { validTo: "asc" },
@@ -43,8 +44,11 @@ export default async function OffersPage({ params }: { params: Promise<{ locale:
     prisma.rewardRule.findMany({ where: { isActive: true }, orderBy: { createdAt: "asc" } }),
   ]);
 
+  const coupons = dbCoupons.length > 0 ? dbCoupons : getFallbackCoupons();
+  const rules = dbRules.length > 0 ? dbRules : FALLBACK_REWARD_RULES;
+
   return (
-    <section className="container-page py-12 lg:py-16">
+    <section className="container-page pb-12 pt-24 lg:pb-16 lg:pt-28">
       <p className="eyebrow" data-ed-track>{dict.nav.offers}</p>
       <h1 data-ed-words data-ed-jelly className="mt-3 font-display text-4xl font-semibold sm:text-5xl">{dict.offers.title}</h1>
       <p className="mt-3 max-w-2xl text-base text-ink/60" data-ed-fade>{dict.offers.subtitle}</p>
@@ -77,9 +81,9 @@ export default async function OffersPage({ params }: { params: Promise<{ locale:
                     {coupon.maxUses ? <p>{fill(dict.offers.limitedUses, { count: coupon.maxUses })}</p> : null}
                   </div>
                   <span aria-hidden data-sig-seal className="sig-seal">
-                    BAB
+                    LAAM
                     <br />
-                    ALYEMEN
+                    FRESH
                   </span>
                 </div>
               </div>

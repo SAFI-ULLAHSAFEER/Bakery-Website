@@ -132,6 +132,7 @@ export async function chargePayment(input: {
 }
 
 export function buildWhatsAppLink(message: string) {
-  const number = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "23057862535";
-  return `https://wa.me/${number.replace(/[^0-9]/g, "")}?text=${encodeURIComponent(message)}`;
+  const digits = (process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "").replace(/[^0-9]/g, "");
+  const number = digits.length >= 8 ? digits : "23057862535";
+  return `https://wa.me/${number}?text=${encodeURIComponent(message)}`;
 }

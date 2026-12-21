@@ -6,21 +6,27 @@ import { LanguageSwitcher } from "@/components/site/language-switcher";
 import { FooterRain } from "@/components/site/footer-rain";
 import type { Dictionary, Locale } from "@/lib/i18n";
 
+const VISIT_LABEL: Record<Locale, string> = {
+  en: "Visit",
+  fr: "Visite",
+  ar: "زورنا",
+};
+
 export function SiteFooter({ locale, dict }: { locale: Locale; dict: Dictionary }) {
   return (
-    <footer className="relative mt-20 overflow-hidden bg-navy text-laam-cream">
-      {/* Interactive falling shawarma, falafel & spice rain */}
+    <footer className="relative overflow-hidden bg-navy text-laam-cream">
+      {/* Interactive falling wraps, falafel & herbs — hover or tap to bat them away */}
       <FooterRain />
 
-      {/* Subtle warm radial glow behind typography */}
+      {/* Subtle warm radial glow behind sign-off */}
       <div
         aria-hidden
         className="pointer-events-none absolute inset-x-0 bottom-0 h-[65%] bg-[radial-gradient(ellipse_75%_65%_at_50%_100%,rgba(216,192,160,0.16),transparent_70%)]"
       />
 
       <div className="relative z-10 mx-auto max-w-[90rem] px-4 pb-10 pt-20 sm:px-8 sm:pt-28">
-        {/* Promo CTA Card — Bar Topas signature */}
-        <div className="flex flex-col items-start justify-between gap-8 lg:flex-row lg:items-end">
+        {/* Order CTA card */}
+        <div className="flex flex-col items-start justify-between gap-6 lg:flex-row lg:items-end">
           <Link
             href={`/${locale}/order`}
             data-magnetic=""
@@ -37,7 +43,7 @@ export function SiteFooter({ locale, dict }: { locale: Locale; dict: Dictionary 
           </Link>
 
           <p className="font-display text-lg italic text-laam-sand sm:text-xl">
-            Authentic Middle Eastern · Authentic Flavors
+            Fresh wraps, warm bread, Port Louis.
           </p>
         </div>
 
@@ -52,15 +58,15 @@ export function SiteFooter({ locale, dict }: { locale: Locale; dict: Dictionary 
           </p>
         </div>
 
-        {/* Compact minimal bottom bar */}
+        {/* Minimal bottom bar */}
         <div className="mt-10 flex flex-col gap-6 border-t border-laam-sand/20 pt-8 md:flex-row md:items-center md:justify-between">
           <Link href={`/${locale}`} className="inline-flex items-center gap-3 self-start">
-            <span className="relative h-12 w-12 overflow-hidden rounded-full border border-laam-sand/65 bg-navy">
+            <span className="relative h-11 w-11 overflow-hidden rounded-full border border-laam-sand/65 bg-navy">
               <Image
                 src="/brand/logo/laam-logo.jpg"
                 alt="LAAM"
-                width={96}
-                height={96}
+                width={88}
+                height={88}
                 className="h-full w-full scale-[1.28] object-cover object-center"
               />
             </span>
@@ -76,48 +82,33 @@ export function SiteFooter({ locale, dict }: { locale: Locale; dict: Dictionary 
 
           <nav
             aria-label="Footer"
-            className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-semibold uppercase tracking-[0.14em] text-laam-cream/75"
+            className="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs font-semibold uppercase tracking-[0.14em] text-laam-cream/80"
           >
-            <Link href={`/${locale}/menu`} className="transition hover:text-laam-sand">
+            <Link href={`/${locale}/menu`} className="whitespace-nowrap transition hover:text-laam-sand">
               {dict.nav.menu}
             </Link>
-            <Link href={`/${locale}/offers`} className="transition hover:text-laam-sand">
-              {dict.nav.offers}
-            </Link>
-            <Link href={`/${locale}/loyalty`} className="transition hover:text-laam-sand">
+            <Link href={`/${locale}/loyalty`} className="whitespace-nowrap transition hover:text-laam-sand">
               {dict.nav.loyalty}
             </Link>
-            <Link href={`/${locale}/contact`} className="transition hover:text-laam-sand">
-              {dict.nav.contact}
-            </Link>
-            <Link href={`/${locale}/portal`} className="transition hover:text-laam-sand">
-              {dict.nav.account}
+            <Link href={`/${locale}#visit`} className="whitespace-nowrap transition hover:text-laam-sand">
+              {VISIT_LABEL[locale] ?? VISIT_LABEL.en}
             </Link>
             <a
               href={buildWhatsAppLink("Hello LAAM! I would like to place an order.")}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-1 transition hover:text-laam-sand"
+              className="inline-flex items-center gap-1.5 whitespace-nowrap transition hover:text-laam-sand"
             >
               <MessageCircle className="h-3.5 w-3.5" aria-hidden />
               WhatsApp
             </a>
-            <Link href={`/${locale}/privacy`} className="text-laam-cream/50 transition hover:text-laam-sand">
-              {dict.footer.privacy}
-            </Link>
-            <Link href={`/${locale}/terms`} className="text-laam-cream/50 transition hover:text-laam-sand">
-              {dict.footer.terms}
-            </Link>
-            <Link href="/staff/login" className="text-laam-cream/50 transition hover:text-laam-sand">
-              {dict.nav.staff}
-            </Link>
           </nav>
 
           <LanguageSwitcher locale={locale} className="self-start border-laam-sand/30 bg-navy-deep/70 md:self-auto" />
         </div>
 
-        <div className="mt-6 flex flex-wrap items-center justify-between gap-3 text-[11px] font-semibold uppercase tracking-[0.16em] text-laam-sand/75">
-          <span>PSST… TAP THE FALLING WRAPS.</span>
+        <div className="mt-6 flex flex-wrap items-center justify-between gap-3 text-[11px] font-medium tracking-[0.08em] text-laam-sand/70">
+          <span>Plaine Verte, Port Louis</span>
           <span className="credit-swap cursor-pointer">
             <span className="credit-main">© {new Date().getFullYear()} LAAM Shawarma &amp; Falafel</span>
             <span className="credit-alt">Made fresh daily in Plaine Verte, Port Louis</span>

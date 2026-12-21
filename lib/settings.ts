@@ -20,8 +20,8 @@ export const DEFAULT_LOYALTY_SETTINGS: LoyaltySettings = {
   birthdayDiscountPct: 15,
   referralPoints: 100,
   pointsExpiryDays: 365,
-  freeRewardSku: "BRD-CLS",
-  freeRewardName: "Classic Bakery Bread",
+  freeRewardSku: "LAAM-01",
+  freeRewardName: "Chicken Shawarma Wrap",
 };
 
 export async function getLoyaltySettings(): Promise<LoyaltySettings> {

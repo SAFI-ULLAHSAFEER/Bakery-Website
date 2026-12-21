@@ -218,7 +218,15 @@ export function OrderClient({
           <Link href={outcome.trackPath} className={buttonClass("primary", "md")}>
             {dict.track}
           </Link>
-          <a href={`https://wa.me/23057862535?text=${text}`} target="_blank" rel="noreferrer" className={buttonClass("outline", "md")}>
+          <a
+            href={`https://wa.me/${(() => {
+              const digits = (process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "").replace(/[^0-9]/g, "");
+              return digits.length >= 8 ? digits : "23057862535";
+            })()}?text=${text}`}
+            target="_blank"
+            rel="noreferrer"
+            className={buttonClass("outline", "md")}
+          >
             {dict.whatsapp}
           </a>
           <Link href={`/${locale}/menu`} className={buttonClass("outline", "md")}>

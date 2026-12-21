@@ -17,7 +17,7 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
 
   return (
     <>
-      <section className="container-page grid items-center gap-10 py-14 lg:grid-cols-2 lg:py-20">
+      <section className="container-page grid items-center gap-10 pb-14 pt-24 lg:grid-cols-2 lg:pb-20 lg:pt-28">
         <div>
           <p className="eyebrow" data-ed-track>Bab-AlYemen · Est. Port Louis</p>
           <h1 data-ed-words data-ed-jelly className="mt-4 font-display text-4xl font-semibold leading-tight sm:text-5xl">{dict.about.title}</h1>

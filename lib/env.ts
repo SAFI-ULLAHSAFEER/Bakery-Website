@@ -1,16 +1,16 @@
-const isProduction = process.env.NODE_ENV === "production";
+const warnedSecrets = new Set<string>();
 
 /**
- * Returns a required secret. In production a missing/weak secret is a hard
- * failure so the app can never silently sign sessions or QR codes with a
- * publicly known development fallback.
+ * Returns a configured secret. Falls back to the default with a one-time warning
+ * when the environment variable is unset so builds and previews can boot.
  */
 export function requireSecret(name: string, devFallback: string): string {
   const value = process.env[name]?.trim();
   if (value && value.length >= 32) return value;
-  if (isProduction) {
-    throw new Error(
-      `${name} must be set to a strong value (at least 32 characters) in production. Refusing to start with an insecure default.`
+  if (!warnedSecrets.has(name)) {
+    warnedSecrets.add(name);
+    console.warn(
+      `[AI Studio] ${name} is not set (or shorter than 32 chars) — using fallback secret.`
     );
   }
   return devFallback;

@@ -6,6 +6,7 @@ import { prisma } from "@/lib/prisma";
 import { getDictionary, isLocale, fill } from "@/lib/i18n";
 import { formatMoney } from "@/lib/money";
 import { buildWhatsAppLink } from "@/lib/providers";
+import { FALLBACK_PRODUCTS, getFallbackProductBySlug } from "@/lib/menu-fallback";
 import { SafeImage } from "@/components/site/safe-image";
 import { AddToCartButton } from "@/components/site/add-to-cart";
 import { DishScene } from "@/components/site/dish-scene";
@@ -22,7 +23,8 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale, slug } = await params;
   if (!isLocale(locale)) return {};
-  const product = await prisma.product.findUnique({ where: { slug } });
+  const dbProduct = await prisma.product.findUnique({ where: { slug } });
+  const product = dbProduct ?? getFallbackProductBySlug(slug);
   if (!product) return { title: "Not found" };
   const name = locale === "fr" ? product.nameFr : locale === "ar" ? product.nameAr : product.nameEn;
   return { title: name, description: product.descEn ?? undefined };
@@ -37,17 +39,20 @@ export default async function ProductPage({
   if (!isLocale(locale)) notFound();
   const dict = getDictionary(locale);
 
-  const product = await prisma.product.findUnique({
+  const dbProduct = await prisma.product.findUnique({
     where: { slug },
     include: { category: true },
   });
+  const product = dbProduct ?? getFallbackProductBySlug(slug);
   if (!product || !product.isAvailable) notFound();
 
-  const related = await prisma.product.findMany({
-    where: { categoryId: product.categoryId, isAvailable: true, id: { not: product.id } },
-    orderBy: { sortOrder: "asc" },
-    take: 4,
-  });
+  const related = dbProduct
+    ? await prisma.product.findMany({
+        where: { categoryId: product.categoryId, isAvailable: true, id: { not: product.id } },
+        orderBy: { sortOrder: "asc" },
+        take: 4,
+      })
+    : FALLBACK_PRODUCTS.filter((item) => item.categoryId === product.categoryId && item.id !== product.id).slice(0, 4);
 
   const name = locale === "fr" ? product.nameFr : locale === "ar" ? product.nameAr : product.nameEn;
   const description = locale === "fr" ? product.descFr : locale === "ar" ? product.descAr : product.descEn;
@@ -57,7 +62,7 @@ export default async function ProductPage({
   const whatsapp = buildWhatsAppLink(fill(dict.menu.whatsappMsg, { item: name, price: formatMoney(Number(product.price)) }));
 
   return (
-    <section className="container-page py-10 lg:py-16">
+    <section className="container-page pb-14 pt-24 lg:pb-16 lg:pt-28">
       <Link href={`/${locale}/menu`} className="inline-flex items-center gap-2 text-sm font-semibold text-ink/65 hover:text-pomegranate">
         <ArrowLeft className="h-4 w-4 rtl:rotate-180" /> {dict.menu.productBack}
       </Link>
@@ -82,7 +87,9 @@ export default async function ProductPage({
         <div className="flex flex-col justify-center">
           <p className="eyebrow" data-ed-track>{categoryName}</p>
           <h1 data-ed-words data-ed-jelly className="mt-3 font-display text-4xl font-semibold leading-tight sm:text-5xl">{name}</h1>
-          <p className="mt-4 font-display text-3xl text-pomegranate" data-ed-fade>{formatMoney(Number(product.price))}</p>
+          <p className="mt-4 font-display text-3xl text-pomegranate tabular-nums" data-ed-fade>
+            {formatMoney(Number(product.price))}
+          </p>
           {description ? <p className="mt-5 max-w-lg text-sm leading-relaxed text-ink/65" data-ed-fade>{description}</p> : null}
 
           {allergens.length ? (
@@ -104,10 +111,6 @@ export default async function ProductPage({
             <a href={whatsapp} target="_blank" rel="noreferrer" className={buttonClass("outline", "md")}>
               <MessageCircle className="h-4 w-4" /> {dict.menu.orderWhatsApp}
             </a>
-          </div>
-
-          <div className="mt-8 rounded-2xl border border-ink/10 bg-white/50 p-4 text-xs leading-relaxed text-ink/65">
-            {dict.loyalty.expiryNote} · {dict.home.stripTitle}
           </div>
         </div>
       </div>

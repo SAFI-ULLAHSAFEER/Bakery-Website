@@ -47,7 +47,7 @@ export default async function OrderPage({ params }: { params: Promise<{ locale: 
   });
 
   return (
-    <section className="container-page py-10 lg:py-14">
+    <section className="container-page pb-12 pt-24 lg:pb-16 lg:pt-28">
       <OrderClient
         locale={locale}
         dict={dict.order}
