@@ -140,6 +140,17 @@ export function SectionBgAnimator() {
         });
       });
 
+      // ── 5b. Build section step list stagger-in ──
+      const buildSection = document.querySelector<HTMLElement>("[data-laam-build]");
+      if (buildSection) {
+        ScrollTrigger.create({
+          trigger: buildSection,
+          start: "top 85%",
+          once: true,
+          onEnter: () => buildSection.classList.add("steps-ready"),
+        });
+      }
+
       // ── 6. Animate the "YALLA!" big text with a subtle horizontal drift ──
       const yalla = document.querySelector<HTMLElement>("[data-laam-end-big]");
       if (yalla) {

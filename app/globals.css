@@ -3142,3 +3142,110 @@ footer .laam-rain-canvas {
     transition: none !important;
   }
 }
+
+/* ============================================================
+   SHAWARMA BUILD — SCROLL-DRIVEN LAYER ANIMATION
+   ============================================================ */
+
+/* Each SVG layer starts invisible — GSAP sets initial state */
+[data-shawarma-layer] {
+  will-change: transform, opacity, filter;
+  transform-origin: 50% 85%;
+}
+
+/* Step list — active step highlight with animated left border */
+.laam-build-step {
+  position: relative;
+  transition: color 0.35s ease, padding-left 0.3s ease;
+  overflow: hidden;
+}
+
+.laam-build-step::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--color-laam-sand);
+  transform: scaleY(0);
+  transform-origin: top center;
+  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.laam-build-step.is-active::before {
+  transform: scaleY(1);
+}
+
+.laam-build-step.is-active .laam-build-num {
+  color: var(--color-laam-cream);
+  text-shadow: 0 0 18px rgba(216, 192, 160, 0.55);
+}
+
+/* Step number — count-up style bounce */
+.laam-build-step.is-active {
+  animation: stepActivate 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes stepActivate {
+  0% { transform: translateX(-6px); opacity: 0.6; }
+  100% { transform: translateX(0); opacity: 1; }
+}
+
+/* Build stage container — 3D perspective for layer depth */
+.laam-build-stage {
+  perspective: 1200px;
+  transform-style: preserve-3d;
+}
+
+/* Individual layer depth illusion */
+[data-shawarma-layer="khubz"] { transform-origin: 50% 100%; }
+[data-shawarma-layer="chicken"] { transform-origin: 50% 90%; }
+[data-shawarma-layer="sauce"] { transform-origin: 50% 85%; }
+[data-shawarma-layer="pickles"] { transform-origin: 50% 80%; }
+[data-shawarma-layer="fries"] { transform-origin: 50% 60%; }
+[data-shawarma-layer="wrap"] { transform-origin: 50% 55%; }
+
+/* Ready badge entrance */
+[data-laam-build-ready] {
+  will-change: transform, opacity;
+}
+
+/* Particle burst effect */
+.shawarma-particles {
+  pointer-events: none;
+}
+
+/* Build section — left side step list entrance */
+[data-laam-build] .laam-build-step {
+  opacity: 0;
+  transform: translateX(-20px);
+}
+
+/* Steps stagger-animate in when build section enters viewport */
+[data-laam-build].steps-ready .laam-build-step {
+  opacity: 1;
+  transform: translateX(0);
+  transition:
+    opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+    color 0.35s ease,
+    padding-left 0.3s ease;
+}
+
+[data-laam-build].steps-ready .laam-build-step:nth-child(1) { transition-delay: 0.05s; }
+[data-laam-build].steps-ready .laam-build-step:nth-child(2) { transition-delay: 0.12s; }
+[data-laam-build].steps-ready .laam-build-step:nth-child(3) { transition-delay: 0.19s; }
+[data-laam-build].steps-ready .laam-build-step:nth-child(4) { transition-delay: 0.26s; }
+[data-laam-build].steps-ready .laam-build-step:nth-child(5) { transition-delay: 0.33s; }
+[data-laam-build].steps-ready .laam-build-step:nth-child(6) { transition-delay: 0.40s; }
+
+@media (prefers-reduced-motion: reduce) {
+  [data-shawarma-layer] {
+    will-change: auto;
+  }
+  [data-laam-build] .laam-build-step {
+    opacity: 1;
+    transform: none;
+  }
+}

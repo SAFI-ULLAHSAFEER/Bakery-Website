@@ -437,36 +437,162 @@ export function HomeCinematic() {
             });
           }
 
-          // 1. Pinned 3D Shawarma Builder
+          // 1. Pinned SVG Shawarma Builder — per-layer scroll-scrubbed animation
           if (buildSection) {
             const inner = q("[data-laam-build-inner]", buildSection);
             const tools = buildTools(buildSection);
+
+            // The 6 SVG layers in order of assembly
+            const LAYER_IDS = ["khubz", "chicken", "sauce", "pickles", "fries", "wrap"] as const;
+            const layerEls = LAYER_IDS.map((id) =>
+              buildSection.querySelector<HTMLElement>(`[data-shawarma-layer="${id}"]`),
+            );
+
             if (inner) {
               tools.setStep(0);
+
+              // Hide all layers initially (except khubz base)
+              layerEls.forEach((el, i) => {
+                if (!el) return;
+                if (i === 0) {
+                  // khubz starts visible but scaled down
+                  gsap.set(el, { autoAlpha: 0, y: 55, scale: 0.88, rotation: -6 });
+                } else {
+                  gsap.set(el, { autoAlpha: 0, y: 80 + i * 20, scale: 0.75, rotation: (i % 2 === 0 ? -8 : 8) });
+                }
+              });
+
               const emitProgress = (p: number) => {
                 window.dispatchEvent(new CustomEvent("laam:build-progress", { detail: p }));
                 const stepIdx = Math.min(tools.steps.length - 1, Math.floor(p * tools.steps.length));
                 tools.setStep(stepIdx);
               };
+
+              // Main scroll timeline — 300% scroll distance for 6 layers
               const tl = gsap.timeline({
                 defaults: { ease: "none" },
                 scrollTrigger: {
                   trigger: buildSection,
                   start: "top top",
-                  end: "+=190%",
+                  end: "+=300%",
                   pin: inner,
                   anticipatePin: 1,
-                  scrub: 0.55,
+                  scrub: 0.6,
                   invalidateOnRefresh: true,
                   onUpdate: (self) => emitProgress(self.progress),
                 },
               });
+
+              // Progress bar fills across the whole timeline
               if (tools.bar) {
-                tl.fromTo(tools.bar, { scaleX: 0.05 }, { scaleX: 1, duration: 1 }, 0);
+                tl.fromTo(tools.bar, { scaleX: 0.02 }, { scaleX: 1, duration: 1 }, 0);
               }
+
+              // Each layer drops in one at a time — scrubbed so scroll-up reverses it
+              const STEP = 1 / LAYER_IDS.length; // each layer gets 1/6 of scroll
+              layerEls.forEach((el, i) => {
+                if (!el) return;
+                const start = i * STEP;
+                const end = start + STEP * 0.55; // animates in over first 55% of its slot
+
+                const entryRot = i % 2 === 0 ? -12 : 12;
+                const landRot = i % 3 === 0 ? -1.5 : i % 3 === 1 ? 1 : 0;
+
+                tl.fromTo(
+                  el,
+                  {
+                    autoAlpha: 0,
+                    y: 70 + i * 12,
+                    scale: 0.72,
+                    rotation: entryRot,
+                    filter: "blur(4px)",
+                  },
+                  {
+                    autoAlpha: 1,
+                    y: 0,
+                    scale: 1,
+                    rotation: landRot,
+                    filter: "blur(0px)",
+                    ease: "back.out(1.6)",
+                    duration: STEP * 0.55,
+                  },
+                  start,
+                );
+
+                // Slight landing bounce — squash & stretch
+                tl.to(
+                  el,
+                  {
+                    scaleY: 0.92,
+                    scaleX: 1.06,
+                    duration: STEP * 0.08,
+                    ease: "power2.out",
+                  },
+                  start + STEP * 0.44,
+                );
+                tl.to(
+                  el,
+                  {
+                    scaleY: 1,
+                    scaleX: 1,
+                    duration: STEP * 0.12,
+                    ease: "elastic.out(1.2, 0.5)",
+                  },
+                  start + STEP * 0.52,
+                );
+
+                // Particle burst at landing moment
+                tl.call(
+                  () => {
+                    if (!tools.particles.length) return;
+                    gsap.fromTo(
+                      tools.particles,
+                      { autoAlpha: 1, x: 0, y: 0, scale: 0.4, rotate: 0 },
+                      {
+                        x: () => gsap.utils.random(-140, 140),
+                        y: () => gsap.utils.random(-120, 40),
+                        scale: () => gsap.utils.random(0.5, 1.3),
+                        rotate: () => gsap.utils.random(-90, 90),
+                        autoAlpha: 0,
+                        duration: 0.75,
+                        ease: "power2.out",
+                        stagger: { each: 0.01, from: "random" },
+                        overwrite: true,
+                      },
+                    );
+                  },
+                  undefined,
+                  start + STEP * 0.46,
+                );
+              });
+
+              // "Ready" badge pops in after all layers are down
               if (tools.ready) {
-                gsap.set(tools.ready, { autoAlpha: 0, scale: 0.8 });
-                tl.to(tools.ready, { autoAlpha: 1, scale: 1, duration: 0.16, ease: "back.out(2)" }, 0.82);
+                gsap.set(tools.ready, { autoAlpha: 0, scale: 0.72, rotation: -15 });
+                tl.to(
+                  tools.ready,
+                  {
+                    autoAlpha: 1,
+                    scale: 1,
+                    rotation: 0,
+                    ease: "back.out(2.2)",
+                    duration: STEP * 0.3,
+                  },
+                  STEP * 5.6,
+                );
+              }
+
+              // Whole stage does a final satisfied settle + glow
+              const stage = q("[data-laam-build-stage]", buildSection);
+              if (stage) {
+                tl.to(
+                  stage,
+                  {
+                    filter: "drop-shadow(0 24px 48px rgba(216,192,160,0.35))",
+                    duration: STEP * 0.4,
+                  },
+                  STEP * 5.5,
+                );
               }
             }
           }
@@ -563,29 +689,61 @@ export function HomeCinematic() {
         /* ---------------------------- mobile fallbacks ---------------------------- */
         mm.add("(max-width: 1023px)", () => {
           if (buildSection) {
+            const LAYER_IDS_MOB = ["khubz", "chicken", "sauce", "pickles", "fries", "wrap"] as const;
+            const layerElsMob = LAYER_IDS_MOB.map((id) =>
+              buildSection.querySelector<HTMLElement>(`[data-shawarma-layer="${id}"]`),
+            );
             const tools = buildTools(buildSection);
             tools.setStep(0);
-            ScrollTrigger.create({
-              trigger: buildSection,
-              start: "top 80%",
-              end: "bottom 20%",
-              scrub: true,
-              onUpdate: (self) => {
-                const p = self.progress;
-                window.dispatchEvent(new CustomEvent("laam:build-progress", { detail: p }));
-                const stepIdx = Math.min(tools.steps.length - 1, Math.floor(p * tools.steps.length));
-                tools.setStep(stepIdx);
-                if (tools.bar) tools.bar.style.transform = `scaleX(${Math.max(0.08, p)})`;
+
+            // Set initial hidden state for all layers
+            layerElsMob.forEach((el, i) => {
+              if (!el) return;
+              gsap.set(el, {
+                autoAlpha: 0,
+                y: 60 + i * 10,
+                scale: 0.78,
+                rotation: i % 2 === 0 ? -8 : 8,
+              });
+            });
+
+            const STEP_MOB = 1 / LAYER_IDS_MOB.length;
+            const mobTl = gsap.timeline({
+              defaults: { ease: "none" },
+              scrollTrigger: {
+                trigger: buildSection,
+                start: "top 70%",
+                end: "bottom 10%",
+                scrub: 0.7,
+                onUpdate: (self) => {
+                  const p = self.progress;
+                  window.dispatchEvent(new CustomEvent("laam:build-progress", { detail: p }));
+                  const stepIdx = Math.min(tools.steps.length - 1, Math.floor(p * tools.steps.length));
+                  tools.setStep(stepIdx);
+                  if (tools.bar) tools.bar.style.transform = `scaleX(${Math.max(0.02, p)}) `;
+                },
               },
             });
+
+            layerElsMob.forEach((el, i) => {
+              if (!el) return;
+              const start = i * STEP_MOB;
+              const landRot = i % 3 === 0 ? -1.5 : i % 3 === 1 ? 1 : 0;
+              mobTl.fromTo(
+                el,
+                { autoAlpha: 0, y: 60 + i * 10, scale: 0.78, rotation: i % 2 === 0 ? -8 : 8 },
+                { autoAlpha: 1, y: 0, scale: 1, rotation: landRot, ease: "back.out(1.6)", duration: STEP_MOB * 0.6 },
+                start,
+              );
+            });
+
             if (tools.ready) {
-              gsap.from(tools.ready, {
-                autoAlpha: 0,
-                scale: 0.8,
-                duration: 0.45,
-                ease: "back.out(2)",
-                scrollTrigger: { trigger: buildSection, start: "center 65%", once: true },
-              });
+              gsap.set(tools.ready, { autoAlpha: 0, scale: 0.72 });
+              mobTl.to(
+                tools.ready,
+                { autoAlpha: 1, scale: 1, ease: "back.out(2)", duration: STEP_MOB * 0.3 },
+                STEP_MOB * 5.6,
+              );
             }
           }
 
