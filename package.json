@@ -21,6 +21,7 @@
   },
   "dependencies": {
     "@prisma/client": "^6.19.3",
+    "@types/three": "^0.187.0",
     "@zxing/browser": "^0.2.1",
     "@zxing/library": "^0.23.0",
     "bcryptjs": "^3.0.3",
@@ -40,6 +41,7 @@
     "react-dom": "19.3.1",
     "recharts": "^3.11.3",
     "tailwind-merge": "^3.7.3",
+    "three": "^0.188.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {

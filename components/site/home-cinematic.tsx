@@ -427,59 +427,46 @@ export function HomeCinematic() {
         /* ------------------------- desktop pinned scenes -------------------------- */
         mm = gsap.matchMedia();
         mm.add("(min-width: 1024px)", () => {
-          // 1. Pinned Shawarma Builder
+          // Subtle scroll-driven rotation on the tilted topbar oval logo badge
+          const logoSpin = document.querySelector<HTMLElement>("[data-laam-logo-spin]");
+          if (logoSpin) {
+            gsap.to(logoSpin, {
+              rotation: 12,
+              ease: "none",
+              scrollTrigger: { trigger: document.body, start: "top top", end: "bottom bottom", scrub: 0.6 },
+            });
+          }
+
+          // 1. Pinned 3D Shawarma Builder
           if (buildSection) {
             const inner = q("[data-laam-build-inner]", buildSection);
-            const stage = q("[data-laam-build-stage]", buildSection);
-            const layers = qa("[data-shawarma-layer]", buildSection);
-            if (inner && stage && layers.length) {
-              const tools = buildTools(buildSection);
-              const startRot = [-10, 9, -9, 7, -11, 8];
-              const startX = [-44, 34, -22, 38, -28, 40];
-
-              gsap.set(layers, {
-                y: -290,
-                x: (i: number) => startX[i] ?? 0,
-                opacity: 0,
-                scale: 0.9,
-                rotation: (i: number) => startRot[i] ?? 0,
-                transformOrigin: "50% 70%",
-              });
-              if (tools.particles.length) gsap.set(tools.particles, { autoAlpha: 0 });
-              if (tools.ready) gsap.set(tools.ready, { autoAlpha: 0, scale: 0.85, y: 12 });
+            const tools = buildTools(buildSection);
+            if (inner) {
               tools.setStep(0);
-
+              const emitProgress = (p: number) => {
+                window.dispatchEvent(new CustomEvent("laam:build-progress", { detail: p }));
+                const stepIdx = Math.min(tools.steps.length - 1, Math.floor(p * tools.steps.length));
+                tools.setStep(stepIdx);
+              };
               const tl = gsap.timeline({
                 defaults: { ease: "none" },
                 scrollTrigger: {
                   trigger: buildSection,
                   start: "top top",
-                  end: "+=175%",
+                  end: "+=190%",
                   pin: inner,
                   anticipatePin: 1,
-                  scrub: 0.75,
+                  scrub: 0.55,
                   invalidateOnRefresh: true,
+                  onUpdate: (self) => emitProgress(self.progress),
                 },
               });
-
               if (tools.bar) {
-                tl.fromTo(tools.bar, { scaleX: 0.08 }, { scaleX: 1, duration: layers.length * 0.3 + 0.55 }, 0);
+                tl.fromTo(tools.bar, { scaleX: 0.05 }, { scaleX: 1, duration: 1 }, 0);
               }
-
-              layers.forEach((layer, i) => {
-                const at = 0.08 + i * 0.3;
-                tl.to(layer, { y: 0, x: 0, opacity: 1, scale: 1, duration: 0.4, ease: "power2.in" }, at);
-                tl.to(layer, { rotation: 0, duration: 0.5, ease: "back.out(2.2)" }, at + 0.28);
-                tl.to(stage, { scaleY: 0.92, scaleX: 1.04, duration: 0.06, ease: "power2.out" }, at + 0.28)
-                  .to(stage, { scaleY: 1.02, scaleX: 0.99, duration: 0.08, ease: "power1.inOut" }, at + 0.35)
-                  .to(stage, { scaleY: 1, scaleX: 1, duration: 0.12, ease: "power2.out" }, at + 0.43);
-                tl.call(() => tools.setStep(i), undefined, at + 0.3);
-              });
-
-              const endAt = 0.08 + (layers.length - 1) * 0.3 + 0.52;
-              tl.call(() => tools.burst(), undefined, endAt);
               if (tools.ready) {
-                tl.to(tools.ready, { autoAlpha: 1, scale: 1, y: 0, duration: 0.28, ease: "back.out(2)" }, endAt);
+                gsap.set(tools.ready, { autoAlpha: 0, scale: 0.8 });
+                tl.to(tools.ready, { autoAlpha: 1, scale: 1, duration: 0.16, ease: "back.out(2)" }, 0.82);
               }
             }
           }
@@ -576,26 +563,29 @@ export function HomeCinematic() {
         /* ---------------------------- mobile fallbacks ---------------------------- */
         mm.add("(max-width: 1023px)", () => {
           if (buildSection) {
-            const stage = q("[data-laam-build-stage]", buildSection);
-            const layers = qa("[data-shawarma-layer]", buildSection);
-            if (stage && layers.length) {
-              const tools = buildTools(buildSection);
-              gsap.set(layers, { y: -140, opacity: 0, scale: 0.92 });
-              if (tools.particles.length) gsap.set(tools.particles, { autoAlpha: 0 });
-              if (tools.ready) gsap.set(tools.ready, { autoAlpha: 0, y: 10, scale: 0.92 });
-              tools.setStep(0);
-              const tl = gsap.timeline({
-                scrollTrigger: { trigger: buildSection, start: "top 72%", once: true },
+            const tools = buildTools(buildSection);
+            tools.setStep(0);
+            ScrollTrigger.create({
+              trigger: buildSection,
+              start: "top 80%",
+              end: "bottom 20%",
+              scrub: true,
+              onUpdate: (self) => {
+                const p = self.progress;
+                window.dispatchEvent(new CustomEvent("laam:build-progress", { detail: p }));
+                const stepIdx = Math.min(tools.steps.length - 1, Math.floor(p * tools.steps.length));
+                tools.setStep(stepIdx);
+                if (tools.bar) tools.bar.style.transform = `scaleX(${Math.max(0.08, p)})`;
+              },
+            });
+            if (tools.ready) {
+              gsap.from(tools.ready, {
+                autoAlpha: 0,
+                scale: 0.8,
+                duration: 0.45,
+                ease: "back.out(2)",
+                scrollTrigger: { trigger: buildSection, start: "center 65%", once: true },
               });
-              layers.forEach((layer, i) => {
-                const at = i * 0.25;
-                tl.to(layer, { y: 0, opacity: 1, scale: 1, duration: 0.45, ease: "back.out(1.5)" }, at);
-                tl.call(() => tools.setStep(i), undefined, at + 0.14);
-              });
-              if (tools.bar) tl.to(tools.bar, { scaleX: 1, duration: layers.length * 0.25 }, 0);
-              const endAt = layers.length * 0.25 + 0.15;
-              tl.call(() => tools.burst(), undefined, endAt);
-              if (tools.ready) tl.to(tools.ready, { autoAlpha: 1, y: 0, scale: 1, duration: 0.35, ease: "back.out(2)" }, endAt);
             }
           }
 

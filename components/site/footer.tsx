@@ -1,40 +1,35 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpRight, MessageCircle } from "lucide-react";
+import { ArrowUpRight, MessageCircle, MapPin, Phone } from "lucide-react";
 import { buildWhatsAppLink } from "@/lib/providers";
 import { LanguageSwitcher } from "@/components/site/language-switcher";
-import { FooterRain } from "@/components/site/footer-rain";
+import { RainScene3D } from "@/components/site/laam-3d";
 import type { Dictionary, Locale } from "@/lib/i18n";
-
-const VISIT_LABEL: Record<Locale, string> = {
-  en: "Visit",
-  fr: "Visite",
-  ar: "زورنا",
-};
 
 export function SiteFooter({ locale, dict }: { locale: Locale; dict: Dictionary }) {
   return (
-    <footer className="relative overflow-hidden bg-navy text-laam-cream">
-      {/* Interactive falling wraps, falafel & herbs — hover or tap to bat them away */}
-      <FooterRain />
+    <footer className="relative mt-20 overflow-hidden bg-navy text-laam-cream">
+      {/* Interactive 3D falling shawarma rain */}
+      <RainScene3D className="laam-rain-canvas" />
 
-      {/* Subtle warm radial glow behind sign-off */}
+      {/* Warm radial glow */}
       <div
         aria-hidden
         className="pointer-events-none absolute inset-x-0 bottom-0 h-[65%] bg-[radial-gradient(ellipse_75%_65%_at_50%_100%,rgba(216,192,160,0.16),transparent_70%)]"
       />
 
       <div className="relative z-10 mx-auto max-w-[90rem] px-4 pb-10 pt-20 sm:px-8 sm:pt-28">
-        {/* Order CTA card */}
-        <div className="flex flex-col items-start justify-between gap-6 lg:flex-row lg:items-end">
+
+        {/* CTA card — bar-topas signature style */}
+        <div className="flex flex-col items-start justify-between gap-8 lg:flex-row lg:items-end">
           <Link
             href={`/${locale}/order`}
             data-magnetic=""
             data-cursor-label="Order!"
             className="group inline-flex max-w-md flex-col rounded-[2rem] bg-laam-cream px-7 py-6 text-navy shadow-[0_28px_60px_-24px_rgba(8,12,24,0.85)] transition hover:bg-laam-sand sm:px-9 sm:py-7"
           >
-            <span className="text-sm font-medium text-navy/75">
-              {dict.home.buildText.split(".")[0]}.
+            <span className="text-sm font-medium text-navy/70">
+              {locale === "fr" ? "Commandez maintenant." : locale === "ar" ? "اطلب الآن." : "Order fresh today."}
             </span>
             <span className="mt-2 inline-flex items-center gap-2 font-poster text-3xl font-extrabold uppercase tracking-[0.02em] sm:text-4xl">
               {dict.nav.orderNow}
@@ -43,11 +38,11 @@ export function SiteFooter({ locale, dict }: { locale: Locale; dict: Dictionary 
           </Link>
 
           <p className="font-display text-lg italic text-laam-sand sm:text-xl">
-            Fresh wraps, warm bread, Port Louis.
+            Authentic Middle Eastern · Made Fresh Daily
           </p>
         </div>
 
-        {/* Giant split-character poster sign-off */}
+        {/* Giant "YALLA!" poster sign-off */}
         <div className="mt-14 select-none overflow-hidden sm:mt-16">
           <p
             data-laam-end-big
@@ -58,15 +53,17 @@ export function SiteFooter({ locale, dict }: { locale: Locale; dict: Dictionary 
           </p>
         </div>
 
-        {/* Minimal bottom bar */}
+        {/* Bottom bar — minimal like bar-topas */}
         <div className="mt-10 flex flex-col gap-6 border-t border-laam-sand/20 pt-8 md:flex-row md:items-center md:justify-between">
+
+          {/* Logo */}
           <Link href={`/${locale}`} className="inline-flex items-center gap-3 self-start">
-            <span className="relative h-11 w-11 overflow-hidden rounded-full border border-laam-sand/65 bg-navy">
+            <span className="relative h-12 w-12 overflow-hidden rounded-full border border-laam-sand/65 bg-navy">
               <Image
                 src="/brand/logo/laam-logo.jpg"
                 alt="LAAM"
-                width={88}
-                height={88}
+                width={96}
+                height={96}
                 className="h-full w-full scale-[1.28] object-cover object-center"
               />
             </span>
@@ -80,39 +77,56 @@ export function SiteFooter({ locale, dict }: { locale: Locale; dict: Dictionary 
             </span>
           </Link>
 
+          {/* 3 essential links only */}
           <nav
             aria-label="Footer"
-            className="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs font-semibold uppercase tracking-[0.14em] text-laam-cream/80"
+            className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-semibold uppercase tracking-[0.14em] text-laam-cream/75"
           >
-            <Link href={`/${locale}/menu`} className="whitespace-nowrap transition hover:text-laam-sand">
+            <Link href={`/${locale}/menu`} className="transition hover:text-laam-sand">
               {dict.nav.menu}
             </Link>
-            <Link href={`/${locale}/loyalty`} className="whitespace-nowrap transition hover:text-laam-sand">
-              {dict.nav.loyalty}
-            </Link>
-            <Link href={`/${locale}#visit`} className="whitespace-nowrap transition hover:text-laam-sand">
-              {VISIT_LABEL[locale] ?? VISIT_LABEL.en}
-            </Link>
+            <a
+              href="tel:+23057862535"
+              className="inline-flex items-center gap-1 transition hover:text-laam-sand"
+            >
+              <Phone className="h-3 w-3" aria-hidden />
+              <span dir="ltr">+230 5786 2535</span>
+            </a>
             <a
               href={buildWhatsAppLink("Hello LAAM! I would like to place an order.")}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-1.5 whitespace-nowrap transition hover:text-laam-sand"
+              className="inline-flex items-center gap-1 transition hover:text-laam-sand"
             >
               <MessageCircle className="h-3.5 w-3.5" aria-hidden />
               WhatsApp
             </a>
+            <a
+              href="https://www.google.com/maps?q=Plaine+Verte,+Port+Louis,+Mauritius"
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-1 transition hover:text-laam-sand"
+            >
+              <MapPin className="h-3.5 w-3.5" aria-hidden />
+              Plaine Verte
+            </a>
+            <Link href={`/${locale}/privacy`} className="text-laam-cream/40 transition hover:text-laam-sand">
+              {dict.footer.privacy}
+            </Link>
+            <Link href={`/${locale}/terms`} className="text-laam-cream/40 transition hover:text-laam-sand">
+              {dict.footer.terms}
+            </Link>
           </nav>
 
-          <LanguageSwitcher locale={locale} className="self-start border-laam-sand/30 bg-navy-deep/70 md:self-auto" />
+          <LanguageSwitcher
+            locale={locale}
+            className="self-start border-laam-sand/30 bg-navy-deep/70 md:self-auto"
+          />
         </div>
 
-        <div className="mt-6 flex flex-wrap items-center justify-between gap-3 text-[11px] font-medium tracking-[0.08em] text-laam-sand/70">
-          <span>Plaine Verte, Port Louis</span>
-          <span className="credit-swap cursor-pointer">
-            <span className="credit-main">© {new Date().getFullYear()} LAAM Shawarma &amp; Falafel</span>
-            <span className="credit-alt">Made fresh daily in Plaine Verte, Port Louis</span>
-          </span>
+        <div className="mt-6 flex flex-wrap items-center justify-between gap-3 text-[11px] font-semibold uppercase tracking-[0.16em] text-laam-sand/60">
+          <span>Tap the 3D wraps ↑</span>
+          <span>© {new Date().getFullYear()} LAAM · Plaine Verte, Port Louis</span>
         </div>
       </div>
     </footer>
