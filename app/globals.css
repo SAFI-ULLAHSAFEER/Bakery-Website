@@ -2566,3 +2566,579 @@ header.header-scrolled nav {
     backdrop-filter: none;
   }
 }
+
+/* ============================================================
+   BAR-TOPAS.CH SIGNATURE ANIMATIONS
+   ============================================================ */
+
+/* ── Scroll Indicator (bar-topas.ch style) ── */
+.scroll-indicator-line {
+  position: relative;
+  width: 1.5px;
+  height: 60px;
+  background: rgba(216, 192, 160, 0.2);
+  border-radius: 9999px;
+  overflow: hidden;
+}
+
+.scroll-indicator-dot {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  translate: -50% 0;
+  width: 5px;
+  height: 5px;
+  margin-left: -2px;
+  border-radius: 50%;
+  background: var(--color-laam-sand);
+  box-shadow: 0 0 10px rgba(216, 192, 160, 0.9);
+  animation: scrollDotDrop 2.2s ease-in-out infinite;
+}
+
+@keyframes scrollDotDrop {
+  0% {
+    transform: translateY(-4px);
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  70% {
+    opacity: 0.6;
+  }
+  100% {
+    transform: translateY(56px);
+    opacity: 0;
+  }
+}
+
+/* ── Spinning circular badge ── */
+.spin-badge {
+  animation: spinBadge 22s linear infinite;
+}
+
+@keyframes spinBadge {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spin-badge,
+  .scroll-indicator-dot {
+    animation: none;
+  }
+  .scroll-indicator-dot {
+    opacity: 0.6;
+    transform: translateY(28px);
+  }
+}
+
+/* ── Kinetic text layers (set by GSAP via data-topas-kinetic) ── */
+[data-topas-kinetic] {
+  will-change: transform;
+}
+
+/* ── Topas tilt cards ── */
+[data-topas-tilt] {
+  --topas-rx: 0deg;
+  --topas-ry: 0deg;
+  transform: perspective(900px) rotateX(var(--topas-rx)) rotateY(var(--topas-ry));
+  will-change: transform;
+  transition: transform 0.08s linear;
+}
+
+/* ── Ingredient tokens ── */
+[data-ingredient] {
+  will-change: transform;
+}
+
+/* ── Topas header scrolled state ── */
+header.header-scrolled {
+  backdrop-filter: blur(16px) saturate(1.4);
+  background-color: rgba(26, 41, 72, 0.88);
+  box-shadow: 0 1px 0 rgba(216, 192, 160, 0.12);
+  transition: background-color 0.4s ease, backdrop-filter 0.4s ease;
+}
+
+/* ── Section slide-up entrance ── */
+[data-topas-section] {
+  will-change: transform, opacity;
+}
+
+/* ── Topas scale reveal ── */
+[data-topas-scale] {
+  will-change: transform, opacity;
+}
+
+/* ── Topas iris clip-path ── */
+[data-topas-iris] {
+  will-change: clip-path;
+}
+
+/* ── rm-shimmer overlay ── */
+.rm-shimmer-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    105deg,
+    transparent 35%,
+    rgba(255, 255, 255, 0.55) 50%,
+    transparent 65%
+  );
+  pointer-events: none;
+  z-index: 2;
+  will-change: transform;
+}
+
+/* ── Laam ribbon wrap (crossed ribbons on hero exit) ── */
+.laam-ribbon-wrap {
+  position: relative;
+  pointer-events: none;
+}
+
+.laam-ribbon {
+  display: flex;
+  overflow: hidden;
+  padding-block: 0.6rem;
+  will-change: transform;
+}
+
+.laam-ribbon-sand {
+  background: var(--color-laam-sand);
+  color: var(--color-navy-deep);
+  transform: rotate(-1.5deg) scaleX(1.04);
+  margin-block: -0.5rem;
+  position: relative;
+  z-index: 2;
+}
+
+.laam-ribbon-cream {
+  background: var(--color-laam-cream);
+  color: var(--color-navy);
+  transform: rotate(1.2deg) scaleX(1.04);
+  position: relative;
+  z-index: 1;
+}
+
+.laam-ribbon-track {
+  display: flex;
+  width: max-content;
+  animation: marquee 28s linear infinite;
+  will-change: transform;
+}
+
+.laam-ribbon-track--rev {
+  animation-direction: reverse;
+}
+
+html.laam-marquee-gsap .laam-ribbon-track {
+  animation: none;
+}
+
+/* ── Build section step list ── */
+.laam-build-step {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  border-bottom: 1px solid rgba(216, 192, 160, 0.14);
+  padding-block: 0.75rem;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: rgba(244, 236, 224, 0.5);
+  transition: color 0.3s ease;
+}
+
+.laam-build-step.is-active {
+  color: var(--color-laam-cream);
+}
+
+.laam-build-num {
+  font-family: var(--font-poster);
+  font-weight: 800;
+  font-size: 1.1rem;
+  color: var(--color-laam-sand);
+  min-width: 2.2rem;
+  letter-spacing: 0.04em;
+}
+
+.laam-build-progress {
+  height: 2px;
+  background: rgba(216, 192, 160, 0.14);
+  border-radius: 9999px;
+  overflow: hidden;
+}
+
+.laam-build-progress-fill {
+  display: block;
+  height: 100%;
+  width: 100%;
+  background: linear-gradient(90deg, var(--color-laam-sand), var(--color-laam-cream));
+  transform: scaleX(0.05);
+  transform-origin: left center;
+  will-change: transform;
+}
+
+[dir="rtl"] .laam-build-progress-fill {
+  transform-origin: right center;
+}
+
+/* ── Build stage ── */
+.laam-build-stage {
+  position: relative;
+  min-height: 22rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ── Duo wipe stage ── */
+.duo-stage {
+  position: relative;
+  overflow: hidden;
+  border-radius: 2rem;
+  min-height: 26rem;
+}
+
+.duo-layer {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: stretch;
+}
+
+.duo-layer img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.duo-divider {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 3px;
+  background: var(--color-laam-sand);
+  z-index: 10;
+  pointer-events: none;
+}
+
+/* ── Stamp card ── */
+.stamp-card-outer {
+  position: relative;
+  border-radius: 1.25rem;
+  background: var(--color-laam-cream);
+  border: 1px solid rgba(26, 41, 72, 0.1);
+  box-shadow:
+    0 36px 80px -32px rgba(6, 10, 22, 0.28),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.85);
+  overflow: hidden;
+}
+
+.stamp-card-outer::before,
+.stamp-card-outer::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 12px;
+  background-image: radial-gradient(circle, var(--color-navy) 55%, transparent 55%);
+  background-size: 24px 24px;
+  background-position: center;
+}
+
+.stamp-card-outer::before {
+  top: -6px;
+}
+
+.stamp-card-outer::after {
+  bottom: -6px;
+}
+
+.stamp-card-frame {
+  padding: 2.25rem 2rem;
+}
+
+@media (min-width: 640px) {
+  .stamp-card-frame {
+    padding: 2.75rem 2.75rem;
+  }
+}
+
+/* ============================================================
+   LIVE BACKGROUND ANIMATION SYSTEM
+   ============================================================ */
+
+/* ── Hero animated gradient blob ── */
+.hero-blob-anim {
+  --blob-x: 50%;
+  --blob-y: 46%;
+  --blob-scale: 1;
+  --blob-opacity: 0.14;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background: radial-gradient(
+    ellipse 65% 55% at var(--blob-x) var(--blob-y),
+    rgba(216, 192, 160, var(--blob-opacity)),
+    transparent 72%
+  );
+  transform: scale(var(--blob-scale));
+  will-change: transform, background-position;
+}
+
+/* ── Section animated grain overlay ── */
+.section-grain-anim {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0.028;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+  background-size: 220px 220px;
+  will-change: background-position;
+}
+
+/* ── Section bloom flash on entry ── */
+.section-bloom-anim {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  border-radius: inherit;
+  background: radial-gradient(
+    ellipse 70% 60% at 50% 50%,
+    rgba(216, 192, 160, 0.18),
+    transparent 70%
+  );
+  opacity: 0;
+  transform-origin: center;
+  will-change: transform, opacity;
+}
+
+/* ── Particle canvas ── */
+canvas.bg-particles-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ── Live background canvas ── */
+canvas.bg-live-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 0;
+  mix-blend-mode: screen;
+  opacity: 0.7;
+}
+
+/* ── Hero section z-layering for background animations ── */
+[data-laam-hero] > *:not([aria-hidden]):not(.hero-blob-anim):not(.section-grain-anim):not(.section-bloom-anim) {
+  position: relative;
+  z-index: 2;
+}
+
+/* Ensure floating ingredients are above backgrounds */
+[data-ingredient] {
+  position: absolute;
+  z-index: 20;
+}
+
+/* ── Shimmer sweep animation on section entry ── */
+@keyframes shimmerSweep {
+  0% { transform: translateX(-140%) skewX(-15deg); }
+  100% { transform: translateX(240%) skewX(-15deg); }
+}
+
+.section-shimmer-enter {
+  overflow: hidden;
+}
+
+.section-shimmer-enter::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    105deg,
+    transparent 35%,
+    rgba(216, 192, 160, 0.12) 50%,
+    transparent 65%
+  );
+  animation: shimmerSweep 1.6s ease-out forwards;
+  pointer-events: none;
+  z-index: 3;
+}
+
+/* ── Animated gradient border on featured card ── */
+.rm-gradient-border {
+  --rm-angle: 0deg;
+  border: 1.5px solid transparent;
+  background-clip: padding-box;
+  position: relative;
+}
+
+.rm-gradient-border::before {
+  content: "";
+  position: absolute;
+  inset: -1.5px;
+  border-radius: inherit;
+  background: conic-gradient(
+    from var(--rm-angle),
+    rgba(216, 192, 160, 0.6),
+    rgba(26, 41, 72, 0.1) 20%,
+    rgba(216, 192, 160, 0.6) 40%,
+    rgba(26, 41, 72, 0.05) 60%,
+    rgba(216, 192, 160, 0.6)
+  );
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+/* ── Breathing glow on the LAAM logo medallion ── */
+@keyframes logoGlow {
+  0%, 100% {
+    box-shadow: 0 36px 80px -24px rgba(6, 10, 22, 0.9), 0 0 0 0 rgba(216, 192, 160, 0);
+  }
+  50% {
+    box-shadow: 0 36px 80px -24px rgba(6, 10, 22, 0.9), 0 0 42px 8px rgba(216, 192, 160, 0.22);
+  }
+}
+
+[data-laam-hero-center] {
+  animation: logoGlow 4s ease-in-out infinite;
+}
+
+/* ── Ribbon entrance animation ── */
+@keyframes ribbonSlide {
+  from {
+    opacity: 0;
+    transform: rotate(-1.5deg) scaleX(1.04) translateX(-8%);
+  }
+  to {
+    opacity: 1;
+    transform: rotate(-1.5deg) scaleX(1.04) translateX(0%);
+  }
+}
+
+.laam-ribbon-sand {
+  animation: ribbonSlide 0.9s cubic-bezier(0.22, 1, 0.36, 1) both 0.4s;
+}
+
+.laam-ribbon-cream {
+  animation: ribbonSlide 0.9s cubic-bezier(0.22, 1, 0.36, 1) both 0.55s;
+}
+
+/* ── Kinetic text layers: subtle opacity animation ── */
+[data-topas-kinetic] {
+  animation: kineticFade 8s ease-in-out infinite alternate;
+}
+
+@keyframes kineticFade {
+  from { opacity: 0.7; }
+  to { opacity: 1; }
+}
+
+/* ── Page-load fade-in for the whole public shell ── */
+@keyframes pageReveal {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.public-shell {
+  animation: pageReveal 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* ── Footer YALLA section glow behind text ── */
+footer .laam-rain-canvas {
+  opacity: 0.85;
+  animation: footerFade 3s ease-in-out infinite alternate;
+}
+
+@keyframes footerFade {
+  from { opacity: 0.72; }
+  to { opacity: 0.95; }
+}
+
+/* ── Gallery card hover glow ── */
+[data-laam-gallery-card]:hover {
+  box-shadow: 0 32px 70px -20px rgba(4, 8, 18, 0.95), 0 0 0 1.5px rgba(216, 192, 160, 0.4);
+  transition: box-shadow 0.3s ease;
+}
+
+/* ── Orbit image cards breathing border ── */
+[data-laam-orbit] {
+  animation: orbitPulse 5s ease-in-out infinite;
+}
+
+[data-laam-orbit]:nth-child(2) { animation-delay: 1.2s; }
+[data-laam-orbit]:nth-child(3) { animation-delay: 2.4s; }
+[data-laam-orbit]:nth-child(4) { animation-delay: 3.6s; }
+
+@keyframes orbitPulse {
+  0%, 100% {
+    border-color: rgba(216, 192, 160, 0.85);
+    box-shadow: 0 20px 40px -18px rgba(6, 10, 22, 0.9);
+  }
+  50% {
+    border-color: rgba(216, 192, 160, 0.4);
+    box-shadow: 0 20px 40px -18px rgba(6, 10, 22, 0.9), 0 0 18px 4px rgba(216, 192, 160, 0.14);
+  }
+}
+
+/* ── Build progress bar shimmer ── */
+.laam-build-progress-fill {
+  position: relative;
+  overflow: hidden;
+}
+
+.laam-build-progress-fill::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.5) 50%,
+    transparent 100%
+  );
+  animation: progressShimmer 2s ease-in-out infinite;
+}
+
+@keyframes progressShimmer {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(200%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-blob-anim,
+  .section-grain-anim,
+  .section-bloom-anim,
+  [data-laam-hero-center],
+  [data-laam-orbit],
+  .laam-ribbon-sand,
+  .laam-ribbon-cream,
+  [data-topas-kinetic],
+  .public-shell,
+  .laam-build-progress-fill::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

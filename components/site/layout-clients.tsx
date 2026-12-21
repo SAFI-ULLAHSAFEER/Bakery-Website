@@ -52,3 +52,33 @@ export const BgScene3DClient = dynamic(
   () => import("@/components/site/bg-scene-3d").then(m => ({ default: m.BgScene3D })),
   { ssr: false }
 );
+
+export const RichMotionClient = dynamic(
+  () => import("@/components/site/rich-motion").then(m => ({ default: m.RichMotion })),
+  { ssr: false }
+);
+
+export const FloatingIngredientsClient = dynamic(
+  () => import("@/components/site/floating-ingredients").then(m => ({ default: m.FloatingIngredients })),
+  { ssr: false }
+);
+
+export const ScrollIndicatorClient = dynamic(
+  () => import("@/components/site/scroll-indicator").then(m => ({ default: m.ScrollIndicator })),
+  { ssr: false }
+);
+
+export const BgParticlesClient = dynamic(
+  () => import("@/components/site/bg-particles").then(m => ({ default: m.BgParticles })),
+  { ssr: false }
+);
+
+export const BgLiveClient = dynamic(
+  () => import("@/components/site/bg-live").then(m => ({ default: m.BgLive })),
+  { ssr: false }
+);
+
+export const SectionBgAnimatorClient = dynamic(
+  () => import("@/components/site/section-bg-animator").then(m => ({ default: m.SectionBgAnimator })),
+  { ssr: false }
+);

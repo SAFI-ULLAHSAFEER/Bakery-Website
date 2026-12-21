@@ -14,6 +14,10 @@ import {
   SiteIntroClient,
   PageCurtainClient,
   BgScene3DClient,
+  RichMotionClient,
+  BgParticlesClient,
+  BgLiveClient,
+  SectionBgAnimatorClient,
 } from "@/components/site/layout-clients";
 
 export default async function PublicLayout({
@@ -31,10 +35,14 @@ export default async function PublicLayout({
   return (
     <div className="public-shell flex min-h-dvh flex-col">
       {/* All client-only components — loaded after initial render */}
+      <BgParticlesClient />
+      <BgLiveClient />
       <BgScene3DClient />
       <MotionEffectsClient />
       <EditorialMotionClient />
       <TopasMotionClient />
+      <RichMotionClient />
+      <SectionBgAnimatorClient />
       <PageSignaturesClient />
       <SmoothScrollClient />
       <CustomCursorClient />

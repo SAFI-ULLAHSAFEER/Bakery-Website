@@ -3,7 +3,6 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
   ArrowUpRight,
-  ChevronDown,
   Clock,
   MapPin,
   MessageCircle,
@@ -18,12 +17,15 @@ import { FALLBACK_PRODUCTS } from "@/lib/menu-fallback";
 import { SafeImage } from "@/components/site/safe-image";
 import { EdgeWave } from "@/components/site/edge-wave";
 import { BrandDoodles } from "@/components/site/brand-doodles";
+import { SpinBadge } from "@/components/site/spin-badge";
 import {
   HomeCinematicClient as HomeCinematic,
   ShawarmaStackClient as ShawarmaStack,
   HeroScene3DClient as HeroScene3D,
   BuilderScene3DClient as BuilderScene3D,
   DrinksScene3DClient as DrinksScene3D,
+  FloatingIngredientsClient as FloatingIngredients,
+  ScrollIndicatorClient as ScrollIndicator,
 } from "@/components/site/scene-clients";
 
 export const dynamic = "force-dynamic";
@@ -70,12 +72,53 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
          ===================================================================== */}
       <section
         data-laam-hero
+        data-topas-skew
         className="relative isolate flex min-h-[100svh] flex-col justify-between overflow-hidden bg-navy px-4 pb-8 pt-24 sm:px-8 sm:pt-28"
       >
+        {/* Radial glow */}
         <div
           aria-hidden
           className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_62%_55%_at_50%_46%,rgba(216,192,160,0.16),transparent_70%)]"
         />
+
+        {/* Giant kinetic background word — drifts horizontally on scroll like bar-topas.ch */}
+        <div
+          aria-hidden
+          data-topas-kinetic="left"
+          data-topas-amount="12"
+          className="pointer-events-none absolute inset-x-0 top-1/2 -z-10 -translate-y-1/2 overflow-hidden"
+        >
+          <span className="block whitespace-nowrap font-poster text-[clamp(10rem,42vw,36rem)] font-extrabold uppercase leading-none tracking-[-0.04em] text-laam-cream/[0.045] select-none">
+            SHAWARMA&nbsp;&nbsp;FALAFEL
+          </span>
+        </div>
+
+        {/* Second kinetic layer — opposite direction */}
+        <div
+          aria-hidden
+          data-topas-kinetic="right"
+          data-topas-amount="8"
+          className="pointer-events-none absolute inset-x-0 bottom-[15%] -z-10 overflow-hidden"
+        >
+          <span className="block whitespace-nowrap font-poster text-[clamp(6rem,22vw,18rem)] font-extrabold uppercase leading-none tracking-[0.08em] text-laam-sand/[0.055] select-none">
+            LAAM&nbsp;·&nbsp;LAAM&nbsp;·&nbsp;LAAM&nbsp;·&nbsp;LAAM&nbsp;·
+          </span>
+        </div>
+
+        {/* Floating food ingredients — bar-topas.ch style scattered items */}
+        <FloatingIngredients />
+
+        {/* Spinning circular badge — top-right, bar-topas.ch style */}
+        <div
+          className="absolute end-6 top-20 z-30 hidden md:block"
+          data-topas-spin
+          aria-hidden
+        >
+          <SpinBadge
+            text="LAAM · SHAWARMA & FALAFEL · PORT LOUIS ·"
+            size={148}
+          />
+        </div>
 
         <div className="relative mx-auto my-auto flex w-full max-w-[84rem] flex-col items-center justify-center py-6 sm:py-10">
           <h1
@@ -143,13 +186,10 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
             Fresh wraps &amp; falafel, rolled daily.
           </p>
 
-          <a
-            href="#story"
-            className="mx-auto hidden flex-col items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.3em] text-laam-sand/80 transition hover:text-laam-cream sm:flex"
-          >
-            <span>Scroll</span>
-            <ChevronDown className="h-4 w-4 animate-floaty" />
-          </a>
+          {/* Animated scroll indicator — bar-topas.ch style */}
+          <div className="mx-auto hidden flex-col items-center sm:flex">
+            <ScrollIndicator label="Scroll" />
+          </div>
 
           <div className="flex justify-start sm:justify-end">
             <Link
@@ -216,8 +256,21 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       <section
         id="story"
         data-topas-bg="#F4ECE0"
+        data-topas-section
         className="relative isolate overflow-hidden bg-navy px-4 py-20 sm:px-8 sm:py-28"
       >
+        {/* Kinetic background text drifting right */}
+        <div
+          aria-hidden
+          data-topas-kinetic="right"
+          data-topas-amount="14"
+          className="pointer-events-none absolute inset-x-0 bottom-4 overflow-hidden"
+        >
+          <span className="block whitespace-nowrap font-poster text-[clamp(5rem,16vw,12rem)] font-extrabold uppercase leading-none tracking-[0.06em] text-laam-sand/[0.06] select-none">
+            STORY&nbsp;·&nbsp;STORY&nbsp;·&nbsp;STORY&nbsp;·&nbsp;STORY&nbsp;·
+          </span>
+        </div>
+
         <BrandDoodles variant="navy" />
         <div className="relative mx-auto max-w-4xl">
           <div
@@ -240,17 +293,21 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
             </div>
           </div>
 
-          <article className="stamp-card-outer">
+          <article className="stamp-card-outer" data-topas-scale>
             <div className="stamp-card-frame">
               <div className="flex flex-wrap items-baseline justify-between gap-2 border-b-2 border-navy/15 pb-5">
                 <h2
                   data-laam-split
                   data-laam-jelly-color="#9f7c4e"
+                  data-topas-slide="left"
                   className="font-poster text-5xl font-extrabold uppercase tracking-[0.04em] text-navy sm:text-7xl"
                 >
                   LAAM
                 </h2>
-                <span className="text-[11px] font-bold uppercase tracking-[0.22em] text-gold-dark">
+                <span
+                  data-topas-label
+                  className="text-[11px] font-bold uppercase tracking-[0.22em] text-gold-dark"
+                >
                   Plaine Verte · Port Louis
                 </span>
               </div>
@@ -281,24 +338,28 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       {/* =====================================================================
           03 — BUILD (#build) — Pinned scroll-driven ShawarmaStack
          ===================================================================== */}
-      <section id="build" data-laam-build data-topas-bg="#121d36" className="relative isolate overflow-hidden bg-navy">
+      <section id="build" data-laam-build data-topas-bg="#121d36" data-topas-skew className="relative isolate overflow-hidden bg-navy">
         <div
           data-laam-build-inner
           className="flex min-h-[100svh] flex-col justify-center px-4 py-16 sm:px-8 lg:py-14"
         >
           <div className="mx-auto grid w-full max-w-[84rem] items-center gap-10 lg:grid-cols-[0.82fr_1.18fr] lg:gap-14">
             <div>
-              <p className="text-[11px] font-bold uppercase tracking-[0.28em] text-laam-sand">
+              <p
+                data-topas-label
+                className="text-[11px] font-bold uppercase tracking-[0.28em] text-laam-sand"
+              >
                 {dict.home.buildKicker}
               </p>
               <h2
                 data-laam-split
+                data-topas-slide="left"
                 className="mt-3 font-poster text-5xl font-extrabold uppercase leading-[0.92] text-laam-cream sm:text-7xl"
               >
                 Simple. Fresh. Rolled.
               </h2>
 
-              <ol className="mt-7 max-w-md border-t border-laam-sand/20">
+              <ol data-topas-cards className="mt-7 max-w-md border-t border-laam-sand/20">
                 {buildSteps.map((step, i) => (
                   <li key={step} data-laam-build-step className="laam-build-step">
                     <span className="laam-build-num tabular-nums">0{i + 1}</span>
@@ -334,7 +395,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       {/* =====================================================================
           04 — MENU (#menu) — Pinned horizontal favorites gallery (6 dishes)
          ===================================================================== */}
-      <section id="menu" data-laam-gallery data-topas-bg="#1A2948" className="relative isolate overflow-hidden bg-navy">
+      <section id="menu" data-laam-gallery data-topas-bg="#1A2948" data-topas-skew className="relative isolate overflow-hidden bg-navy">
         <div
           data-laam-gallery-pin
           className="flex min-h-[100svh] flex-col justify-center overflow-hidden py-16 lg:py-0"
@@ -342,11 +403,15 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
           <div className="relative z-10 mx-auto w-full max-w-[84rem] px-4 sm:px-8">
             <div className="flex flex-wrap items-end justify-between gap-4">
               <div>
-                <p className="text-[11px] font-bold uppercase tracking-[0.28em] text-laam-sand">
+                <p
+                  data-topas-label
+                  className="text-[11px] font-bold uppercase tracking-[0.28em] text-laam-sand"
+                >
                   6 favorites
                 </p>
                 <h2
                   data-laam-split
+                  data-topas-slide="left"
                   className="mt-2 font-poster text-5xl font-extrabold uppercase leading-[0.9] text-laam-cream sm:text-7xl"
                 >
                   Our Short Menu
@@ -367,6 +432,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
                 <Link
                   key={item.id}
                   data-laam-gallery-card
+                  data-topas-tilt
                   data-cursor-label="Taste!"
                   href={`/${locale}/menu/${item.slug}`}
                   className="group relative block w-[74vw] max-w-[20rem] shrink-0 overflow-hidden rounded-[2rem] border-2 border-laam-sand/35 bg-navy-deep shadow-[0_32px_70px_-30px_rgba(4,8,18,0.95)] lg:w-[clamp(17rem,24vw,22rem)]"
@@ -424,12 +490,25 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
           05 — DUO SPLIT-WIPE MOMENT (Warm Cream #F4ECE0)
          ===================================================================== */}
       <section className="relative isolate overflow-hidden overflow-x-hidden bg-laam-cream px-4 py-20 text-navy sm:px-8 sm:py-28">
+        {/* Kinetic background word */}
+        <div
+          aria-hidden
+          data-topas-kinetic="left"
+          data-topas-amount="16"
+          className="pointer-events-none absolute inset-x-0 bottom-0 overflow-hidden"
+        >
+          <span className="block whitespace-nowrap font-poster text-[clamp(6rem,20vw,16rem)] font-extrabold uppercase leading-none text-navy/[0.05] select-none">
+            GOOD&nbsp;FOOD&nbsp;·&nbsp;GOOD&nbsp;FOOD&nbsp;·&nbsp;GOOD&nbsp;FOOD&nbsp;·
+          </span>
+        </div>
+
         <BrandDoodles variant="cream" />
         <div className="mx-auto max-w-5xl">
           <div className="text-center">
             <h2
               data-laam-split
               data-laam-jelly-color="#9f7c4e"
+              data-topas-slide="left"
               className="font-poster text-5xl font-extrabold uppercase leading-[0.9] text-navy sm:text-8xl"
             >
               Good food, good company.
@@ -498,15 +577,31 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       {/* =====================================================================
           06 — VISIT & HOURS (#visit)
          ===================================================================== */}
-      <section id="visit" data-topas-bg="#14223D" className="relative isolate overflow-hidden bg-slate-navy text-laam-cream">
+      <section id="visit" data-topas-bg="#14223D" data-topas-section className="relative isolate overflow-hidden bg-slate-navy text-laam-cream">
+        {/* Kinetic background text */}
+        <div
+          aria-hidden
+          data-topas-kinetic="right"
+          data-topas-amount="10"
+          className="pointer-events-none absolute inset-x-0 top-6 overflow-hidden"
+        >
+          <span className="block whitespace-nowrap font-poster text-[clamp(5rem,15vw,11rem)] font-extrabold uppercase leading-none text-laam-sand/[0.055] select-none">
+            VISIT&nbsp;US&nbsp;·&nbsp;VISIT&nbsp;US&nbsp;·&nbsp;VISIT&nbsp;US&nbsp;·&nbsp;VISIT&nbsp;US&nbsp;·
+          </span>
+        </div>
+
         <div className="relative mx-auto grid max-w-[84rem] items-center gap-12 px-4 py-20 sm:px-8 sm:py-28 lg:grid-cols-2">
           <div className="relative z-10">
-            <p className="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.28em] text-laam-sand">
+            <p
+              data-topas-label
+              className="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.28em] text-laam-sand"
+            >
               <MapPin className="h-4 w-4" />
               {dict.contact.addressTitle}
             </p>
             <h2
               data-laam-split
+              data-topas-slide="left"
               className="mt-2 font-poster text-5xl font-extrabold uppercase leading-[0.92] text-laam-cream sm:text-7xl"
             >
               Find Us in Plaine Verte
@@ -562,7 +657,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
             </div>
           </div>
 
-          <div className="relative z-10 overflow-hidden rounded-[2rem] border-2 border-laam-sand/50 bg-navy shadow-[0_36px_80px_-28px_rgba(4,8,18,0.9)]">
+          <div className="relative z-10 overflow-hidden rounded-[2rem] border-2 border-laam-sand/50 bg-navy shadow-[0_36px_80px_-28px_rgba(4,8,18,0.9)]" data-topas-iris>
             <div className="relative min-h-[22rem] sm:min-h-[27rem]">
               <iframe
                 title={dict.contact.mapTitle}

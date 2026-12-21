@@ -36,3 +36,13 @@ export const RainScene3DClient = dynamic(
   () => import("@/components/site/laam-3d").then(m => ({ default: m.RainScene3D })),
   { ssr: false }
 );
+
+export const FloatingIngredientsClient = dynamic(
+  () => import("@/components/site/floating-ingredients").then(m => ({ default: m.FloatingIngredients })),
+  { ssr: false }
+);
+
+export const ScrollIndicatorClient = dynamic(
+  () => import("@/components/site/scroll-indicator").then(m => ({ default: m.ScrollIndicator })),
+  { ssr: false }
+);
