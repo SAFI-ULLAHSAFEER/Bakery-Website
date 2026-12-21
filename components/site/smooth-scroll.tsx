@@ -2,9 +2,13 @@
 
 import "lenis/dist/lenis.css";
 import { useEffect } from "react";
-import { setLenis } from "@/lib/lenis-store";
+import { usePathname } from "next/navigation";
+import { setLenis, getLenis } from "@/lib/lenis-store";
 
 export function SmoothScroll() {
+  const pathname = usePathname();
+
+  /* ── Create Lenis once on mount ── */
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     let cancelled = false;
@@ -35,6 +39,22 @@ export function SmoothScroll() {
       lenis?.destroy();
     };
   }, []);
+
+  /* ── Scroll to top on every route change ── */
+  useEffect(() => {
+    const lenis = getLenis() as unknown as {
+      scrollTo?: (target: number, opts?: Record<string, unknown>) => void;
+    } | null;
+
+    if (lenis?.scrollTo) {
+      // immediate + force bypasses any easing so it snaps instantly
+      lenis.scrollTo(0, { immediate: true, force: true });
+    } else {
+      window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+      document.documentElement.scrollTop = 0;
+      document.body.scrollTop = 0;
+    }
+  }, [pathname]);
 
   return null;
 }
