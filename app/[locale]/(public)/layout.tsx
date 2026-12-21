@@ -12,6 +12,7 @@ import { CustomCursor } from "@/components/site/custom-cursor";
 import { SiteIntro } from "@/components/site/site-intro";
 import { PageCurtain } from "@/components/site/page-curtain";
 import { TopasMotion } from "@/components/site/topas-motion";
+import { BgScene3D } from "@/components/site/bg-scene-3d";
 
 export default async function PublicLayout({
   children,
@@ -27,6 +28,7 @@ export default async function PublicLayout({
 
   return (
     <div className="public-shell flex min-h-dvh flex-col">
+      <BgScene3D />
       <MotionEffects />
       <EditorialMotion />
       <TopasMotion />

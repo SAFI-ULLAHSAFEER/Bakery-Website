@@ -13,7 +13,6 @@ import { DishScene } from "@/components/site/dish-scene";
 import { ProductCard } from "@/components/site/product-card";
 import { Badge } from "@/components/ui/badge";
 import { buttonClass } from "@/components/ui/button";
-import { IngredientCustomizer } from "@/components/site/ingredient-customizer";
 
 export const dynamic = "force-dynamic";
 
@@ -139,13 +138,6 @@ export default async function ProductPage({
               <MessageCircle className="h-4 w-4" /> {dict.menu.orderWhatsApp}
             </a>
           </div>
-
-          <IngredientCustomizer
-            productId={product.id}
-            productName={name}
-            baseIngredients={[]}
-            locale={locale}
-          />
         </div>
       </div>
 
