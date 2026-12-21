@@ -2,7 +2,7 @@ import type { ComponentProps, ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
 const control =
-  "w-full rounded-xl border border-ink/15 bg-white/80 px-4 py-2.5 text-sm text-ink placeholder:text-ink/35 shadow-sm transition focus:border-saffron focus:outline-none focus:ring-2 focus:ring-saffron/30 disabled:opacity-60";
+  "w-full rounded-xl border border-ink/15 bg-white/80 px-4 py-2.5 text-sm text-ink placeholder:text-ink/60 shadow-sm transition focus:border-saffron focus:outline-none focus:ring-2 focus:ring-saffron/30 disabled:opacity-60";
 
 export function Input({ className, ...props }: ComponentProps<"input">) {
   return <input className={cn(control, className)} {...props} />;
@@ -24,7 +24,7 @@ export function Label({ children, htmlFor, hint }: { children: ReactNode; htmlFo
   return (
     <label htmlFor={htmlFor} className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-ink/60">
       {children}
-      {hint ? <span className="ms-1 font-normal normal-case tracking-normal text-ink/40">{hint}</span> : null}
+      {hint ? <span className="ms-1 font-normal normal-case tracking-normal text-ink/60">{hint}</span> : null}
     </label>
   );
 }

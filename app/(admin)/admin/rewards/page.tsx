@@ -29,7 +29,7 @@ export default async function AdminRewardsPage() {
       <div>
         <p className="eyebrow">Loyalty engine</p>
         <h1 className="mt-1 font-display text-3xl font-semibold">Rewards</h1>
-        <p className="text-sm text-ink/50">
+        <p className="text-sm text-ink/65">
           These are the rewards customers can earn. Turn a rule off to stop issuing new ones — existing rewards still work.
         </p>
       </div>
@@ -40,12 +40,12 @@ export default async function AdminRewardsPage() {
             <div className="flex items-start justify-between gap-2">
               <div>
                 <p className="font-display text-lg font-semibold">{rule.name}</p>
-                <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-ink/35">{rule.key}</p>
+                <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-ink/60">{rule.key}</p>
               </div>
               <Badge tone={rule.isActive ? "olive" : "outline"}>{rule.isActive ? "active" : "off"}</Badge>
             </div>
-            <p className="mt-2 text-xs text-ink/50">{rule.type.replaceAll("_", " ")} · valid {rule.validityDays} days</p>
-            <pre className="mt-2 overflow-x-auto rounded-lg bg-cream/70 p-2 text-[10px] leading-relaxed text-ink/60">
+            <p className="mt-2 text-xs text-ink/65">{rule.type.replaceAll("_", " ")} · valid {rule.validityDays} days</p>
+            <pre className="mt-2 overflow-x-auto rounded-lg bg-cream/70 p-2 text-[11px] leading-relaxed text-ink/60">
               {JSON.stringify(rule.config)}
             </pre>
             <form action={toggleRewardRuleAction} className="mt-3">
@@ -61,7 +61,7 @@ export default async function AdminRewardsPage() {
       <div className="overflow-x-auto rounded-2xl border border-ink/10 bg-white/60">
         <table className="w-full min-w-[720px] text-sm">
           <thead>
-            <tr className="text-[10px] font-bold uppercase tracking-[0.16em] text-ink/35">
+            <tr className="text-[11px] font-bold uppercase tracking-[0.16em] text-ink/60">
               <th className="p-3 text-start">Code</th>
               <th className="p-3 text-start">Customer</th>
               <th className="p-3 text-start">Rule</th>
@@ -75,15 +75,15 @@ export default async function AdminRewardsPage() {
               <tr key={reward.id} className="border-t border-ink/5">
                 <td className="p-3 font-mono text-xs">{reward.code}</td>
                 <td className="p-3 text-xs">{reward.customer.name}</td>
-                <td className="p-3 text-xs text-ink/55">{reward.rule.name}</td>
-                <td className="p-3 text-xs text-ink/45">{formatDate(reward.issuedAt)}</td>
-                <td className="p-3 text-xs text-ink/45">{formatDateTime(reward.expiresAt)}</td>
+                <td className="p-3 text-xs text-ink/65">{reward.rule.name}</td>
+                <td className="p-3 text-xs text-ink/60">{formatDate(reward.issuedAt)}</td>
+                <td className="p-3 text-xs text-ink/60">{formatDateTime(reward.expiresAt)}</td>
                 <td className="p-3 text-end"><StatusBadge status={reward.status} /></td>
               </tr>
             ))}
           </tbody>
         </table>
-        {!rewards.length ? <p className="p-8 text-center text-sm text-ink/45">No rewards issued yet.</p> : null}
+        {!rewards.length ? <p className="p-8 text-center text-sm text-ink/60">No rewards issued yet.</p> : null}
       </div>
     </div>
   );

@@ -1,0 +1,101 @@
+import { prisma } from "@/lib/prisma";
+import { queueNotification } from "@/lib/providers";
+import { buildOrderTrackPath } from "@/lib/services/tracking";
+
+export type OrderAwardInfo = {
+  pointsEarned: number;
+  stampsBalance: number | null;
+  pointsBalance: number | null;
+  stampRewardCode: string | null;
+  welcomeRewardCode: string | null;
+};
+
+export type OrderNotifyInput = {
+  orderId: string;
+  customerId: string | null;
+  orderNo: string;
+  total: number;
+  award: OrderAwardInfo;
+  guestName?: string | null;
+  guestEmail?: string | null;
+  channel: "POS" | "PICKUP" | "DELIVERY";
+  items?: { name: string; quantity: number }[];
+  scheduledFor?: Date | null;
+};
+
+function verificationConsent(channel: "WHATSAPP" | "SMS" | "EMAIL") {
+  return channel === "WHATSAPP" ? "MARKETING_WHATSAPP" : channel === "SMS" ? "MARKETING_SMS" : "MARKETING_EMAIL";
+}
+
+function validEmail(value: string | null | undefined) {
+  const email = value?.trim();
+  return email && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? email : null;
+}
+
+export async function notifyOrder(input: OrderNotifyInput) {
+  const customer = input.customerId
+    ? await prisma.customer.findUnique({ where: { id: input.customerId }, include: { consents: true } })
+    : null;
+  const email = customer?.email ?? validEmail(input.guestEmail);
+  const name = customer?.name ?? input.guestName?.trim() ?? "";
+  const firstName = name.split(" ")[0] || "";
+
+  if (email) {
+    await queueNotification({
+      customerId: input.customerId,
+      recipient: email,
+      channel: "EMAIL",
+      event: "order.confirmation",
+      payload: {
+        name,
+        firstName,
+        locale: customer?.locale ?? "en",
+        orderNo: input.orderNo,
+        total: input.total,
+        channel: input.channel,
+        items: input.items ?? [],
+        scheduledFor: input.scheduledFor?.toISOString() ?? null,
+        trackPath: buildOrderTrackPath(input.orderId, customer?.locale ?? "en"),
+        stampsBalance: input.award.stampsBalance,
+        pointsBalance: input.award.pointsBalance,
+      },
+    });
+  }
+
+  if (!customer) return;
+
+  const consent = customer.consents.find((c) => c.type === verificationConsent("WHATSAPP"));
+  if (consent?.granted) {
+    await queueNotification({
+      customerId: customer.id,
+      recipient: customer.mobile,
+      channel: "WHATSAPP",
+      event: "order.confirmation",
+      payload: {
+        message: `Thanks ${firstName}! Order ${input.orderNo} — Rs ${input.total.toFixed(0)}. You earned 1 stamp and ${input.award.pointsEarned} points.`,
+        orderNo: input.orderNo,
+        total: input.total,
+        locale: customer.locale,
+        stampsBalance: input.award.stampsBalance,
+        pointsBalance: input.award.pointsBalance,
+      },
+    });
+  }
+
+  if (input.award.stampRewardCode || input.award.welcomeRewardCode) {
+    const code = input.award.stampRewardCode ?? input.award.welcomeRewardCode;
+    await queueNotification({
+      customerId: customer.id,
+      recipient: customer.email ?? customer.mobile,
+      channel: customer.email ? "EMAIL" : "SMS",
+      event: "loyalty.reward_earned",
+      payload: {
+        message: input.award.stampRewardCode
+          ? "Your stamp card is complete! A free bread reward is in your account."
+          : "Welcome to the Bab-AlYemen loyalty club — your welcome discount is ready.",
+        rewardCode: code,
+        locale: customer.locale,
+      },
+    });
+  }
+}

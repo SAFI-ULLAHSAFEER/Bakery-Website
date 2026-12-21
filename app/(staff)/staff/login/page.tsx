@@ -15,19 +15,19 @@ export default async function StaffLoginPage() {
       <div className="w-full max-w-md">
         <div className="mb-6 flex items-center justify-between">
           <Logo href="/staff/login" />
-          <Link href="/en" className="text-sm font-semibold text-ink/50 hover:text-ink">← Website</Link>
+          <Link href="/en" className="text-sm font-semibold text-ink/65 hover:text-ink">← Website</Link>
         </div>
         <div className="rounded-[2rem] border border-ink/10 bg-white/80 p-8 shadow-[var(--shadow-soft)]">
           <p className="eyebrow">Back office</p>
           <h1 className="mt-2 font-display text-3xl font-semibold">Staff & owner sign in</h1>
-          <p className="mt-2 text-sm text-ink/50">
+          <p className="mt-2 text-sm text-ink/65">
             Use the email and password we gave you. No password yet? Ask the owner to create one for you.
           </p>
           <div className="mt-6">
             <StaffLoginForm />
           </div>
         </div>
-        <div className="mt-4 rounded-2xl border border-dashed border-ink/15 bg-white/50 p-4 text-xs leading-relaxed text-ink/50">
+        <div className="mt-4 rounded-2xl border border-dashed border-ink/15 bg-white/50 p-4 text-xs leading-relaxed text-ink/65">
           <p className="font-semibold text-ink/60">Two kinds of login</p>
           <p className="mt-1">
             <span className="font-semibold text-ink/70">Owner</span> sees the dashboard, customers, rewards and reports.

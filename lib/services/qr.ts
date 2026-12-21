@@ -1,7 +1,9 @@
 import crypto from "node:crypto";
 import { prisma } from "@/lib/prisma";
 
-const QR_SECRET = process.env.QR_SECRET ?? "sba-dev-qr-fallback-secret";
+import { requireSecret } from "@/lib/env";
+
+const QR_SECRET = requireSecret("QR_SECRET", "sba-dev-qr-fallback-secret");
 const STEP_MS = 60_000;
 const TOLERANCE_STEPS = 1;
 

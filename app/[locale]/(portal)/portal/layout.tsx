@@ -49,9 +49,9 @@ export default async function PortalLayout({
       <div className="container-page grid gap-8 py-8 lg:grid-cols-[240px_1fr]">
         <aside>
           <div className="rounded-2xl border border-ink/10 bg-white/60 p-4">
-            <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-ink/40">{dict.portal.title}</p>
+            <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-ink/60">{dict.portal.title}</p>
             <p className="mt-1 truncate font-display text-lg font-semibold">{customer.name}</p>
-            <p className="text-xs text-ink/45">{customer.mobile}</p>
+            <p className="text-xs text-ink/60">{customer.mobile}</p>
           </div>
           <nav className="mt-4 grid gap-1">
             {nav.map((item) => (
@@ -69,7 +69,7 @@ export default async function PortalLayout({
             </Link>
           </nav>
         </aside>
-        <div className="min-w-0">{children}</div>
+        <main id="main-content" className="min-w-0">{children}</main>
       </div>
     </div>
   );

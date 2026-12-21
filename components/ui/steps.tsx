@@ -24,7 +24,7 @@ export function StepGuide({ steps, className }: { steps: Step[]; className?: str
           </span>
           <div className="min-w-0">
             <p className="text-xs font-semibold text-ink">{step.label}</p>
-            {step.hint ? <p className="text-[11px] leading-snug text-ink/45">{step.hint}</p> : null}
+            {step.hint ? <p className="text-[11px] leading-snug text-ink/60">{step.hint}</p> : null}
           </div>
         </li>
       ))}

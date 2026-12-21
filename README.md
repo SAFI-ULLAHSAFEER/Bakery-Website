@@ -66,12 +66,14 @@ Staff sign in at `/staff/login`; customers at `/en/login`. Owner can reach `/adm
 | `npm run lint` | ESLint |
 | `npm run db:push` / `db:seed` / `setup` | Prisma schema + demo data |
 | `npm run db:embedded` | Embedded PGlite socket server |
+| `npm run email:test [to@example.com]` | Verify Gmail SMTP login and send a test email |
 | `node --env-file=.env --import tsx scripts/smoke.ts` | Loyalty/POS/QR smoke test (order → reward → refund → rotating QR) |
 
 ## Integrations
 
 - **Payments**: `PAYMENT_MODE=sandbox` auto-approves every charge. `live` requires `JUICE_CLIENT_ID`/`JUICE_CLIENT_SECRET`; the live Juice checkout is intentionally not implemented in this build (clear error is thrown) — add the merchant integration in `lib/providers/index.ts` when credentials exist.
-- **Messaging**: `MESSAGING_MODE=sandbox` writes every notification to the admin Outbox as `SENT` with a provider reference. `live` requires `WHATSAPP_ACCESS_TOKEN` / `SMS_API_KEY` / `EMAIL_API_KEY`; without them notifications are marked `SKIPPED`.
+- **Messaging**: `MESSAGING_MODE=sandbox` writes every notification to the admin Outbox as `SENT` with a provider reference. `live` requires `WHATSAPP_ACCESS_TOKEN` / `SMS_API_KEY`; email uses free Gmail SMTP through Nodemailer (`GMAIL_USER` + `GMAIL_APP_PASSWORD`). Missing credentials mark that channel `SKIPPED`; email send failures are stored as `FAILED` with the provider error.
+- **Email (free Gmail SMTP)**: sign in to the bakery Gmail account, enable 2-Step Verification, then create an App Password at <https://myaccount.google.com/apppasswords> and put it in `GMAIL_APP_PASSWORD` (never commit it). Free Gmail allows roughly 500 recipients/day, which is enough for order, reward and campaign emails at this scale. Run `npm run email:test` after adding the password to confirm the login and delivery.
 - **Online payment**: cash/card are settled at pickup; Juice sandbox marks orders paid immediately.
 
 ## Deployment (Vercel) — free tier
@@ -80,7 +82,7 @@ Everything runs in one Vercel project: Next.js hosts the public site, customer p
 
 1. **Database — Neon free** (via Vercel Dashboard → Storage → Neon, or neon.tech). Copy the pooled connection string as `DATABASE_URL` (append `?sslmode=require` if missing).
 2. **Secrets** — generate with `openssl rand -hex 32`: `SESSION_SECRET`, `QR_SECRET`; any random string for `CRON_SECRET`.
-3. **Env vars** — in the Vercel project set: `DATABASE_URL`, `SESSION_SECRET`, `QR_SECRET`, `CRON_SECRET`, `APP_URL` (final domain), `PAYMENT_MODE=sandbox`, `MESSAGING_MODE=sandbox`, and the `NEXT_PUBLIC_*` business details from `.env.example`.
+3. **Env vars** — in the Vercel project set: `DATABASE_URL`, `SESSION_SECRET`, `QR_SECRET`, `CRON_SECRET`, `APP_URL` (final domain), `PAYMENT_MODE=sandbox`, `MESSAGING_MODE=sandbox`, `GMAIL_USER`, `GMAIL_APP_PASSWORD`, `EMAIL_FROM_NAME`, and the `NEXT_PUBLIC_*` business details from `.env.example`. Set `MESSAGING_MODE=live` once the email App Password is in place.
 4. **Schema + demo data** — from a machine with the production URL in the environment:
    `DATABASE_URL="<neon-url>" npx prisma db push`
    `DATABASE_URL="<neon-url>" npm run db:seed` (optional, for demo accounts)

@@ -27,7 +27,7 @@ export default async function RewardsPage({ params }: { params: Promise<{ locale
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="font-display text-3xl font-semibold">{dict.portal.rewardsTitle}</h1>
-          <p className="mt-1 text-sm text-ink/50">{dict.portal.redeemInfo}</p>
+          <p className="mt-1 text-sm text-ink/65">{dict.portal.redeemInfo}</p>
         </div>
         <Link href={`/${locale}/order`} className="text-sm font-semibold text-pomegranate hover:underline">
           {dict.nav.orderNow} →
@@ -54,7 +54,7 @@ export default async function RewardsPage({ params }: { params: Promise<{ locale
                   </Badge>
                 </div>
                 <p className="mt-4 font-display text-lg font-semibold">{reward.rule.name}</p>
-                <p className="mt-1 text-xs text-ink/45">{dict.portal.expires} {formatDate(reward.expiresAt)}</p>
+                <p className="mt-1 text-xs text-ink/60">{dict.portal.expires} {formatDate(reward.expiresAt)}</p>
                 <p className="mt-4 rounded-xl bg-cream px-4 py-2 text-center font-mono text-sm font-bold tracking-wider">
                   {reward.code}
                 </p>
@@ -63,7 +63,7 @@ export default async function RewardsPage({ params }: { params: Promise<{ locale
           })}
         </div>
       ) : (
-        <p className="rounded-2xl border border-dashed border-ink/15 bg-white/40 p-10 text-center text-sm text-ink/50">
+        <p className="rounded-2xl border border-dashed border-ink/15 bg-white/40 p-10 text-center text-sm text-ink/65">
           {dict.portal.noRewards}
         </p>
       )}

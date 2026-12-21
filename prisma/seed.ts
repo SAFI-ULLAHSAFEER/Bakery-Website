@@ -175,8 +175,8 @@ async function main() {
   await prisma.branch.create({
     data: {
       code: "CP02",
-      name: "Bab-AlYemen — Curepipe (Opening 2027)",
-      address: "Royal Road, Curepipe, Mauritius",
+      name: "Bab-AlYemen — Expansion (planned)",
+      address: "Location to be confirmed, Mauritius",
       phone: "+230 5812 3456",
       timezone: "Indian/Mauritius",
       hours: { mon: "10:00–22:00", tue: "10:00–22:00", wed: "10:00–22:00", thu: "10:00–22:00", fri: "14:00–22:00", sat: "10:00–22:00", sun: "10:00–22:00" },
@@ -223,7 +223,7 @@ async function main() {
   await prisma.setting.createMany({
     data: [
       { key: "loyalty", value: loyaltySettings },
-      { key: "business", value: { name: "Shawarma Bab-AlYemen", city: "Port Louis", country: "Mauritius", currency: "MUR", phone: "+230 5812 3456", email: "loaijaffar@yahoo.com" } },
+      { key: "business", value: { name: "Shawarma Bab-AlYemen", city: "Port Louis", country: "Mauritius", currency: "MUR", phone: "+230 5786 2535", email: "loaijaffar@yahoo.com" } },
     ],
   });
 
@@ -232,7 +232,7 @@ async function main() {
     stamps: await prisma.rewardRule.create({ data: { key: "STAMP_10", name: "10 Stamps — Free Bread", type: RewardType.STAMP_CARD, config: { stampsRequired: 10, freeProductSku: "BRD-CLS" }, validityDays: 90 } }),
     birthday: await prisma.rewardRule.create({ data: { key: "BIRTHDAY_15", name: "Birthday 15% Treat", type: RewardType.BIRTHDAY, config: { discountPct: 15 }, validityDays: 30 } }),
     referral: await prisma.rewardRule.create({ data: { key: "REFERRAL_100", name: "Referral — 100 Points", type: RewardType.REFERRAL, config: { points: 100 }, validityDays: 90 } }),
-    eid: await prisma.rewardRule.create({ data: { key: "EID_20", name: "Eid Special 20% Off", type: RewardType.OCCASION, config: { discountPct: 20 }, validityDays: 30 } }),
+    eid: await prisma.rewardRule.create({ data: { key: "EID_20", name: "Seasonal Treat 20% Off", type: RewardType.OCCASION, config: { discountPct: 20 }, validityDays: 30 } }),
   };
 
   console.log("Menu…");
@@ -245,7 +245,6 @@ async function main() {
   }
   const products = [];
   for (const [i, p] of PRODUCTS.entries()) {
-    const cat = CATEGORIES.find((c) => c.slug === p.cat)!;
     products.push(
       await prisma.product.create({
         data: {
@@ -259,7 +258,7 @@ async function main() {
           descFr: p.descFr,
           descAr: p.descAr,
           price: p.price,
-          image: cat.image,
+          image: `/brand/products/${p.slug}.webp`,
           isFeatured: Boolean(p.featured),
           sortOrder: i,
           allergens: p.cat === "bakery" || p.cat === "pastries" ? ["gluten", "milk"] : p.cat === "drinks" ? ["milk"] : ["gluten"],
@@ -483,8 +482,6 @@ async function main() {
       await prisma.customer.update({ where: { id: referee.id }, data: { pointsBalance: { increment: 100 } } });
     }
   }
-  await prisma.pointsLedger.create({ data: { customerId: demo.id, delta: 300, balanceAfter: 620, reason: PointsReason.REFERRAL, note: "5 referral bonuses" } });
-  await prisma.customer.update({ where: { id: demo.id }, data: { pointsBalance: 620 } });
 
   const couponData = [
     { code: "WELCOME10", type: CouponType.PERCENT, value: 10, minSpend: 150, maxUses: 500, validTo: future(120) },

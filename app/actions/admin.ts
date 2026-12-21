@@ -9,6 +9,9 @@ import { refundOrder } from "@/lib/services/orders";
 import { adjustLoyalty } from "@/lib/services/loyalty";
 import { dispatchCampaign } from "@/lib/services/campaigns";
 import { getLoyaltySettings } from "@/lib/settings";
+import { emailConfigured } from "@/lib/providers/email";
+import { queueNotification } from "@/lib/providers";
+import { isStrongPassword, WEAK_PASSWORD_MESSAGE } from "@/lib/auth/password";
 import type { CampaignChannel, CouponType, CampaignRecurrence, Role } from "@prisma/client";
 
 export type AdminState = { error?: string; success?: string };
@@ -125,11 +128,12 @@ export async function sendCampaignAction(_prev: AdminState, formData: FormData):
   const sent = await dispatchCampaign(campaign);
   revalidatePath("/admin/campaigns");
   revalidatePath("/admin/outbox");
+  const live = process.env.MESSAGING_MODE === "live";
   return {
     success:
       campaign.recurrence === "WEEKLY"
-        ? `Sent to ${sent} customers. Weekly schedule remains active (next Mon/Fri).`
-        : `Campaign sent to ${sent} customers (sandbox outbox).`,
+        ? `Sent to ${sent} customers${live ? "" : " (sandbox outbox)"}. Weekly schedule remains active (next Mon/Fri).`
+        : `Campaign sent to ${sent} customers${live ? "" : " (sandbox outbox)"}.`,
   };
 }
 
@@ -149,9 +153,18 @@ export async function saveStaffAction(_prev: AdminState, formData: FormData): Pr
   const name = field(formData, "name");
   const email = field(formData, "email").toLowerCase();
   const password = field(formData, "password");
-  const role = (field(formData, "role") === "OWNER" ? "OWNER" : "STAFF") as Role;
+  const roleRaw = field(formData, "role");
+  const role = (roleRaw === "OWNER" ? "OWNER" : roleRaw === "CHEF" ? "CHEF" : "STAFF") as Role;
+  const defaultPermissions =
+    role === "OWNER"
+      ? ["all"]
+      : role === "CHEF"
+        ? ["kitchen"]
+        : ["pos", "orders", "customers", "rewards.redeem"];
   const branchId = field(formData, "branchId");
-  if (!name || !email || password.length < 6) return { error: "Name, email and a 6+ character password are required." };
+  if (!name || !email || !isStrongPassword(password)) {
+    return { error: `Name and email are required. ${WEAK_PASSWORD_MESSAGE}` };
+  }
   try {
     const created = await prisma.staffUser.create({
       data: {
@@ -159,12 +172,29 @@ export async function saveStaffAction(_prev: AdminState, formData: FormData): Pr
         email,
         passwordHash: await bcrypt.hash(password, 10),
         role,
-        permissions: [],
+        permissions: defaultPermissions,
       },
     });
+    const branch = branchId
+      ? await prisma.branch.findUnique({ where: { id: branchId }, select: { name: true } })
+      : null;
     if (branchId) await prisma.staffUserBranch.create({ data: { staffId: created.id, branchId } });
+
+    await queueNotification({
+      customerId: null,
+      recipient: created.email,
+      channel: "EMAIL",
+      event: "staff.welcome",
+      payload: { name: created.name, role, branchName: branch?.name ?? "All branches" },
+    });
+
     revalidatePath("/admin/staff");
-    return { success: "Staff member added." };
+    return {
+      success:
+        process.env.MESSAGING_MODE === "live" && emailConfigured()
+          ? "Staff member added — welcome email sent."
+          : "Staff member added — welcome email logged to the outbox.",
+    };
   } catch {
     return { error: "A staff account with that email already exists." };
   }

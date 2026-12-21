@@ -1,5 +1,6 @@
 import crypto from "node:crypto";
 import { prisma } from "@/lib/prisma";
+import { emailConfigured, notificationEmail, sendEmail } from "@/lib/providers/email";
 import type { PaymentProvider, Prisma } from "@prisma/client";
 
 export type OutboxChannel = "WHATSAPP" | "SMS" | "EMAIL";
@@ -12,32 +13,86 @@ export type QueueNotificationInput = {
   payload: Record<string, unknown>;
 };
 
+function emailRecipient(value: string | null | undefined) {
+  const recipient = value?.trim();
+  return recipient && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(recipient) ? recipient : null;
+}
+
 export async function queueNotification(input: QueueNotificationInput) {
   const live = process.env.MESSAGING_MODE === "live";
   const missingCredentials =
     (input.channel === "WHATSAPP" && !process.env.WHATSAPP_ACCESS_TOKEN) ||
     (input.channel === "SMS" && !process.env.SMS_API_KEY) ||
-    (input.channel === "EMAIL" && !process.env.EMAIL_API_KEY);
+    (input.channel === "EMAIL" && !emailConfigured());
 
-  const status = !live ? "SENT" : missingCredentials ? "SKIPPED" : "QUEUED";
-  const error = !live
-    ? null
-    : missingCredentials
-      ? `Live ${input.channel.toLowerCase()} mode requires provider credentials in environment variables.`
-      : "Queued for live provider dispatch.";
+  const base = {
+    customerId: input.customerId ?? null,
+    recipient: input.recipient ?? null,
+    channel: input.channel,
+    event: input.event,
+    payload: input.payload as Prisma.InputJsonValue,
+    mode: (live ? "LIVE" : "SANDBOX") as "LIVE" | "SANDBOX",
+  };
 
   try {
+    if (!live) {
+      return await prisma.notification.create({
+        data: {
+          ...base,
+          status: "SENT",
+          providerRef: `SND-${crypto.randomBytes(4).toString("hex").toUpperCase()}`,
+        },
+      });
+    }
+
+    if (missingCredentials) {
+      return await prisma.notification.create({
+        data: {
+          ...base,
+          status: "SKIPPED",
+          providerRef: `SND-${crypto.randomBytes(4).toString("hex").toUpperCase()}`,
+          error: `Live ${input.channel.toLowerCase()} mode requires provider credentials in environment variables.`,
+        },
+      });
+    }
+
+    if (input.channel === "EMAIL") {
+      const to = emailRecipient(input.recipient);
+      if (!to) {
+        return await prisma.notification.create({
+          data: {
+            ...base,
+            status: "SKIPPED",
+            providerRef: `SND-${crypto.randomBytes(4).toString("hex").toUpperCase()}`,
+            error: "No valid recipient email address.",
+          },
+        });
+      }
+      const content = notificationEmail(input.event, input.payload);
+      try {
+        const { messageId } = await sendEmail({ to, ...content });
+        return await prisma.notification.create({
+          data: { ...base, recipient: to, status: "SENT", providerRef: messageId || `MSG-${crypto.randomBytes(4).toString("hex").toUpperCase()}` },
+        });
+      } catch (err) {
+        console.error("Email dispatch failed", err);
+        return await prisma.notification.create({
+          data: {
+            ...base,
+            status: "FAILED",
+            providerRef: `SND-${crypto.randomBytes(4).toString("hex").toUpperCase()}`,
+            error: err instanceof Error ? err.message : "Email dispatch failed.",
+          },
+        });
+      }
+    }
+
     return await prisma.notification.create({
       data: {
-        customerId: input.customerId ?? null,
-        recipient: input.recipient ?? null,
-        channel: input.channel,
-        event: input.event,
-        payload: input.payload as Prisma.InputJsonValue,
-        status,
-        mode: live ? "LIVE" : "SANDBOX",
+        ...base,
+        status: "QUEUED",
         providerRef: `SND-${crypto.randomBytes(4).toString("hex").toUpperCase()}`,
-        error,
+        error: "Queued for live provider dispatch.",
       },
     });
   } catch (err) {
@@ -77,6 +132,6 @@ export async function chargePayment(input: {
 }
 
 export function buildWhatsAppLink(message: string) {
-  const number = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "23058123456";
+  const number = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "23057862535";
   return `https://wa.me/${number.replace(/[^0-9]/g, "")}?text=${encodeURIComponent(message)}`;
 }

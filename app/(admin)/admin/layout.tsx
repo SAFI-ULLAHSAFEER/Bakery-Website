@@ -10,10 +10,12 @@ import {
   LogOut,
   Mail,
   Megaphone,
+  Package,
   QrCode,
   Receipt,
   ScanLine,
   Settings,
+  ShieldCheck,
   TicketPercent,
   UserCog,
   Users,
@@ -29,6 +31,7 @@ const icons: Record<string, typeof LayoutDashboard> = {
   dashboard: LayoutDashboard,
   pos: ScanLine,
   orders: Receipt,
+  products: Package,
   customers: Users,
   rewards: Gift,
   coupons: TicketPercent,
@@ -39,6 +42,7 @@ const icons: Record<string, typeof LayoutDashboard> = {
   branches: Building2,
   outbox: Mail,
   settings: Settings,
+  security: ShieldCheck,
 };
 
 export default async function AdminLayout({ children }: { children: ReactNode }) {
@@ -53,7 +57,7 @@ export default async function AdminLayout({ children }: { children: ReactNode })
       <div className="mx-auto flex w-full max-w-[1400px]">
         <aside className="sticky top-0 hidden h-dvh w-60 shrink-0 flex-col border-e border-ink/10 bg-ink px-3 py-5 text-cream lg:flex">
           <div className="px-2">
-            <Logo href="/admin" />
+            <Logo href="/admin" light />
           </div>
           <nav className="mt-6 grid flex-1 content-start gap-0.5 overflow-y-auto">
             {nav.map((item) => {
@@ -92,7 +96,7 @@ export default async function AdminLayout({ children }: { children: ReactNode })
               <div className="hidden items-center gap-2 lg:flex">
                 <p className="text-sm font-semibold">{staff.name}</p>
                 <Badge tone="gold">{staff.role}</Badge>
-                <span className="text-xs text-ink/40">{staff.branches.map((b) => b.branch.code).join(" · ") || "All branches"}</span>
+                <span className="text-xs text-ink/60">{staff.branches.map((b) => b.branch.code).join(" · ") || "All branches"}</span>
               </div>
               <div className="flex items-center gap-2">
                 <Link href="/staff/pos" className={buttonClass("outline", "sm")}>
@@ -113,7 +117,7 @@ export default async function AdminLayout({ children }: { children: ReactNode })
               ))}
             </nav>
           </header>
-          <main className="p-4 sm:p-6">{children}</main>
+          <main id="main-content" className="p-4 sm:p-6">{children}</main>
         </div>
       </div>
     </div>

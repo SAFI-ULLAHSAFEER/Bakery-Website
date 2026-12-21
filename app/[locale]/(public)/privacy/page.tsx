@@ -40,7 +40,7 @@ export default async function PrivacyPage({ params }: { params: Promise<{ locale
     <section className="container-page max-w-3xl py-14 lg:py-20">
       <p className="eyebrow">Legal</p>
       <h1 className="mt-3 font-display text-4xl font-semibold">Privacy policy</h1>
-      <p className="mt-3 text-sm text-ink/50">Last updated: December 2026</p>
+      <p className="mt-3 text-sm text-ink/65">Last updated: December 2026</p>
       <div className="mt-10 space-y-8">
         {sections.map((section, index) => (
           <div key={section.h}>

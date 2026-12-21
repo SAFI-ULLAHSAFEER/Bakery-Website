@@ -1,12 +1,12 @@
 {
-  "name": "Shawarma Bab-Alyemen",
-  "short_name": "Bab-Alyemen",
-  "description": "Order shawarma and bakery favourites, collect stamps and earn rewards at Shawarma Bab-Alyemen, Port Louis.",
+  "name": "LAAM Shawarma & Falafel",
+  "short_name": "LAAM",
+  "description": "Authentic Middle Eastern shawarma, crispy falafel, khubz and karak tea at LAAM, Port Louis.",
   "start_url": "/en/portal",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#FAF5EC",
-  "theme_color": "#A8322D",
+  "background_color": "#1A2948",
+  "theme_color": "#1A2948",
   "orientation": "portrait",
   "lang": "en",
   "icons": [

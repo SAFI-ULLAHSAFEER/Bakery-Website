@@ -17,6 +17,9 @@ export function StaffLoginForm() {
       <Field label="Password" htmlFor="password">
         <Input id="password" name="password" type="password" autoComplete="current-password" required />
       </Field>
+      <Field label="Authenticator code (only if 2FA is on)" htmlFor="code">
+        <Input id="code" name="code" inputMode="numeric" autoComplete="one-time-code" placeholder="123 456" />
+      </Field>
       <SubmitButton pending={pending} size="lg" variant="secondary" className="w-full">
         Sign in to POS
       </SubmitButton>

@@ -26,7 +26,7 @@ export default async function AdminBranchesPage() {
       <div>
         <p className="eyebrow">Multi-branch</p>
         <h1 className="mt-1 font-display text-3xl font-semibold">Branches</h1>
-        <p className="text-sm text-ink/50">Each branch has its own order numbering, counter QR and staffing.</p>
+        <p className="text-sm text-ink/65">Each branch has its own order numbering, counter QR and staffing.</p>
       </div>
 
       <div className="grid gap-4 md:grid-cols-2">
@@ -37,21 +37,21 @@ export default async function AdminBranchesPage() {
               <div className="flex items-start justify-between gap-2">
                 <div>
                   <p className="font-display text-xl font-semibold">{branch.name}</p>
-                  <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-ink/35">{branch.code}</p>
+                  <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-ink/60">{branch.code}</p>
                 </div>
                 <Badge tone={branch.isActive ? "olive" : "red"}>{branch.isActive ? "open" : "closed"}</Badge>
               </div>
-              <p className="mt-2 text-xs text-ink/50">{branch.address}</p>
-              <p className="text-xs text-ink/40">{branch.phone ?? "No phone"}</p>
+              <p className="mt-2 text-xs text-ink/65">{branch.address}</p>
+              <p className="text-xs text-ink/60">{branch.phone ?? "No phone"}</p>
               <div className="mt-3 flex flex-wrap gap-2">
                 {Object.entries(hours).slice(0, 7).map(([day, value]) => (
-                  <span key={day} className="rounded-full bg-cream/80 px-2 py-1 text-[10px] text-ink/55">{day.slice(0, 3)} {value}</span>
+                  <span key={day} className="rounded-full bg-cream/80 px-2 py-1 text-[11px] text-ink/65">{day.slice(0, 3)} {value}</span>
                 ))}
               </div>
               <div className="mt-3 grid grid-cols-3 gap-2 text-center">
-                <div className="rounded-xl bg-cream/70 p-2"><p className="font-display text-lg font-semibold">{branch._count.customers}</p><p className="text-[9px] uppercase tracking-wide text-ink/35">customers</p></div>
-                <div className="rounded-xl bg-cream/70 p-2"><p className="font-display text-lg font-semibold">{branch._count.orders}</p><p className="text-[9px] uppercase tracking-wide text-ink/35">orders</p></div>
-                <div className="rounded-xl bg-cream/70 p-2"><p className="font-display text-lg font-semibold">{branch._count.staff}</p><p className="text-[9px] uppercase tracking-wide text-ink/35">staff</p></div>
+                <div className="rounded-xl bg-cream/70 p-2"><p className="font-display text-lg font-semibold">{branch._count.customers}</p><p className="text-[9px] uppercase tracking-wide text-ink/60">customers</p></div>
+                <div className="rounded-xl bg-cream/70 p-2"><p className="font-display text-lg font-semibold">{branch._count.orders}</p><p className="text-[9px] uppercase tracking-wide text-ink/60">orders</p></div>
+                <div className="rounded-xl bg-cream/70 p-2"><p className="font-display text-lg font-semibold">{branch._count.staff}</p><p className="text-[9px] uppercase tracking-wide text-ink/60">staff</p></div>
               </div>
               <form action={toggleBranchAction} className="mt-3">
                 <input type="hidden" name="id" value={branch.id} />

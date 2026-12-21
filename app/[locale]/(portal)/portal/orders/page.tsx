@@ -26,7 +26,7 @@ export default async function PortalOrdersPage({ params }: { params: Promise<{ l
     <div className="space-y-6">
       <div>
         <h1 className="font-display text-3xl font-semibold">{dict.portal.ordersTitle}</h1>
-        <p className="mt-1 text-sm text-ink/50">{dict.portal.history}</p>
+        <p className="mt-1 text-sm text-ink/65">{dict.portal.history}</p>
       </div>
 
       {orders.length ? (
@@ -36,7 +36,7 @@ export default async function PortalOrdersPage({ params }: { params: Promise<{ l
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
                   <p className="font-mono text-sm font-bold">{order.orderNo}</p>
-                  <p className="mt-0.5 text-xs text-ink/45">
+                  <p className="mt-0.5 text-xs text-ink/60">
                     {formatDate(order.createdAt)} · {order.channel.toLowerCase()} · {order.items.length} items
                     {order.scheduledFor ? (
                       <span className="block font-semibold text-pomegranate">Scheduled for {formatDateTime(order.scheduledFor)}</span>
@@ -50,14 +50,14 @@ export default async function PortalOrdersPage({ params }: { params: Promise<{ l
                   <p className="text-sm font-bold">{formatMoney(Number(order.total))}</p>
                 </div>
               </div>
-              <p className="mt-3 truncate text-xs text-ink/50">
+              <p className="mt-3 truncate text-xs text-ink/65">
                 {order.items.map((item) => `${item.quantity}× ${item.nameSnapshot}`).join(" · ")}
               </p>
             </div>
           ))}
         </div>
       ) : (
-        <p className="rounded-2xl border border-dashed border-ink/15 bg-white/40 p-10 text-center text-sm text-ink/50">
+        <p className="rounded-2xl border border-dashed border-ink/15 bg-white/40 p-10 text-center text-sm text-ink/65">
           {dict.portal.noOrders}
         </p>
       )}

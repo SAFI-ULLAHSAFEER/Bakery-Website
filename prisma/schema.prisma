@@ -10,6 +10,15 @@ datasource db {
 enum Role {
   OWNER
   STAFF
+  CHEF
+}
+
+enum FulfillmentStatus {
+  PENDING
+  PREPARING
+  READY
+  COLLECTED
+  CANCELLED
 }
 
 enum ConsentType {
@@ -131,10 +140,10 @@ model Branch {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  staff     StaffUserBranch[]
-  customers Customer[]
-  orders    Order[]
-  rules     RewardRule[]
+  staff       StaffUserBranch[]
+  customers   Customer[]
+  orders      Order[]
+  rules       RewardRule[]
   redemptions Redemption[]
 }
 
@@ -149,15 +158,17 @@ model StaffUser {
   isActive       Boolean   @default(true)
   sessionVersion Int       @default(0)
   lastLoginAt    DateTime?
+  totpSecret     String?
+  totpEnabledAt  DateTime?
   createdAt      DateTime  @default(now())
 
-  branches       StaffUserBranch[]
-  orders         Order[]         @relation("StaffOrders")
-  stampEntries   StampLedger[]   @relation("StaffStampEntries")
-  pointsEntries  PointsLedger[]  @relation("StaffPointsEntries")
-  redemptions    Redemption[]    @relation("StaffRedemptions")
-  refunds        Refund[]        @relation("StaffRefunds")
-  campaigns      Campaign[]
+  branches      StaffUserBranch[]
+  orders        Order[]           @relation("StaffOrders")
+  stampEntries  StampLedger[]     @relation("StaffStampEntries")
+  pointsEntries PointsLedger[]    @relation("StaffPointsEntries")
+  redemptions   Redemption[]      @relation("StaffRedemptions")
+  refunds       Refund[]          @relation("StaffRefunds")
+  campaigns     Campaign[]
 }
 
 model StaffUserBranch {
@@ -174,7 +185,7 @@ model Customer {
   publicId       String    @unique
   mobile         String    @unique
   name           String
-  email          String?
+  email          String?   @unique
   passwordHash   String
   homeBranchId   String?
   locale         String    @default("en")
@@ -192,21 +203,21 @@ model Customer {
   createdAt      DateTime  @default(now())
   updatedAt      DateTime  @updatedAt
 
-  homeBranch     Branch?          @relation(fields: [homeBranchId], references: [id])
-  referredBy     Customer?        @relation("CustomerReferrals", fields: [referredById], references: [id])
-  referralsMade  Customer[]       @relation("CustomerReferrals")
-  consents       CustomerConsent[]
-  qr             CustomerQr?
-  addresses      Address[]
-  orders         Order[]
-  stampEntries   StampLedger[]
-  pointsEntries  PointsLedger[]
-  rewards        Reward[]
-  redemptions    Redemption[]
-  referrals      Referral[]       @relation("Referrer")
-  referralsGot   Referral[]       @relation("Referee")
-  couponUsage    CouponUsage[]
-  notifications  Notification[]
+  homeBranch    Branch?           @relation(fields: [homeBranchId], references: [id])
+  referredBy    Customer?         @relation("CustomerReferrals", fields: [referredById], references: [id])
+  referralsMade Customer[]        @relation("CustomerReferrals")
+  consents      CustomerConsent[]
+  qr            CustomerQr?
+  addresses     Address[]
+  orders        Order[]
+  stampEntries  StampLedger[]
+  pointsEntries PointsLedger[]
+  rewards       Reward[]
+  redemptions   Redemption[]
+  referrals     Referral[]        @relation("Referrer")
+  referralsGot  Referral[]        @relation("Referee")
+  couponUsage   CouponUsage[]
+  notifications Notification[]
 
   @@index([createdAt])
   @@index([lastVisitAt])
@@ -247,14 +258,14 @@ model Address {
 }
 
 model MenuCategory {
-  id          String    @id @default(cuid())
-  slug        String    @unique
-  nameEn      String
-  nameFr      String
-  nameAr      String
-  sortOrder   Int       @default(0)
-  isActive    Boolean   @default(true)
-  products    Product[]
+  id        String    @id @default(cuid())
+  slug      String    @unique
+  nameEn    String
+  nameFr    String
+  nameAr    String
+  sortOrder Int       @default(0)
+  isActive  Boolean   @default(true)
+  products  Product[]
 }
 
 model Product {
@@ -281,37 +292,41 @@ model Product {
 }
 
 model Order {
-  id             String        @id @default(cuid())
-  orderNo        String        @unique
+  id             String       @id @default(cuid())
+  orderNo        String       @unique
   branchId       String
   customerId     String?
   staffId        String?
   channel        OrderChannel
-  status         OrderStatus   @default(DRAFT)
-  subtotal       Decimal       @db.Decimal(10, 2)
-  discountTotal  Decimal       @default(0) @db.Decimal(10, 2)
-  taxTotal       Decimal       @default(0) @db.Decimal(10, 2)
-  deliveryFee    Decimal       @default(0) @db.Decimal(10, 2)
-  total          Decimal       @db.Decimal(10, 2)
-  currency       String        @default("MUR")
+  status         OrderStatus  @default(DRAFT)
+  fulfillmentStatus FulfillmentStatus @default(COLLECTED)
+  preparingAt    DateTime?
+  readyAt        DateTime?
+  collectedAt    DateTime?
+  subtotal       Decimal      @db.Decimal(10, 2)
+  discountTotal  Decimal      @default(0) @db.Decimal(10, 2)
+  taxTotal       Decimal      @default(0) @db.Decimal(10, 2)
+  deliveryFee    Decimal      @default(0) @db.Decimal(10, 2)
+  total          Decimal      @db.Decimal(10, 2)
+  currency       String       @default("MUR")
   notes          String?
   couponCode     String?
   scheduledFor   DateTime?
-  idempotencyKey String?       @unique
+  idempotencyKey String?      @unique
   paidAt         DateTime?
-  createdAt      DateTime      @default(now())
-  updatedAt      DateTime      @updatedAt
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
 
-  branch       Branch        @relation(fields: [branchId], references: [id])
-  customer     Customer?     @relation(fields: [customerId], references: [id])
-  staff        StaffUser?    @relation("StaffOrders", fields: [staffId], references: [id])
-  items        OrderItem[]
-  payments     Payment[]
-  refunds      Refund[]
-  stampEntries StampLedger[]
+  branch        Branch         @relation(fields: [branchId], references: [id])
+  customer      Customer?      @relation(fields: [customerId], references: [id])
+  staff         StaffUser?     @relation("StaffOrders", fields: [staffId], references: [id])
+  items         OrderItem[]
+  payments      Payment[]
+  refunds       Refund[]
+  stampEntries  StampLedger[]
   pointsEntries PointsLedger[]
-  redemptions  Redemption[]
-  couponUsage  CouponUsage[]
+  redemptions   Redemption[]
+  couponUsage   CouponUsage[]
 
   @@index([branchId, createdAt])
   @@index([customerId, createdAt])
@@ -331,17 +346,17 @@ model OrderItem {
 }
 
 model Payment {
-  id           String          @id @default(cuid())
-  orderId      String
-  provider     PaymentProvider
-  mode         PaymentMode     @default(SANDBOX)
-  status       PaymentStatus   @default(PENDING)
-  amount       Decimal         @db.Decimal(10, 2)
-  providerRef  String?
-  rawPayload   Json?
-  paidAt       DateTime?
-  createdAt    DateTime        @default(now())
-  order        Order           @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  id          String          @id @default(cuid())
+  orderId     String
+  provider    PaymentProvider
+  mode        PaymentMode     @default(SANDBOX)
+  status      PaymentStatus   @default(PENDING)
+  amount      Decimal         @db.Decimal(10, 2)
+  providerRef String?
+  rawPayload  Json?
+  paidAt      DateTime?
+  createdAt   DateTime        @default(now())
+  order       Order           @relation(fields: [orderId], references: [id], onDelete: Cascade)
 }
 
 model Refund {
@@ -357,7 +372,7 @@ model Refund {
 }
 
 model StampLedger {
-  id           String       @id @default(cuid())
+  id           String      @id @default(cuid())
   customerId   String
   orderId      String?
   delta        Int
@@ -365,17 +380,17 @@ model StampLedger {
   reason       StampReason
   staffId      String?
   note         String?
-  createdAt    DateTime     @default(now())
-  customer     Customer     @relation(fields: [customerId], references: [id], onDelete: Cascade)
-  order        Order?       @relation(fields: [orderId], references: [id])
-  staff        StaffUser?   @relation("StaffStampEntries", fields: [staffId], references: [id])
+  createdAt    DateTime    @default(now())
+  customer     Customer    @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  order        Order?      @relation(fields: [orderId], references: [id])
+  staff        StaffUser?  @relation("StaffStampEntries", fields: [staffId], references: [id])
 
   @@unique([orderId, reason])
   @@index([customerId, createdAt])
 }
 
 model PointsLedger {
-  id           String        @id @default(cuid())
+  id           String       @id @default(cuid())
   customerId   String
   orderId      String?
   delta        Int
@@ -384,10 +399,10 @@ model PointsLedger {
   expiresAt    DateTime?
   staffId      String?
   note         String?
-  createdAt    DateTime      @default(now())
-  customer     Customer      @relation(fields: [customerId], references: [id], onDelete: Cascade)
-  order        Order?        @relation(fields: [orderId], references: [id])
-  staff        StaffUser?    @relation("StaffPointsEntries", fields: [staffId], references: [id])
+  createdAt    DateTime     @default(now())
+  customer     Customer     @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  order        Order?       @relation(fields: [orderId], references: [id])
+  staff        StaffUser?   @relation("StaffPointsEntries", fields: [staffId], references: [id])
 
   @@unique([orderId, reason])
   @@index([customerId, expiresAt])
@@ -409,19 +424,19 @@ model RewardRule {
 }
 
 model Reward {
-  id             String       @id @default(cuid())
-  customerId     String
-  ruleId         String
-  status         RewardStatus @default(AVAILABLE)
-  code           String       @unique
-  sourceOrderId  String?
-  periodKey      String?
-  issuedAt       DateTime     @default(now())
-  expiresAt      DateTime
-  redeemedAt     DateTime?
-  customer       Customer     @relation(fields: [customerId], references: [id], onDelete: Cascade)
-  rule           RewardRule   @relation(fields: [ruleId], references: [id])
-  redemption     Redemption?
+  id            String       @id @default(cuid())
+  customerId    String
+  ruleId        String
+  status        RewardStatus @default(AVAILABLE)
+  code          String       @unique
+  sourceOrderId String?
+  periodKey     String?
+  issuedAt      DateTime     @default(now())
+  expiresAt     DateTime
+  redeemedAt    DateTime?
+  customer      Customer     @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  rule          RewardRule   @relation(fields: [ruleId], references: [id])
+  redemption    Redemption?
 
   @@index([customerId, status, expiresAt])
 }
@@ -446,48 +461,48 @@ model Redemption {
 }
 
 model Coupon {
-  id               String       @id @default(cuid())
-  code             String       @unique
-  type             CouponType
-  value            Decimal      @db.Decimal(10, 2)
-  minSpend         Decimal      @default(0) @db.Decimal(10, 2)
-  maxUses          Int?
+  id                 String        @id @default(cuid())
+  code               String        @unique
+  type               CouponType
+  value              Decimal       @db.Decimal(10, 2)
+  minSpend           Decimal       @default(0) @db.Decimal(10, 2)
+  maxUses            Int?
   maxUsesPerCustomer Int?
-  usedCount        Int          @default(0)
-  validFrom        DateTime     @default(now())
-  validTo          DateTime
-  isActive         Boolean      @default(true)
-  usages           CouponUsage[]
-  createdAt        DateTime     @default(now())
+  usedCount          Int           @default(0)
+  validFrom          DateTime      @default(now())
+  validTo            DateTime
+  isActive           Boolean       @default(true)
+  usages             CouponUsage[]
+  createdAt          DateTime      @default(now())
 }
 
 model CouponUsage {
-  id         String   @id @default(cuid())
+  id         String    @id @default(cuid())
   couponId   String
   customerId String?
-  orderId    String   @unique
-  createdAt  DateTime @default(now())
-  coupon     Coupon   @relation(fields: [couponId], references: [id])
+  orderId    String    @unique
+  createdAt  DateTime  @default(now())
+  coupon     Coupon    @relation(fields: [couponId], references: [id])
   customer   Customer? @relation(fields: [customerId], references: [id])
-  order      Order    @relation(fields: [orderId], references: [id])
+  order      Order     @relation(fields: [orderId], references: [id])
 }
 
 model Campaign {
-  id            String         @id @default(cuid())
-  name          String
-  channel       CampaignChannel
-  templateKey   String
-  message       String
-  audience      String         @default("ALL")
-  status        CampaignStatus @default(DRAFT)
-  scheduledAt   DateTime?
-  recurrence    CampaignRecurrence @default(NONE)
-  lastRunOn     String?
-  sentAt        DateTime?
-  sentCount     Int            @default(0)
-  createdById   String?
-  createdBy     StaffUser?     @relation(fields: [createdById], references: [id])
-  createdAt     DateTime       @default(now())
+  id          String             @id @default(cuid())
+  name        String
+  channel     CampaignChannel
+  templateKey String
+  message     String
+  audience    String             @default("ALL")
+  status      CampaignStatus     @default(DRAFT)
+  scheduledAt DateTime?
+  recurrence  CampaignRecurrence @default(NONE)
+  lastRunOn   String?
+  sentAt      DateTime?
+  sentCount   Int                @default(0)
+  createdById String?
+  createdBy   StaffUser?         @relation(fields: [createdById], references: [id])
+  createdAt   DateTime           @default(now())
 }
 
 model Notification {
@@ -508,15 +523,15 @@ model Notification {
 }
 
 model Referral {
-  id         String         @id @default(cuid())
-  referrerId String
-  refereeId  String         @unique
-  code       String
-  status     ReferralStatus @default(PENDING)
-  createdAt  DateTime       @default(now())
+  id          String         @id @default(cuid())
+  referrerId  String
+  refereeId   String         @unique
+  code        String
+  status      ReferralStatus @default(PENDING)
+  createdAt   DateTime       @default(now())
   completedAt DateTime?
-  referrer   Customer       @relation("Referrer", fields: [referrerId], references: [id])
-  referee    Customer       @relation("Referee", fields: [refereeId], references: [id])
+  referrer    Customer       @relation("Referrer", fields: [referrerId], references: [id])
+  referee     Customer       @relation("Referee", fields: [refereeId], references: [id])
 }
 
 model AuditLog {
@@ -547,4 +562,14 @@ model ReportSnapshot {
   createdAt DateTime @default(now())
 
   @@index([period])
+}
+
+model RateLimit {
+  key         String    @id
+  windowStart DateTime
+  count       Int       @default(0)
+  lockedUntil DateTime?
+  updatedAt   DateTime  @updatedAt
+
+  @@index([updatedAt])
 }

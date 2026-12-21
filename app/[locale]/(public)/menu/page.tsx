@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { getDictionary, isLocale } from "@/lib/i18n";
 import { MenuBrowser } from "./menu-browser";
+import { MenuStory } from "@/components/site/menu-story";
 
 export const dynamic = "force-dynamic";
 
@@ -48,22 +49,63 @@ export default async function MenuPage({ params }: { params: Promise<{ locale: s
     }))
   );
 
-  return (
-    <section className="container-page py-12 lg:py-16">
-      <p className="eyebrow">{dict.nav.menu}</p>
-      <h1 className="mt-3 font-display text-4xl font-semibold sm:text-5xl">{dict.menu.title}</h1>
-      <p className="mt-3 max-w-xl text-base text-ink/60">{dict.menu.subtitle}</p>
+  const storyDishes = [
+    ...products.filter((product) => product.isFeatured && product.image),
+    ...products.filter((product) => !product.isFeatured && product.image),
+  ]
+    .filter((product, index, list) => list.findIndex((item) => item.id === product.id) === index)
+    .slice(0, 3)
+    .map((product) => ({
+      id: product.id,
+      slug: product.slug,
+      name: locale === "fr" ? product.nameFr : locale === "ar" ? product.nameAr : product.nameEn,
+      categoryName: product.categoryName,
+      description: locale === "fr" ? product.blurbs.fr : locale === "ar" ? product.blurbs.ar : product.blurbs.en,
+      price: product.price,
+      image: product.image,
+      isFeatured: product.isFeatured,
+    }));
 
-      <div className="mt-10">
+  return (
+    <>
+      <section className="container-page pb-10 pt-12 lg:pt-16">
+        <p className="eyebrow" data-ed-track>{dict.nav.menu}</p>
+        <h1 data-ed-words data-ed-jelly className="mt-3 font-display text-4xl font-semibold sm:text-5xl">{dict.menu.title}</h1>
+        <p className="mt-3 max-w-xl text-base text-ink/60" data-ed-fade>{dict.menu.subtitle}</p>
+      </section>
+
+      <MenuStory
+        dishes={storyDishes}
+        locale={locale}
+        labels={{
+          storyKicker: dict.menu.storyKicker,
+          storyTitle: dict.menu.storyTitle,
+          storyHint: dict.menu.storyHint,
+          chapter: dict.menu.chapter,
+          add: dict.menu.add,
+          details: dict.common.details,
+          popular: dict.common.popular,
+        }}
+      />
+
+      <section className="container-page pb-14 pt-12 lg:pb-16 reveal">
         <MenuBrowser
           products={products}
           categories={categoryOptions}
           locale={locale}
-          labels={{ search: dict.menu.search, empty: dict.menu.empty, add: dict.common.addToCart, all: dict.common.all }}
+          labels={{
+            search: dict.menu.search,
+            empty: dict.menu.empty,
+            add: dict.common.addToCart,
+            all: dict.common.all,
+            popular: dict.common.popular,
+            details: dict.common.details,
+            surprise: dict.menu.surprise,
+          }}
         />
-      </div>
 
-      <p className="mt-10 rounded-2xl bg-saffron/10 px-5 py-4 text-sm text-[#7a530c]">{dict.menu.customCakes}</p>
-    </section>
+        <p className="mt-10 rounded-2xl border border-laam-sand/40 bg-laam-sand/20 px-5 py-4 text-sm text-navy">{dict.menu.customCakes}</p>
+      </section>
+    </>
   );
 }

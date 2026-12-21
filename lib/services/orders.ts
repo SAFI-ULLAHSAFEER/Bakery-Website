@@ -1,7 +1,10 @@
 import { prisma } from "@/lib/prisma";
 import type { PaymentProvider, Prisma } from "@prisma/client";
 import { awardForOrder, discountForReward, redeemReward } from "@/lib/services/loyalty";
-import { chargePayment, queueNotification } from "@/lib/providers";
+import { chargePayment } from "@/lib/providers";
+import { notifyOrder } from "@/lib/services/order-notify";
+import { juiceLive, refundJuiceOrder } from "@/lib/providers/juice";
+import { startJuicePayment, cancelJuiceOrder } from "@/lib/services/juice";
 import { orderNo as makeOrderNo } from "@/lib/services/ids";
 import { round2 } from "@/lib/money";
 
@@ -20,6 +23,8 @@ export type OrderOutcome = {
   welcomeRewardCode: string | null;
   rewardCode: string | null;
   rewardDiscount: number;
+  paymentUrl: string | null;
+  paymentMode: "SANDBOX" | "LIVE" | null;
   duplicate: boolean;
 };
 
@@ -73,52 +78,6 @@ async function evaluateCoupon(
   return { coupon, discount: Math.min(discount, input.subtotal) };
 }
 
-function verificationConsent(channel: "WHATSAPP" | "SMS" | "EMAIL") {
-  return channel === "WHATSAPP" ? "MARKETING_WHATSAPP" : channel === "SMS" ? "MARKETING_SMS" : "MARKETING_EMAIL";
-}
-
-async function notifyOrder(customerId: string | null, orderNo: string, total: number, award: OrderOutcome) {
-  if (!customerId) return;
-  const customer = await prisma.customer.findUnique({
-    where: { id: customerId },
-    include: { consents: true },
-  });
-  if (!customer) return;
-
-  const consent = customer.consents.find((c) => c.type === verificationConsent("WHATSAPP"));
-  if (consent?.granted) {
-    await queueNotification({
-      customerId,
-      recipient: customer.mobile,
-      channel: "WHATSAPP",
-      event: "order.confirmation",
-      payload: {
-        message: `Thanks ${customer.name.split(" ")[0]}! Order ${orderNo} — Rs ${total.toFixed(0)}. You earned 1 stamp and ${award.pointsEarned} points.`,
-        orderNo,
-        total,
-        stampsBalance: award.stampsBalance,
-        pointsBalance: award.pointsBalance,
-      },
-    });
-  }
-
-  if (award.stampRewardCode || award.welcomeRewardCode) {
-    const code = award.stampRewardCode ?? award.welcomeRewardCode;
-    await queueNotification({
-      customerId,
-      recipient: customer.email ?? customer.mobile,
-      channel: customer.email ? "EMAIL" : "SMS",
-      event: "loyalty.reward_earned",
-      payload: {
-        message: award.stampRewardCode
-          ? "Your stamp card is complete! A free bread reward is in your account."
-          : "Welcome to the Bab-AlYemen loyalty club — your welcome discount is ready.",
-        rewardCode: code,
-      },
-    });
-  }
-}
-
 async function persistOrder(input: {
   staffId?: string | null;
   branchId: string;
@@ -134,10 +93,35 @@ async function persistOrder(input: {
   scheduledFor?: Date | null;
   customerNameSnapshot?: string | null;
   customerMobileSnapshot?: string | null;
+  customerEmail?: string | null;
   deliveryAddress?: string | null;
+  deferPayment?: boolean;
+  locale?: string;
+  baseUrl?: string;
 }): Promise<OrderOutcome> {
-  const existing = await prisma.order.findUnique({ where: { idempotencyKey: input.idempotencyKey } });
+  const existing = await prisma.order.findUnique({
+    where: { idempotencyKey: input.idempotencyKey },
+    include: { payments: { where: { provider: "JUICE" }, orderBy: { createdAt: "desc" }, take: 1 } },
+  });
   if (existing) {
+    let paymentUrl: string | null = null;
+    let paymentMode: "SANDBOX" | "LIVE" | null = null;
+    const pending = existing.payments.find((payment) => payment.status === "PENDING");
+    if (existing.status === "DRAFT" && pending) {
+      try {
+        const started = await startJuicePayment({
+          orderId: existing.id,
+          orderNo: existing.orderNo,
+          total: Number(existing.total),
+          locale: input.locale ?? "en",
+          baseUrl: input.baseUrl,
+        });
+        paymentUrl = started.url;
+        paymentMode = started.mode;
+      } catch {
+        // The stored order stays payable; the customer can retry from support.
+      }
+    }
     return {
       orderId: existing.id,
       orderNo: existing.orderNo,
@@ -151,6 +135,8 @@ async function persistOrder(input: {
       welcomeRewardCode: null,
       rewardCode: null,
       rewardDiscount: 0,
+      paymentUrl,
+      paymentMode,
       duplicate: true,
     };
   }
@@ -158,11 +144,14 @@ async function persistOrder(input: {
   const priced = await priceItems(input.items);
   const subtotal = round2(priced.reduce((sum, item) => sum + item.lineTotal, 0));
   const deliveryFee = round2(input.deliveryFee ?? 0);
-  const charge = await chargePayment({
-    provider: input.paymentProvider,
-    amount: subtotal + deliveryFee,
-    reference: input.idempotencyKey,
-  });
+  const deferred = Boolean(input.deferPayment) && input.paymentProvider === "JUICE";
+  const charge = deferred
+    ? { status: "PENDING" as const, providerRef: null, mode: juiceLive() ? ("LIVE" as const) : ("SANDBOX" as const) }
+    : await chargePayment({
+        provider: input.paymentProvider,
+        amount: subtotal + deliveryFee,
+        reference: input.idempotencyKey,
+      });
 
   const result = await prisma.$transaction(async (tx) => {
     let couponDiscount = 0;
@@ -205,6 +194,7 @@ async function persistOrder(input: {
         staffId: input.staffId ?? null,
         channel: input.channel,
         status: paid ? "PAID" : "DRAFT",
+        fulfillmentStatus: "PENDING",
         subtotal,
         discountTotal,
         deliveryFee,
@@ -241,7 +231,14 @@ async function persistOrder(input: {
       await tx.couponUsage.create({
         data: { couponId, customerId: input.customerId ?? null, orderId: order.id },
       });
-      await tx.coupon.update({ where: { id: couponId }, data: { usedCount: { increment: 1 } } });
+      const updated = await tx.coupon.update({
+        where: { id: couponId },
+        data: { usedCount: { increment: 1 } },
+        select: { usedCount: true, maxUses: true },
+      });
+      if (updated.maxUses !== null && updated.usedCount > updated.maxUses) {
+        throw new Error("This coupon has reached its usage limit.");
+      }
     }
 
     let redeemedRewardCode: string | null = null;
@@ -289,6 +286,25 @@ async function persistOrder(input: {
     return { order, award, rewardDiscount, redeemedRewardCode };
   });
 
+  let paymentUrl: string | null = null;
+  let paymentMode: "SANDBOX" | "LIVE" | null = null;
+  if (deferred) {
+    try {
+      const started = await startJuicePayment({
+        orderId: result.order.id,
+        orderNo: result.order.orderNo,
+        total: Number(result.order.total),
+        locale: input.locale ?? "en",
+        baseUrl: input.baseUrl,
+      });
+      paymentUrl = started.url;
+      paymentMode = started.mode;
+    } catch (error) {
+      await cancelJuiceOrder({ orderId: result.order.id, reason: "Could not start Juice checkout" });
+      throw error;
+    }
+  }
+
   const outcome: OrderOutcome = {
     orderId: result.order.id,
     orderNo: result.order.orderNo,
@@ -302,10 +318,31 @@ async function persistOrder(input: {
     welcomeRewardCode: result.award.welcomeRewardCode,
     rewardCode: result.redeemedRewardCode,
     rewardDiscount: result.rewardDiscount,
+    paymentUrl,
+    paymentMode,
     duplicate: false,
   };
 
-  await notifyOrder(outcome.customerId, outcome.orderNo, outcome.total, outcome);
+  if (!deferred) {
+    await notifyOrder({
+      orderId: outcome.orderId,
+      customerId: outcome.customerId,
+      orderNo: outcome.orderNo,
+      total: outcome.total,
+      award: {
+        pointsEarned: outcome.pointsEarned,
+        stampsBalance: outcome.stampsBalance,
+        pointsBalance: outcome.pointsBalance,
+        stampRewardCode: outcome.stampRewardCode,
+        welcomeRewardCode: outcome.welcomeRewardCode,
+      },
+      guestName: input.customerNameSnapshot ?? null,
+      guestEmail: input.customerEmail ?? null,
+      channel: input.channel,
+      items: priced.map((item) => ({ name: item.nameSnapshot, quantity: item.quantity })),
+      scheduledFor: input.scheduledFor ?? null,
+    });
+  }
   return outcome;
 }
 
@@ -343,6 +380,7 @@ export async function createOnlineOrder(input: {
   customerId?: string | null;
   customerName: string;
   customerMobile: string;
+  customerEmail?: string | null;
   channel: "PICKUP" | "DELIVERY";
   address?: string | null;
   items: CartItemInput[];
@@ -352,6 +390,9 @@ export async function createOnlineOrder(input: {
   notes?: string | null;
   scheduledFor?: Date | null;
   idempotencyKey: string;
+  deferPayment?: boolean;
+  locale?: string;
+  baseUrl?: string;
 }) {
   if (input.channel === "DELIVERY" && !input.address?.trim()) throw new Error("Delivery address is required.");
   const deliveryFee = input.channel === "DELIVERY" ? 50 : 0;
@@ -369,11 +410,29 @@ export async function createOnlineOrder(input: {
     idempotencyKey: input.idempotencyKey,
     customerNameSnapshot: input.customerId ? null : input.customerName,
     customerMobileSnapshot: input.customerId ? null : input.customerMobile,
+    customerEmail: input.customerId ? null : input.customerEmail ?? null,
     deliveryAddress: input.address ?? null,
+    deferPayment: input.deferPayment,
+    locale: input.locale,
+    baseUrl: input.baseUrl,
   });
 }
 
 export async function refundOrder(input: { orderId: string; staffId: string; reason: string }) {
+  const existing = await prisma.order.findUnique({
+    where: { id: input.orderId },
+    include: { payments: true },
+  });
+  if (!existing) throw new Error("Order not found.");
+  if (existing.status !== "PAID") throw new Error("Only paid orders can be refunded.");
+
+  const juicePayment = existing.payments.find(
+    (payment) => payment.provider === "JUICE" && payment.mode === "LIVE" && payment.status === "PAID"
+  );
+  if (juicePayment && juiceLive()) {
+    await refundJuiceOrder(existing.orderNo, Number(existing.total));
+  }
+
   return prisma.$transaction(async (tx) => {
     const order = await tx.order.findUnique({ where: { id: input.orderId } });
     if (!order) throw new Error("Order not found.");

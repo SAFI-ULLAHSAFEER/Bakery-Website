@@ -2,17 +2,14 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getCurrentStaff } from "@/lib/auth/session";
 import { can } from "@/lib/auth/rbac";
+import { visibleBranchIds } from "@/lib/auth/scope";
 import { businessDateParts } from "@/lib/dates";
+import { csvCell } from "@/lib/csv";
 import type { RewardStatus } from "@prisma/client";
 
 const STATUSES: RewardStatus[] = ["AVAILABLE", "REDEEMED", "EXPIRED", "CANCELLED"];
 
 export const runtime = "nodejs";
-
-function cell(value: unknown) {
-  const text = value === null || value === undefined ? "" : String(value);
-  return /[",\n\r]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
-}
 
 export async function GET(request: Request) {
   const staff = await getCurrentStaff();
@@ -22,8 +19,12 @@ export async function GET(request: Request) {
 
   const statusParam = new URL(request.url).searchParams.get("status");
   const status = STATUSES.find((value) => value === statusParam);
+  const branchIds = await visibleBranchIds(staff);
   const rewards = await prisma.reward.findMany({
-    where: status ? { status } : undefined,
+    where: {
+      ...(status ? { status } : {}),
+      ...(branchIds ? { customer: { homeBranchId: { in: branchIds } } } : {}),
+    },
     include: { customer: true, rule: true },
     orderBy: { issuedAt: "desc" },
   });
@@ -43,7 +44,7 @@ export async function GET(request: Request) {
         reward.expiresAt.toISOString(),
         reward.redeemedAt?.toISOString() ?? "",
       ]
-        .map(cell)
+        .map(csvCell)
         .join(",")
     );
   }

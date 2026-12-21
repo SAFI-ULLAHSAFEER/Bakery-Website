@@ -20,30 +20,30 @@ export default async function ContactPage({ params }: { params: Promise<{ locale
   return (
     <>
       <section className="container-page py-14 lg:py-20">
-        <p className="eyebrow">{dict.nav.contact}</p>
-        <h1 className="mt-4 font-display text-4xl font-semibold sm:text-5xl">{dict.contact.title}</h1>
-        <p className="mt-3 max-w-xl text-base text-ink/60">{dict.contact.subtitle}</p>
+        <p className="eyebrow" data-ed-track>{dict.nav.contact}</p>
+        <h1 data-ed-words data-ed-jelly className="mt-4 font-display text-4xl font-semibold sm:text-5xl">{dict.contact.title}</h1>
+        <p className="mt-3 max-w-xl text-base text-ink/60" data-ed-fade>{dict.contact.subtitle}</p>
 
         <div className="mt-10 grid gap-5 lg:grid-cols-[0.9fr_1.1fr]">
-          <div className="space-y-3">
+          <div className="space-y-3" data-ed-group>
             {[
-              { icon: MapPin, label: dict.contact.addressTitle, value: "Royal Road, Plaine Verte, Port Louis, Mauritius" },
-              { icon: Clock, label: dict.contact.hoursTitle, value: "10:00–22:00 · Friday 14:00–22:00" },
-              { icon: Phone, label: dict.contact.phoneTitle, value: "+230 5812 3456" },
+              { icon: MapPin, label: dict.contact.addressTitle, value: dict.contact.addressValue },
+              { icon: Clock, label: dict.contact.hoursTitle, value: dict.contact.hoursValue },
+              { icon: Phone, label: dict.contact.phoneTitle, value: "+230 5786 2535" },
               { icon: Mail, label: dict.contact.emailTitle, value: "loaijaffar@yahoo.com" },
             ].map((item) => (
-              <div key={item.label} className="flex gap-4 rounded-2xl border border-ink/10 bg-white/60 p-5">
+              <div key={item.label} data-ed-item className="flex gap-4 rounded-2xl border border-ink/10 bg-white/60 p-5 transition-colors duration-300 hover:border-gold/45">
                 <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-pomegranate/10 text-pomegranate">
                   <item.icon className="h-5 w-5" />
                 </span>
                 <div>
-                  <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-ink/40">{item.label}</p>
+                  <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-ink/60">{item.label}</p>
                   <p className="mt-1 text-sm font-medium">{item.value}</p>
                 </div>
               </div>
             ))}
 
-            <div className="rounded-2xl bg-ink p-6 text-cream">
+            <div data-ed-item className="rounded-2xl bg-ink p-6 text-cream">
               <p className="text-sm font-semibold">{dict.contact.messageTitle}</p>
               <p className="mt-2 text-xs leading-relaxed text-cream/60">{dict.contact.messageText}</p>
               <a href={whatsapp} target="_blank" rel="noreferrer" className={buttonClass("gold", "md", "mt-4")}>
@@ -52,7 +52,7 @@ export default async function ContactPage({ params }: { params: Promise<{ locale
             </div>
           </div>
 
-          <div className="relative min-h-[420px] overflow-hidden rounded-[2rem] border border-ink/10 bg-sand">
+          <div data-ed-media data-sig-contact className="relative isolate min-h-[420px] overflow-hidden rounded-[2rem] border border-ink/10 bg-sand">
             <iframe
               title={dict.contact.mapTitle}
               src="https://www.google.com/maps?q=Plaine%20Verte%2C%20Port%20Louis%2C%20Mauritius&output=embed"
@@ -60,6 +60,13 @@ export default async function ContactPage({ params }: { params: Promise<{ locale
               loading="lazy"
               referrerPolicy="no-referrer-when-downgrade"
             />
+            <svg data-sig-route aria-hidden className="sig-route" viewBox="0 0 320 260" preserveAspectRatio="none">
+              <path d="M 26 232 C 78 224 92 170 138 164 S 196 142 214 124" />
+            </svg>
+            <span aria-hidden data-sig-pulse className="sig-pulse" />
+            <span aria-hidden data-sig-pin className="sig-pin">
+              <MapPin className="h-5 w-5" />
+            </span>
           </div>
         </div>
       </section>

@@ -60,10 +60,10 @@ export function ProfileClient({
           <Input id="currentPassword" name="currentPassword" type="password" required autoComplete="current-password" />
         </Field>
         <Field label="New password" htmlFor="newPassword">
-          <Input id="newPassword" name="newPassword" type="password" required minLength={6} autoComplete="new-password" />
+          <Input id="newPassword" name="newPassword" type="password" required minLength={10} autoComplete="new-password" />
         </Field>
         <Field label="Confirm new password" htmlFor="confirmPassword">
-          <Input id="confirmPassword" name="confirmPassword" type="password" required minLength={6} autoComplete="new-password" />
+          <Input id="confirmPassword" name="confirmPassword" type="password" required minLength={10} autoComplete="new-password" />
         </Field>
         <SubmitButton pending={passwordPending} variant="secondary" size="md" className="w-full">
           {dict.saveProfile}

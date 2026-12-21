@@ -2,8 +2,10 @@ import type { CurrentStaff } from "@/lib/auth/session";
 
 export const PERMISSIONS = {
   pos: "pos",
+  kitchen: "kitchen",
   orders: "orders",
   ordersRefund: "orders.refund",
+  catalogManage: "catalog.manage",
   customers: "customers",
   customersManage: "customers.manage",
   rewardsRedeem: "rewards.redeem",
@@ -38,7 +40,9 @@ export function canAny(staff: NonNullable<CurrentStaff> | null, permissions: Per
 export const STAFF_NAV = [
   { key: "dashboard", href: "/admin", permission: "reports.view" as Permission, label: "Dashboard" },
   { key: "pos", href: "/staff/pos", permission: "pos" as Permission, label: "Till (POS)" },
+  { key: "kitchen", href: "/staff/kitchen", permission: "kitchen" as Permission, label: "Kitchen" },
   { key: "orders", href: "/admin/orders", permission: "orders" as Permission, label: "Orders" },
+  { key: "products", href: "/admin/products", permission: "catalog.manage" as Permission, label: "Products & menu" },
   { key: "customers", href: "/admin/customers", permission: "customers" as Permission, label: "Customers" },
   { key: "rewards", href: "/admin/rewards", permission: "rewards.manage" as Permission, label: "Rewards" },
   { key: "coupons", href: "/admin/coupons", permission: "coupons.manage" as Permission, label: "Coupons" },
@@ -49,4 +53,5 @@ export const STAFF_NAV = [
   { key: "branches", href: "/admin/branches", permission: "branches.manage" as Permission, label: "Branches" },
   { key: "outbox", href: "/admin/outbox", permission: "campaigns.manage" as Permission, label: "Message outbox" },
   { key: "settings", href: "/admin/settings", permission: "settings.manage" as Permission, label: "Store settings" },
+  { key: "security", href: "/admin/security", permission: "staff.manage" as Permission, label: "Security & 2FA" },
 ];

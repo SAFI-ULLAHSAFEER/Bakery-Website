@@ -2,14 +2,11 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getCurrentStaff } from "@/lib/auth/session";
 import { can } from "@/lib/auth/rbac";
+import { visibleBranchIds } from "@/lib/auth/scope";
 import { businessDateParts } from "@/lib/dates";
+import { csvCell } from "@/lib/csv";
 
 export const runtime = "nodejs";
-
-function cell(value: unknown) {
-  const text = value === null || value === undefined ? "" : String(value);
-  return /[",\n\r]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
-}
 
 export async function GET() {
   const staff = await getCurrentStaff();
@@ -17,8 +14,9 @@ export async function GET() {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
 
+  const branchIds = await visibleBranchIds(staff);
   const customers = await prisma.customer.findMany({
-    where: { deletedAt: null },
+    where: { deletedAt: null, ...(branchIds ? { homeBranchId: { in: branchIds } } : {}) },
     include: { consents: true },
     orderBy: { createdAt: "asc" },
   });
@@ -60,7 +58,7 @@ export async function GET() {
         optIn("MARKETING_SMS"),
         optIn("MARKETING_EMAIL"),
       ]
-        .map(cell)
+        .map(csvCell)
         .join(",")
     );
   }

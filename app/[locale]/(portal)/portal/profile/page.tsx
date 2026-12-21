@@ -16,7 +16,7 @@ export default async function ProfilePage({ params }: { params: Promise<{ locale
     <div className="space-y-6">
       <div>
         <h1 className="font-display text-3xl font-semibold">{dict.portal.profile}</h1>
-        <p className="mt-1 text-sm text-ink/50">
+        <p className="mt-1 text-sm text-ink/65">
           {customer.mobile} · {dict.portal.points}: {customer.pointsBalance}
         </p>
       </div>

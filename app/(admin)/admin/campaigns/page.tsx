@@ -10,6 +10,7 @@ import { saveCampaignAction, sendCampaignAction } from "@/app/actions/admin";
 import { ActionForm } from "@/components/admin/action-form";
 
 export const dynamic = "force-dynamic";
+export const maxDuration = 60;
 export const metadata: Metadata = { title: "Campaigns · Admin" };
 
 export default async function AdminCampaignsPage() {
@@ -18,6 +19,15 @@ export default async function AdminCampaignsPage() {
   if (!can(staff, "campaigns.manage")) redirect("/admin");
 
   const campaigns = await prisma.campaign.findMany({ orderBy: { createdAt: "desc" } });
+  const live = process.env.MESSAGING_MODE === "live";
+  const emailAudience = await prisma.customer.count({
+    where: {
+      deletedAt: null,
+      isActive: true,
+      email: { not: null },
+      consents: { some: { type: "MARKETING_EMAIL", granted: true } },
+    },
+  });
 
   return (
     <div className="grid gap-5 lg:grid-cols-[1.6fr_1fr]">
@@ -25,7 +35,11 @@ export default async function AdminCampaignsPage() {
         <div>
           <p className="eyebrow">Marketing</p>
           <h1 className="mt-1 font-display text-3xl font-semibold">Campaigns</h1>
-          <p className="text-sm text-ink/50">Sandbox mode logs every message to the outbox — no real sends leave the app.</p>
+          <p className="text-sm text-ink/65">
+            {live
+              ? "Live mode — email campaigns are delivered through the bakery Gmail account. WhatsApp and SMS still need their provider credentials."
+              : "Sandbox mode logs every message to the outbox — no real sends leave the app."}
+          </p>
         </div>
         <div className="space-y-3">
           {campaigns.map((campaign) => (
@@ -33,7 +47,7 @@ export default async function AdminCampaignsPage() {
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div>
                   <p className="font-display text-lg font-semibold">{campaign.name}</p>
-                  <p className="text-xs text-ink/45">
+                  <p className="text-xs text-ink/60">
                     {campaign.channel} · audience {campaign.audience.replaceAll("_", " ").toLowerCase()}
                     {campaign.recurrence === "WEEKLY" ? " · weekly Mon & Fri" : ""}
                   </p>
@@ -41,7 +55,7 @@ export default async function AdminCampaignsPage() {
                 <StatusBadge status={campaign.status} />
               </div>
               <p className="mt-2 rounded-xl bg-cream/70 p-3 text-xs leading-relaxed text-ink/70">{campaign.message}</p>
-              <div className="mt-2 flex items-center justify-between gap-3 text-[11px] text-ink/40">
+              <div className="mt-2 flex items-center justify-between gap-3 text-[11px] text-ink/60">
                 <span>
                   {campaign.status === "SCHEDULED"
                     ? campaign.recurrence === "WEEKLY"
@@ -59,7 +73,7 @@ export default async function AdminCampaignsPage() {
               </div>
             </div>
           ))}
-          {!campaigns.length ? <p className="rounded-2xl border border-dashed border-ink/15 p-8 text-center text-sm text-ink/45">No campaigns yet.</p> : null}
+          {!campaigns.length ? <p className="rounded-2xl border border-dashed border-ink/15 p-8 text-center text-sm text-ink/60">No campaigns yet.</p> : null}
         </div>
       </div>
 
@@ -68,7 +82,15 @@ export default async function AdminCampaignsPage() {
         <div className="mt-3 space-y-3">
           <Field label="Name" htmlFor="name"><Input id="name" name="name" placeholder="Weekend shawarma promo" required /></Field>
           <div className="grid grid-cols-2 gap-3">
-            <Field label="Channel" htmlFor="channel">
+            <Field
+              label="Channel"
+              htmlFor="channel"
+              hint={
+                emailAudience
+                  ? `Email audience: ${emailAudience} opted-in customer${emailAudience === 1 ? "" : "s"}.`
+                  : "No customers have opted in to email yet."
+              }
+            >
               <Select id="channel" name="channel" defaultValue="WHATSAPP">
                 <option value="WHATSAPP">WhatsApp</option>
                 <option value="SMS">SMS</option>

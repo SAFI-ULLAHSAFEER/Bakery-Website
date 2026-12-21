@@ -5,6 +5,7 @@ import { ArrowLeft } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { getCurrentStaff } from "@/lib/auth/session";
 import { can } from "@/lib/auth/rbac";
+import { visibleBranchIds } from "@/lib/auth/scope";
 import { formatDate, formatDateTime } from "@/lib/dates";
 import { formatMoney } from "@/lib/money";
 import { Badge } from "@/components/ui/badge";
@@ -34,9 +35,12 @@ export default async function AdminCustomerPage({ params }: { params: Promise<{ 
   });
   if (!customer) notFound();
 
+  const branchIds = await visibleBranchIds(staff);
+  if (branchIds && (!customer.homeBranchId || !branchIds.includes(customer.homeBranchId))) notFound();
+
   return (
     <div className="space-y-5">
-      <Link href="/admin/customers" className="inline-flex items-center gap-2 text-sm font-semibold text-ink/50 hover:text-pomegranate">
+      <Link href="/admin/customers" className="inline-flex items-center gap-2 text-sm font-semibold text-ink/65 hover:text-pomegranate">
         <ArrowLeft className="h-4 w-4" /> All customers
       </Link>
 
@@ -45,8 +49,8 @@ export default async function AdminCustomerPage({ params }: { params: Promise<{ 
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
               <h1 className="font-display text-3xl font-semibold">{customer.name}</h1>
-              <p className="mt-1 text-sm text-ink/50">{customer.mobile} · {customer.email ?? "no email"}</p>
-              <p className="text-xs text-ink/35">ID {customer.publicId} · joined {formatDate(customer.createdAt)}</p>
+              <p className="mt-1 text-sm text-ink/65">{customer.mobile} · {customer.email ?? "no email"}</p>
+              <p className="text-xs text-ink/60">ID {customer.publicId} · joined {formatDate(customer.createdAt)}</p>
             </div>
             <Badge tone={customer.isActive ? "olive" : "red"}>{customer.isActive ? "active" : "inactive"}</Badge>
           </div>
@@ -58,12 +62,12 @@ export default async function AdminCustomerPage({ params }: { params: Promise<{ 
               ["Spend", formatMoney(Number(customer.totalSpend))],
             ].map(([label, value]) => (
               <div key={String(label)} className="rounded-xl bg-cream/70 p-3">
-                <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-ink/35">{label}</p>
+                <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-ink/60">{label}</p>
                 <p className="mt-1 font-display text-xl font-semibold">{value}</p>
               </div>
             ))}
           </div>
-          <div className="mt-4 grid gap-2 text-xs text-ink/50 sm:grid-cols-2">
+          <div className="mt-4 grid gap-2 text-xs text-ink/65 sm:grid-cols-2">
             <p>Birthday: {customer.birthDate ? formatDate(customer.birthDate) : "—"}</p>
             <p>Last visit: {customer.lastVisitAt ? formatDateTime(customer.lastVisitAt) : "—"}</p>
             <p>Referral code: <span className="font-mono">{customer.referralCode}</span></p>
@@ -98,11 +102,11 @@ export default async function AdminCustomerPage({ params }: { params: Promise<{ 
             {customer.rewards.map((reward) => (
               <li key={reward.id} className="flex items-center justify-between gap-2 rounded-xl bg-cream/60 px-3 py-2 text-xs">
                 <span className="font-semibold">{reward.rule.name}</span>
-                <span className="font-mono text-ink/50">{reward.code}</span>
+                <span className="font-mono text-ink/65">{reward.code}</span>
                 <Badge tone={reward.status === "AVAILABLE" ? "gold" : "outline"}>{reward.status}</Badge>
               </li>
             ))}
-            {!customer.rewards.length ? <p className="text-sm text-ink/40">No rewards yet.</p> : null}
+            {!customer.rewards.length ? <p className="text-sm text-ink/60">No rewards yet.</p> : null}
           </ul>
         </div>
 
@@ -112,12 +116,12 @@ export default async function AdminCustomerPage({ params }: { params: Promise<{ 
             {customer.orders.map((order) => (
               <li key={order.id} className="flex items-center justify-between gap-2 rounded-xl px-2 py-2 text-xs odd:bg-cream/60">
                 <span className="font-mono">{order.orderNo}</span>
-                <span className="text-ink/40">{formatDate(order.createdAt)}</span>
+                <span className="text-ink/60">{formatDate(order.createdAt)}</span>
                 <Badge tone={order.status === "PAID" ? "olive" : "outline"}>{order.status}</Badge>
                 <span className="font-semibold">{formatMoney(Number(order.total))}</span>
               </li>
             ))}
-            {!customer.orders.length ? <p className="text-sm text-ink/40">No orders yet.</p> : null}
+            {!customer.orders.length ? <p className="text-sm text-ink/60">No orders yet.</p> : null}
           </ul>
         </div>
 
@@ -126,8 +130,8 @@ export default async function AdminCustomerPage({ params }: { params: Promise<{ 
           <ul className="mt-3 space-y-1.5 text-xs">
             {customer.stampEntries.map((entry) => (
               <li key={entry.id} className="flex justify-between px-2 py-1.5 odd:bg-cream/60">
-                <span className="text-ink/55">{entry.reason.replaceAll("_", " ")}</span>
-                <span className="text-ink/35">{formatDate(entry.createdAt)}</span>
+                <span className="text-ink/65">{entry.reason.replaceAll("_", " ")}</span>
+                <span className="text-ink/60">{formatDate(entry.createdAt)}</span>
                 <span className={entry.delta >= 0 ? "font-bold text-olive" : "font-bold text-pomegranate"}>{entry.delta >= 0 ? "+" : ""}{entry.delta}</span>
               </li>
             ))}
@@ -139,8 +143,8 @@ export default async function AdminCustomerPage({ params }: { params: Promise<{ 
           <ul className="mt-3 space-y-1.5 text-xs">
             {customer.pointsEntries.map((entry) => (
               <li key={entry.id} className="flex justify-between px-2 py-1.5 odd:bg-cream/60">
-                <span className="text-ink/55">{entry.reason.replaceAll("_", " ")}</span>
-                <span className="text-ink/35">{formatDate(entry.createdAt)}</span>
+                <span className="text-ink/65">{entry.reason.replaceAll("_", " ")}</span>
+                <span className="text-ink/60">{formatDate(entry.createdAt)}</span>
                 <span className={entry.delta >= 0 ? "font-bold text-olive" : "font-bold text-pomegranate"}>{entry.delta >= 0 ? "+" : ""}{entry.delta}</span>
               </li>
             ))}

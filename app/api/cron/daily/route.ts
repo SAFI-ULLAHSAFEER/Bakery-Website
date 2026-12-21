@@ -1,22 +1,22 @@
 import { NextResponse } from "next/server";
+import { cronAuthorized } from "@/lib/cron-auth";
 import { expireLapsedRewards, expirePointsLots, issueBirthdayRewards, sendExpiryReminders } from "@/lib/services/loyalty";
 import { sendDueCampaigns } from "@/lib/services/campaigns";
+import { cancelStaleJuiceOrders } from "@/lib/services/juice";
+import { prisma } from "@/lib/prisma";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
-
-function authorized(request: Request) {
-  const secret = process.env.CRON_SECRET;
-  if (!secret) return process.env.NODE_ENV !== "production";
-  return request.headers.get("authorization") === `Bearer ${secret}`;
-}
+export const maxDuration = 60;
 
 export async function GET(request: Request) {
-  if (!authorized(request)) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!cronAuthorized(request)) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   const [rewards, points] = await Promise.all([expireLapsedRewards(), expirePointsLots()]);
   const birthday = await issueBirthdayRewards();
   const reminders = await sendExpiryReminders();
   const campaigns = await sendDueCampaigns();
+  const staleJuiceOrders = await cancelStaleJuiceOrders();
+  await prisma.rateLimit.deleteMany({ where: { updatedAt: { lt: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000) } } });
   return NextResponse.json({
     ok: true,
     expiredRewards: rewards,
@@ -24,6 +24,7 @@ export async function GET(request: Request) {
     birthdayIssued: birthday,
     expiryReminders: reminders,
     campaigns,
+    staleJuiceOrders,
     at: new Date().toISOString(),
   });
 }

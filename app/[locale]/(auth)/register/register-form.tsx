@@ -10,16 +10,19 @@ export function RegisterForm({
   locale,
   dict,
   defaultReferral,
+  next,
 }: {
   locale: string;
   dict: Dictionary["auth"];
   defaultReferral?: string;
+  next?: string;
 }) {
   const [state, formAction, pending] = useActionState<AuthState, FormData>(registerAction, {});
 
   return (
     <form action={formAction} className="space-y-4">
       <input type="hidden" name="locale" value={locale} />
+      {next ? <input type="hidden" name="next" value={next} /> : null}
       <FormMessage error={state.error} />
       <Field label={dict.name} htmlFor="name">
         <Input id="name" name="name" autoComplete="name" required minLength={2} placeholder="Ahmed Khan" />
@@ -36,8 +39,8 @@ export function RegisterForm({
         <Input id="email" name="email" type="email" autoComplete="email" placeholder="you@example.com" />
       </Field>
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field label={dict.password} htmlFor="password">
-          <Input id="password" name="password" type="password" autoComplete="new-password" required minLength={6} />
+        <Field label={dict.password} htmlFor="password" hint={dict.passwordHint}>
+          <Input id="password" name="password" type="password" autoComplete="new-password" required minLength={10} />
         </Field>
         <Field label={dict.referral} htmlFor="referral">
           <Input id="referral" name="referral" defaultValue={defaultReferral} placeholder="SBA-XXXX" />

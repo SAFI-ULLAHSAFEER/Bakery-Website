@@ -391,6 +391,7 @@ export async function sendExpiryReminders() {
         rewardCount: info.rewards,
         points: info.points,
         expiresAt: info.expiresAt.toISOString(),
+        locale: customer.locale,
       },
     });
     sent++;

@@ -5,6 +5,7 @@ import { BrowserQRCodeReader } from "@zxing/browser";
 import { QRCodeSVG } from "qrcode.react";
 import {
   Camera,
+  ChefHat,
   Minus,
   Plus,
   Printer,
@@ -72,7 +73,7 @@ function Scanner({ onToken, onClose }: { onToken: (token: string) => void; onClo
           <video ref={videoRef} className="aspect-square w-full object-cover" muted playsInline />
         </div>
         {error ? <p className="mt-3 text-sm text-pomegranate">{error}</p> : null}
-        <p className="mt-3 text-xs text-ink/50">Point the camera at the customer&apos;s loyalty card. The code refreshes every 60 seconds.</p>
+        <p className="mt-3 text-xs text-ink/65">Point the camera at the customer&apos;s loyalty card. The code refreshes every 60 seconds.</p>
       </div>
     </div>
   );
@@ -180,7 +181,10 @@ export function PosClient({
           <div className="text-center">
             <p className="eyebrow">Payment received</p>
             <h1 className="mt-2 font-display text-3xl font-semibold">{formatMoney(receipt.total)}</h1>
-            <p className="mt-1 font-mono text-sm text-ink/50">{receipt.orderNo}</p>
+            <p className="mt-1 font-mono text-sm text-ink/65">{receipt.orderNo}</p>
+            <p className="mt-4 inline-flex items-center gap-2 rounded-full bg-olive/10 px-3.5 py-1.5 text-xs font-semibold text-olive">
+              <ChefHat className="h-3.5 w-3.5" /> Sent to the kitchen — chef board updated
+            </p>
           </div>
           <div className="mt-6 space-y-2 border-y border-dashed border-ink/15 py-4 text-sm">
             <div className="flex justify-between text-ink/60"><span>Cashier</span><span className="font-medium text-ink">{staffName}</span></div>
@@ -204,12 +208,28 @@ export function PosClient({
               {receipt.welcomeRewardCode ? <p className="mt-2 font-mono text-xs font-bold">Welcome reward: {receipt.welcomeRewardCode}</p> : null}
             </div>
           ) : null}
-          {registerUrls[branchId] ? (
+          {receipt.claimPath ? (
+            <div className="mt-4 flex items-center gap-3 rounded-2xl border border-dashed border-saffron/70 bg-saffron/10 p-3">
+              <QRCodeSVG
+                value={`${window.location.origin}${receipt.claimPath}`}
+                size={96}
+                level="M"
+                bgColor="#ffffff"
+                fgColor="#1A1614"
+              />
+              <div>
+                <p className="text-xs font-semibold">Customer collects on their phone</p>
+                <p className="mt-0.5 text-[11px] leading-relaxed text-ink/60">
+                  Customer scans once — the stamps and points go straight to their loyalty card.
+                </p>
+              </div>
+            </div>
+          ) : registerUrls[branchId] ? (
             <div className="mt-4 flex items-center gap-3 rounded-2xl border border-dashed border-ink/15 p-3">
               <QRCodeSVG value={registerUrls[branchId]} size={84} level="M" bgColor="#ffffff" fgColor="#1A1614" />
               <div>
                 <p className="text-xs font-semibold">Join the loyalty club</p>
-                <p className="mt-0.5 text-[10px] leading-relaxed text-ink/45">
+                <p className="mt-0.5 text-[11px] leading-relaxed text-ink/60">
                   Scan with a phone camera to earn stamps and points on every visit.
                 </p>
               </div>
@@ -235,7 +255,7 @@ export function PosClient({
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="font-display text-2xl font-semibold">Till · new sale</h1>
-          <p className="text-xs text-ink/45">Scan or skip the customer, tap the items, then take payment.</p>
+          <p className="text-xs text-ink/60">Scan or skip the customer, tap the items, then take payment.</p>
         </div>
         <div className="flex items-center gap-2">
           <Badge tone="olive"><Store className="h-3 w-3" /> {branches.length} branch</Badge>
@@ -267,7 +287,7 @@ export function PosClient({
           <div className="rounded-2xl border border-ink/10 bg-white/70 p-4">
             <form onSubmit={handleLookup} className="flex gap-2">
               <div className="relative flex-1">
-                <Search className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink/30" />
+                <Search className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink/65" />
                 <Input name="query" placeholder="Mobile number, customer ID or email" className="ps-10" />
               </div>
               <button type="submit" disabled={lookupPending} className={buttonClass("outline", "md")}>
@@ -283,13 +303,13 @@ export function PosClient({
                   </span>
                   <div>
                     <p className="text-sm font-semibold">{customer.name}</p>
-                    <p className="text-xs text-ink/50">{customer.mobile} · {customer.publicId}</p>
+                    <p className="text-xs text-ink/65">{customer.mobile} · {customer.publicId}</p>
                   </div>
                 </div>
                 <div className="flex items-center gap-3 text-xs">
                   <span className="rounded-full bg-white px-3 py-1 font-semibold">{customer.stampsBalance} stamps</span>
                   <span className="rounded-full bg-white px-3 py-1 font-semibold">{customer.pointsBalance} pts</span>
-                  <button type="button" onClick={() => setCustomer(null)} className="text-ink/40 hover:text-pomegranate">
+                  <button type="button" onClick={() => setCustomer(null)} className="text-ink/60 hover:text-pomegranate">
                     <X className="h-4 w-4" />
                   </button>
                 </div>
@@ -305,7 +325,7 @@ export function PosClient({
                 onClick={() => addProduct(product)}
                 className="rounded-xl border border-ink/10 bg-white/70 p-3 text-start transition hover:border-saffron hover:shadow-md"
               >
-                <p className="text-[9px] font-bold uppercase tracking-[0.16em] text-ink/35">{product.category}</p>
+                <p className="text-[9px] font-bold uppercase tracking-[0.16em] text-ink/60">{product.category}</p>
                 <p className="mt-1 line-clamp-2 text-sm font-semibold leading-tight">{product.name}</p>
                 <p className="mt-2 text-sm font-bold text-pomegranate">{formatMoney(product.price)}</p>
               </button>
@@ -333,16 +353,16 @@ export function PosClient({
                 <div key={line.product.id} className="flex items-center gap-2 rounded-xl bg-cream/70 p-2">
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-xs font-semibold">{line.product.name}</p>
-                    <p className="text-[10px] text-ink/45">{formatMoney(line.product.price)}</p>
+                    <p className="text-[11px] text-ink/60">{formatMoney(line.product.price)}</p>
                   </div>
                   <button type="button" onClick={() => changeQuantity(line.product.id, -1)} className="rounded-full border border-ink/10 p-1"><Minus className="h-3 w-3" /></button>
                   <span className="w-5 text-center text-xs font-bold">{line.quantity}</span>
                   <button type="button" onClick={() => changeQuantity(line.product.id, 1)} className="rounded-full border border-ink/10 p-1"><Plus className="h-3 w-3" /></button>
-                  <button type="button" onClick={() => setCart((c) => c.filter((l) => l.product.id !== line.product.id))} className="text-ink/30 hover:text-pomegranate"><Trash2 className="h-3.5 w-3.5" /></button>
+                  <button type="button" onClick={() => setCart((c) => c.filter((l) => l.product.id !== line.product.id))} className="text-ink/65 hover:text-pomegranate"><Trash2 className="h-3.5 w-3.5" /></button>
                 </div>
               ))
             ) : (
-              <p className="rounded-xl border border-dashed border-ink/15 p-4 text-center text-xs text-ink/40">
+              <p className="rounded-xl border border-dashed border-ink/15 p-4 text-center text-xs text-ink/60">
                 No items yet — tap a product from the list to add it here.
               </p>
             )}
@@ -369,7 +389,7 @@ export function PosClient({
               </Select>
             </Field>
           </div>
-          <p className="text-[11px] text-ink/40">
+          <p className="text-[11px] text-ink/60">
             Both are optional. Rewards only appear after you select a customer.
           </p>
 
@@ -389,7 +409,7 @@ export function PosClient({
                   onClick={() => setPayment(value)}
                   className={cn(
                     "rounded-xl border px-2 py-2 text-xs font-semibold transition",
-                    payment === value ? "border-pomegranate bg-pomegranate/5 text-pomegranate" : "border-ink/10 bg-white text-ink/55"
+                    payment === value ? "border-pomegranate bg-pomegranate/5 text-pomegranate" : "border-ink/10 bg-white text-ink/65"
                   )}
                 >
                   {label}
@@ -410,7 +430,7 @@ export function PosClient({
           >
             {checkoutPending ? "Processing…" : `Charge ${formatMoney(subtotal)}`}
           </button>
-          <p className="text-center text-[10px] text-ink/35">Sandbox payments auto-approve. Live Juice requires credentials.</p>
+          <p className="text-center text-[11px] text-ink/60">Sandbox payments auto-approve. Live Juice requires credentials.</p>
         </form>
       </div>
     </div>

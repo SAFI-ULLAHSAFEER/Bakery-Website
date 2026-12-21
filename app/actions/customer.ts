@@ -5,6 +5,7 @@ import bcrypt from "bcryptjs";
 import { prisma } from "@/lib/prisma";
 import { createCustomerSession, getCurrentCustomer } from "@/lib/auth/session";
 import { normalizeMobile } from "@/lib/mobile";
+import { isStrongPassword, WEAK_PASSWORD_MESSAGE } from "@/lib/auth/password";
 
 export type ProfileState = { error?: string; success?: string };
 
@@ -55,7 +56,7 @@ export async function changePasswordAction(_prev: ProfileState, formData: FormDa
   const next = field(formData, "newPassword");
   const confirm = field(formData, "confirmPassword");
 
-  if (next.length < 6) return { error: "New password must be at least 6 characters." };
+  if (!isStrongPassword(next)) return { error: WEAK_PASSWORD_MESSAGE };
   if (next !== confirm) return { error: "New passwords do not match." };
 
   const record = await prisma.customer.findUniqueOrThrow({ where: { id: customer.id } });

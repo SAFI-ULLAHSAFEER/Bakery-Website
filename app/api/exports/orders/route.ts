@@ -2,14 +2,11 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getCurrentStaff } from "@/lib/auth/session";
 import { can } from "@/lib/auth/rbac";
+import { visibleBranchIds } from "@/lib/auth/scope";
 import { businessDateParts } from "@/lib/dates";
+import { csvCell } from "@/lib/csv";
 
 export const runtime = "nodejs";
-
-function cell(value: unknown) {
-  const text = value === null || value === undefined ? "" : String(value);
-  return /[",\n\r]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
-}
 
 export async function GET(request: Request) {
   const staff = await getCurrentStaff();
@@ -29,8 +26,9 @@ export async function GET(request: Request) {
   const start = new Date(Date.UTC(year, monthIndex - 1, 1, -4, 0, 0));
   const end = new Date(Date.UTC(year, monthIndex, 1, -4, 0, 0));
 
+  const branchIds = await visibleBranchIds(staff);
   const orders = await prisma.order.findMany({
-    where: { createdAt: { gte: start, lt: end } },
+    where: { createdAt: { gte: start, lt: end }, ...(branchIds ? { branchId: { in: branchIds } } : {}) },
     include: { branch: true, customer: true, items: true },
     orderBy: { createdAt: "asc" },
   });
@@ -68,7 +66,7 @@ export async function GET(request: Request) {
         Number(order.total).toFixed(2),
         order.couponCode ?? "",
       ]
-        .map(cell)
+        .map(csvCell)
         .join(",")
     );
   }

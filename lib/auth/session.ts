@@ -1,16 +1,18 @@
 import { cookies } from "next/headers";
 import crypto from "node:crypto";
 import { prisma } from "@/lib/prisma";
+import { requireSecret } from "@/lib/env";
 
 const CUSTOMER_COOKIE = "sba_customer";
 const STAFF_COOKIE = "sba_staff";
-const SECRET = process.env.SESSION_SECRET ?? "sba-dev-fallback-secret-change-me";
-const MAX_AGE_SECONDS = 60 * 60 * 24 * 30;
+const SECRET = requireSecret("SESSION_SECRET", "sba-dev-fallback-secret-change-me");
+const CUSTOMER_MAX_AGE_SECONDS = 60 * 60 * 24 * 30;
+const STAFF_MAX_AGE_SECONDS = 60 * 60 * 12;
 
 type SessionBase = { actorId: string; sv: number; exp: number; name: string };
 
 export type CustomerSession = SessionBase & { kind: "customer" };
-export type StaffSession = SessionBase & { kind: "staff"; role: "OWNER" | "STAFF"; branchIds: string[] };
+export type StaffSession = SessionBase & { kind: "staff"; role: "OWNER" | "STAFF" | "CHEF"; branchIds: string[] };
 
 function sign(payload: string) {
   return crypto.createHmac("sha256", SECRET).update(payload).digest("base64url");
@@ -21,7 +23,7 @@ function encode(session: object) {
   return `${payload}.${sign(payload)}`;
 }
 
-function decode<T extends SessionBase>(value: string | undefined): T | null {
+function decode<T extends SessionBase & { kind: "customer" | "staff" }>(value: string | undefined, kind: T["kind"]): T | null {
   if (!value) return null;
   const dot = value.lastIndexOf(".");
   if (dot < 1) return null;
@@ -33,21 +35,21 @@ function decode<T extends SessionBase>(value: string | undefined): T | null {
   if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return null;
   try {
     const parsed = JSON.parse(Buffer.from(payload, "base64url").toString("utf8")) as T;
-    if (!parsed?.actorId || typeof parsed.exp !== "number" || parsed.exp < Date.now()) return null;
+    if (!parsed?.actorId || parsed.kind !== kind || typeof parsed.exp !== "number" || parsed.exp < Date.now()) return null;
     return parsed;
   } catch {
     return null;
   }
 }
 
-async function writeCookie(name: string, value: string) {
+async function writeCookie(name: string, value: string, maxAge: number) {
   const store = await cookies();
   store.set(name, value, {
     httpOnly: true,
     sameSite: "lax",
     secure: process.env.NODE_ENV === "production",
     path: "/",
-    maxAge: MAX_AGE_SECONDS,
+    maxAge,
   });
 }
 
@@ -59,14 +61,15 @@ async function deleteCookie(name: string) {
 export async function createCustomerSession(customer: { id: string; name: string; sessionVersion: number }) {
   await writeCookie(
     CUSTOMER_COOKIE,
-    encode({ kind: "customer", actorId: customer.id, name: customer.name, sv: customer.sessionVersion, exp: Date.now() + MAX_AGE_SECONDS * 1000 })
+    encode({ kind: "customer", actorId: customer.id, name: customer.name, sv: customer.sessionVersion, exp: Date.now() + CUSTOMER_MAX_AGE_SECONDS * 1000 }),
+    CUSTOMER_MAX_AGE_SECONDS
   );
 }
 
 export async function createStaffSession(staff: {
   id: string;
   name: string;
-  role: "OWNER" | "STAFF";
+  role: "OWNER" | "STAFF" | "CHEF";
   sessionVersion: number;
   branchIds: string[];
 }) {
@@ -79,8 +82,9 @@ export async function createStaffSession(staff: {
       role: staff.role,
       branchIds: staff.branchIds,
       sv: staff.sessionVersion,
-      exp: Date.now() + MAX_AGE_SECONDS * 1000,
-    })
+      exp: Date.now() + STAFF_MAX_AGE_SECONDS * 1000,
+    }),
+    STAFF_MAX_AGE_SECONDS
   );
 }
 
@@ -94,12 +98,12 @@ export async function destroyStaffSession() {
 
 export async function readCustomerSession() {
   const store = await cookies();
-  return decode<CustomerSession>(store.get(CUSTOMER_COOKIE)?.value);
+  return decode<CustomerSession>(store.get(CUSTOMER_COOKIE)?.value, "customer");
 }
 
 export async function readStaffSession() {
   const store = await cookies();
-  return decode<StaffSession>(store.get(STAFF_COOKIE)?.value);
+  return decode<StaffSession>(store.get(STAFF_COOKIE)?.value, "staff");
 }
 
 const customerSelect = {

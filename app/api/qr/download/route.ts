@@ -20,8 +20,12 @@ export async function GET(request: Request) {
 
   const branch = await prisma.branch.findUnique({ where: { code } });
   if (!branch) return NextResponse.json({ error: "Branch not found" }, { status: 404 });
+  if (staff.role !== "OWNER" && !staff.branches.some((assignment) => assignment.branch.code === branch.code)) {
+    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  }
 
-  const origin = process.env.APP_URL ?? url.origin;
+  const origin = process.env.APP_URL ?? (process.env.NODE_ENV === "production" ? null : url.origin);
+  if (!origin) return NextResponse.json({ error: "APP_URL is not configured" }, { status: 500 });
   const target = buildCounterRegisterUrl(origin, branch.code);
   const filename = `bab-alyemen-${branch.code}-counter-qr.${format}`;
 

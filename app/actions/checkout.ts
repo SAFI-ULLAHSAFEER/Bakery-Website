@@ -1,10 +1,14 @@
 "use server";
 
+import { headers } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { getCurrentCustomer } from "@/lib/auth/session";
 import { createOnlineOrder } from "@/lib/services/orders";
 import { normalizeMobile } from "@/lib/mobile";
+import { rateLimit, requestIp, tooManyMessage } from "@/lib/rate-limit";
+import { isLocale } from "@/lib/i18n";
+import { buildOrderTrackPath } from "@/lib/services/tracking";
 import type { PaymentProvider } from "@prisma/client";
 
 export type CheckoutState = {
@@ -19,6 +23,9 @@ export type CheckoutState = {
     rewardCode: string | null;
     stampRewardCode: string | null;
     scheduledFor: string | null;
+    trackPath: string;
+    paymentUrl: string | null;
+    paymentMode: "SANDBOX" | "LIVE" | null;
   };
 };
 
@@ -27,9 +34,23 @@ function field(fd: FormData, key: string) {
   return typeof value === "string" ? value.trim() : "";
 }
 
+async function requestBaseUrl() {
+  const h = await headers();
+  const host = h.get("x-forwarded-host") ?? h.get("host");
+  if (!host) return undefined;
+  const proto = h.get("x-forwarded-proto") ?? (host.startsWith("localhost") || host.startsWith("127.") ? "http" : "https");
+  return `${proto}://${host}`;
+}
+
 export async function placeOrderAction(_prev: CheckoutState, formData: FormData): Promise<CheckoutState> {
   const customer = await getCurrentCustomer();
-  const locale = field(formData, "locale") || "en";
+  const localeRaw = field(formData, "locale");
+  const locale = isLocale(localeRaw) ? localeRaw : "en";
+
+  const ip = await requestIp();
+  const limit = await rateLimit(`order:${ip}`, { limit: 20, windowMs: 10 * 60 * 1000, lockMs: 10 * 60 * 1000 });
+  if (!limit.ok) return { error: tooManyMessage(limit.retryAfter) };
+
   const channel = field(formData, "channel") === "DELIVERY" ? "DELIVERY" : "PICKUP";
   const payment = field(formData, "payment") === "JUICE" ? "JUICE" : "CASH";
   const address = field(formData, "address");
@@ -52,9 +73,11 @@ export async function placeOrderAction(_prev: CheckoutState, formData: FormData)
   const name = customer?.name ?? field(formData, "name");
   const mobileRaw = customer?.mobile ?? field(formData, "mobile");
   const mobile = customer ? customer.mobile : normalizeMobile(mobileRaw);
+  const emailRaw = customer ? "" : field(formData, "email");
 
   if (!name || name.length < 2) return { error: "Enter your name." };
   if (!mobile) return { error: "Enter a valid Mauritian mobile number (8 digits)." };
+  if (emailRaw && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailRaw)) return { error: "Enter a valid email address." };
   if (channel === "DELIVERY" && address.length < 6) return { error: "Enter a delivery address." };
   if (rewardId && !customer) return { error: "Sign in to use a loyalty reward." };
 
@@ -83,12 +106,16 @@ export async function placeOrderAction(_prev: CheckoutState, formData: FormData)
   const branch = await prisma.branch.findFirst({ where: { isActive: true }, orderBy: { code: "asc" } });
   if (!branch) return { error: "Online ordering is unavailable right now." };
 
+  const deferPayment = payment === "JUICE";
+  const baseUrl = deferPayment ? await requestBaseUrl() : undefined;
+
   try {
     const outcome = await createOnlineOrder({
       branchId: branch.id,
       customerId: customer?.id ?? null,
       customerName: name,
       customerMobile: mobile,
+      customerEmail: emailRaw || null,
       channel,
       address: channel === "DELIVERY" ? address : null,
       items,
@@ -98,6 +125,9 @@ export async function placeOrderAction(_prev: CheckoutState, formData: FormData)
       notes: notes || null,
       scheduledFor,
       idempotencyKey,
+      deferPayment,
+      locale,
+      baseUrl,
     });
 
     revalidatePath(`/${locale}/order`);
@@ -114,6 +144,9 @@ export async function placeOrderAction(_prev: CheckoutState, formData: FormData)
         rewardCode: outcome.rewardCode,
         stampRewardCode: outcome.stampRewardCode,
         scheduledFor: scheduledFor?.toISOString() ?? null,
+        trackPath: buildOrderTrackPath(outcome.orderId, locale),
+        paymentUrl: outcome.paymentUrl,
+        paymentMode: outcome.paymentMode,
       },
     };
   } catch (error) {

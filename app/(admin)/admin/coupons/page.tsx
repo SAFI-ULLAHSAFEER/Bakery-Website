@@ -27,12 +27,12 @@ export default async function AdminCouponsPage() {
         <div>
           <p className="eyebrow">Promotions</p>
           <h1 className="mt-1 font-display text-3xl font-semibold">Coupons</h1>
-          <p className="text-sm text-ink/50">Applies to online and in-store orders at checkout.</p>
+          <p className="text-sm text-ink/65">Applies to online and in-store orders at checkout.</p>
         </div>
         <div className="overflow-x-auto rounded-2xl border border-ink/10 bg-white/60">
           <table className="w-full min-w-[620px] text-sm">
             <thead>
-              <tr className="text-[10px] font-bold uppercase tracking-[0.16em] text-ink/35">
+              <tr className="text-[11px] font-bold uppercase tracking-[0.16em] text-ink/60">
                 <th className="p-3 text-start">Code</th>
                 <th className="p-3 text-start">Discount</th>
                 <th className="p-3 text-start">Min spend</th>
@@ -46,9 +46,9 @@ export default async function AdminCouponsPage() {
                 <tr key={coupon.id} className="border-t border-ink/5">
                   <td className="p-3 font-mono text-xs font-semibold">{coupon.code}</td>
                   <td className="p-3 text-xs">{coupon.type === "PERCENT" ? `${Number(coupon.value)}%` : formatMoney(Number(coupon.value))}</td>
-                  <td className="p-3 text-xs text-ink/50">{formatMoney(Number(coupon.minSpend))}</td>
-                  <td className="p-3 text-xs text-ink/50">{coupon.usedCount}{coupon.maxUses ? ` / ${coupon.maxUses}` : ""}</td>
-                  <td className="p-3 text-xs text-ink/50">{formatDate(coupon.validTo)}</td>
+                  <td className="p-3 text-xs text-ink/65">{formatMoney(Number(coupon.minSpend))}</td>
+                  <td className="p-3 text-xs text-ink/65">{coupon.usedCount}{coupon.maxUses ? ` / ${coupon.maxUses}` : ""}</td>
+                  <td className="p-3 text-xs text-ink/65">{formatDate(coupon.validTo)}</td>
                   <td className="p-3 text-end">
                     <Badge tone={coupon.isActive && coupon.validTo > new Date() ? "olive" : "outline"}>
                       {coupon.isActive ? "active" : "paused"}
@@ -58,7 +58,7 @@ export default async function AdminCouponsPage() {
               ))}
             </tbody>
           </table>
-          {!coupons.length ? <p className="p-8 text-center text-sm text-ink/45">No coupons yet.</p> : null}
+          {!coupons.length ? <p className="p-8 text-center text-sm text-ink/60">No coupons yet.</p> : null}
         </div>
       </div>
 

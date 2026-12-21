@@ -32,7 +32,7 @@ export default async function AdminSettingsPage() {
       <div>
         <p className="eyebrow">Configuration</p>
         <h1 className="mt-1 font-display text-3xl font-semibold">Settings</h1>
-        <p className="text-sm text-ink/50">Loyalty behaviour and integration modes.</p>
+        <p className="text-sm text-ink/65">Loyalty behaviour and integration modes.</p>
       </div>
 
       <div className="flex flex-wrap gap-2">
@@ -52,7 +52,7 @@ export default async function AdminSettingsPage() {
             <Input id="freeRewardSku" name="freeRewardSku" defaultValue={settings.freeRewardSku} />
           </Field>
         </div>
-        <p className="mt-4 rounded-xl bg-cream/70 p-3 text-xs leading-relaxed text-ink/50">
+        <p className="mt-4 rounded-xl bg-cream/70 p-3 text-xs leading-relaxed text-ink/65">
           Changing these values affects future awards only. Existing rewards keep the validity they were issued with.
           Live provider credentials are read from environment variables and never stored in the database.
         </p>

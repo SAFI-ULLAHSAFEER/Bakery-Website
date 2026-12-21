@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Check, Plus } from "lucide-react";
 import { addToCart } from "@/lib/cart-client";
+import { flyToCart } from "@/lib/fly-to-cart";
 import { buttonClass } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
@@ -23,8 +24,9 @@ export function AddToCartButton({
     <button
       type="button"
       className={buttonClass(variant, compact ? "sm" : "md", cn("group", compact && "px-3"))}
-      onClick={() => {
+      onClick={(event) => {
         addToCart(product);
+        flyToCart({ image: product.image, source: event.currentTarget });
         setAdded(true);
         window.setTimeout(() => setAdded(false), 1400);
       }}

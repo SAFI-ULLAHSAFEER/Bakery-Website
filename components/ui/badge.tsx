@@ -11,12 +11,12 @@ export function Badge({
   className?: string;
 }) {
   const tones = {
-    neutral: "bg-sand/70 text-ink/70",
-    gold: "bg-saffron/20 text-[#7a530c]",
-    red: "bg-pomegranate/10 text-pomegranate",
+    neutral: "bg-sand/80 text-navy/80",
+    gold: "bg-laam-sand/30 text-navy",
+    red: "bg-pomegranate/12 text-pomegranate",
     olive: "bg-olive/15 text-olive",
-    ink: "bg-ink text-cream",
-    outline: "border border-ink/15 text-ink/70",
+    ink: "bg-navy text-laam-cream",
+    outline: "border border-navy/20 text-navy/75",
   } as const;
   return (
     <span

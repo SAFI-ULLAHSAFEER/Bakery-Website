@@ -1,16 +1,18 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useActionState } from "react";
 import { Minus, Plus, ShoppingBag, Trash2 } from "lucide-react";
 import { placeOrderAction, type CheckoutState } from "@/app/actions/checkout";
 import { cartTotal, clearCart, readCart, removeFromCart, setQuantity, type CartItem, CART_EVENT } from "@/lib/cart-client";
+import { afterIntro } from "@/lib/after-intro";
 import { formatMoney } from "@/lib/money";
 import { buttonClass } from "@/components/ui/button";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { Field, FormMessage, Input, Select, Textarea } from "@/components/ui/field";
 import { StepGuide } from "@/components/ui/steps";
+import { OrderCelebration } from "@/components/site/order-celebration";
 import { cn } from "@/lib/utils";
 
 type RewardOption = { id: string; name: string; code: string };
@@ -26,13 +28,16 @@ export function OrderClient({
   locale: string;
   dict: {
     cartTitle: string; cartEmpty: string; browseMenu: string; checkout: string; yourName: string;
-    yourMobile: string; pickup: string; delivery: string; address: string; notes: string;
+    yourMobile: string; yourEmail: string; emailHint: string; pickup: string; delivery: string; address: string; notes: string;
     payment: string; payAtCounter: string; payJuice: string; placeOrder: string; confirmation: string;
     confirmationText: string; orderNo: string; whatsapp: string; continue: string; subtotal: string;
     discount: string; deliveryFee: string; total: string; coupon: string; apply: string; rewardSelect: string;
     loginHint: string; paid: string; scheduleFor: string; orderDate: string; pickTime: string;
     scheduledFor: string; scheduleHint: string; stepBasket: string; stepBasketHint: string;
     stepDetails: string; stepDetailsHint: string; stepConfirm: string; stepConfirmHint: string;
+    collection: string; signIn: string; loyaltyLabel: string; stampShort: string; pointsShort: string;
+    decrease: string; increase: string; remove: string; addressPlaceholder: string;
+    notesPlaceholder: string; couponNote: string; track: string; redirecting: string; continueToPayment: string;
   };
   customer: { id: string; name: string; mobile: string; stampsBalance: number; pointsBalance: number } | null;
   rewards: RewardOption[];
@@ -46,6 +51,9 @@ export function OrderClient({
   const [scheduleTime, setScheduleTime] = useState("18:00");
   const [state, formAction, pending] = useActionState<CheckoutState, FormData>(placeOrderAction, {});
   const [idempotencyKey] = useState(() => (typeof crypto !== "undefined" ? crypto.randomUUID() : String(Date.now())));
+  const ticketRef = useRef<HTMLDivElement>(null);
+  const printedRef = useRef(false);
+  const qtySnapshot = useRef<Record<string, number> | null>(null);
 
   useEffect(() => {
     const sync = () => setItems(readCart());
@@ -59,11 +67,108 @@ export function OrderClient({
   }, []);
 
   useEffect(() => {
-    if (state.outcome) clearCart();
+    const list = ticketRef.current;
+    if (!list || printedRef.current || items.length === 0) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      printedRef.current = true;
+      return;
+    }
+    printedRef.current = true;
+    let cancelled = false;
+    let timeline: { kill: () => void } | null = null;
+
+    const stopIntro = afterIntro(() => {
+      void (async () => {
+        try {
+          const { gsap } = await import("gsap");
+          if (cancelled) return;
+          const rows = Array.from(list.querySelectorAll<HTMLElement>("[data-ticket-row]"));
+          if (!rows.length) return;
+          const scan = document.createElement("span");
+          scan.className = "order-scan";
+          scan.setAttribute("aria-hidden", "true");
+          list.appendChild(scan);
+          const isRtl = document.documentElement.dir === "rtl";
+          const height = list.offsetHeight;
+          gsap.set(rows, { clipPath: isRtl ? "inset(0 0 0 100%)" : "inset(0 100% 0 0)" });
+          const tl = gsap.timeline({
+            onComplete: () => {
+              rows.forEach((row) => row.style.removeProperty("clip-path"));
+              scan.remove();
+            },
+          });
+          tl.to(rows, { clipPath: "inset(0 0% 0 0%)", duration: 0.55, ease: "power2.out", stagger: 0.11 })
+            .fromTo(scan, { y: 0, opacity: 0 }, { opacity: 1, duration: 0.12 }, 0)
+            .to(scan, { y: Math.max(12, height - 10), duration: 0.72, ease: "power1.inOut" }, 0.05)
+            .to(scan, { opacity: 0, duration: 0.2 }, 0.76);
+          timeline = tl;
+        } catch {
+          /* static ticket is fine */
+        }
+      })();
+    });
+
+    return () => {
+      cancelled = true;
+      stopIntro();
+      timeline?.kill();
+      list.querySelector(".order-scan")?.remove();
+    };
+  }, [items.length]);
+
+  useEffect(() => {
+    const previous = qtySnapshot.current;
+    qtySnapshot.current = Object.fromEntries(items.map((item) => [item.id, item.quantity]));
+    if (!previous || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const changed = items.filter((item) => previous[item.id] !== undefined && previous[item.id] !== item.quantity);
+    if (!changed.length) return;
+
+    void import("gsap").then(({ gsap }) => {
+      for (const item of changed) {
+        const row = ticketRef.current?.querySelector<HTMLElement>(`[data-ticket-row="${item.id}"]`);
+        if (!row) continue;
+        gsap.fromTo(
+          row,
+          { boxShadow: "0 0 0 2px rgba(214,162,58,0.55)" },
+          { boxShadow: "0 0 0 0 rgba(214,162,58,0)", duration: 0.6, ease: "power2.out", clearProps: "boxShadow" },
+        );
+        const total = row.querySelector<HTMLElement>("[data-ticket-total]");
+        if (total) {
+          gsap.fromTo(
+            total,
+            { y: -7, opacity: 0.2 },
+            { y: 0, opacity: 1, duration: 0.4, ease: "back.out(2.4)", clearProps: "transform,opacity" },
+          );
+        }
+      }
+    });
+  }, [items]);
+
+  useEffect(() => {
+    if (!state.outcome) return;
+    clearCart();
+    if (state.outcome.paymentUrl) window.location.assign(state.outcome.paymentUrl);
   }, [state.outcome]);
 
   const subtotal = useMemo(() => cartTotal(items), [items]);
   const deliveryFee = channel === "DELIVERY" ? 50 : 0;
+
+  if (state.outcome?.paymentUrl) {
+    return (
+      <div className="mx-auto max-w-md rounded-[2rem] border border-ink/10 bg-white/70 p-10 text-center shadow-[var(--shadow-soft)]">
+        <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-pomegranate/10 text-pomegranate">
+          <ShoppingBag className="h-6 w-6" />
+        </span>
+        <h1 className="mt-5 font-display text-2xl font-semibold">{dict.redirecting}</h1>
+        <p className="mt-2 text-sm text-ink/65">
+          {dict.orderNo}: <span className="font-mono font-bold">{state.outcome.orderNo}</span>
+        </p>
+        <a href={state.outcome.paymentUrl} className={buttonClass("primary", "md", "mt-6")}>
+          {dict.continueToPayment}
+        </a>
+      </div>
+    );
+  }
 
   if (state.outcome) {
     const { outcome } = state;
@@ -71,24 +176,25 @@ export function OrderClient({
       `Hello Bab-AlYemen! My online order ${outcome.orderNo} — total Rs ${outcome.total.toFixed(0)}. Name: ${customer?.name ?? ""}.`
     );
     return (
-      <div className="mx-auto max-w-xl rounded-[2rem] border border-ink/10 bg-white/70 p-8 text-center shadow-[var(--shadow-soft)]">
-        <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-olive/15 text-olive">
+      <div data-celebrate-scope className="relative mx-auto max-w-xl overflow-hidden rounded-[2rem] border border-ink/10 bg-white/70 p-8 text-center shadow-[var(--shadow-soft)]">
+        <OrderCelebration />
+        <span data-celebrate-icon className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-olive/15 text-olive">
           <ShoppingBag className="h-6 w-6" />
         </span>
         <h1 className="mt-5 font-display text-3xl font-semibold">{dict.confirmation}</h1>
-        <p className="mt-2 text-sm text-ink/55">{dict.confirmationText}</p>
+        <p className="mt-2 text-sm text-ink/65">{dict.confirmationText}</p>
         <div className="mt-6 rounded-2xl bg-cream/70 p-5 text-sm">
           <div className="flex justify-between">
-            <span className="text-ink/50">{dict.orderNo}</span>
-            <span className="font-mono font-bold">{outcome.orderNo}</span>
+            <span className="text-ink/65">{dict.orderNo}</span>
+            <span data-order-stamp className="inline-block font-mono font-bold">{outcome.orderNo}</span>
           </div>
           <div className="mt-2 flex justify-between">
-            <span className="text-ink/50">{dict.total}</span>
+            <span className="text-ink/65">{dict.total}</span>
             <span className="font-bold">{formatMoney(outcome.total)}</span>
           </div>
           {outcome.scheduledFor ? (
             <div className="mt-2 flex justify-between">
-              <span className="text-ink/50">{dict.scheduledFor}</span>
+              <span className="text-ink/65">{dict.scheduledFor}</span>
               <span className="font-semibold">
                 {new Intl.DateTimeFormat(locale, {
                   timeZone: "Indian/Mauritius",
@@ -103,13 +209,16 @@ export function OrderClient({
           ) : null}
           {outcome.stampsEarned ? (
             <div className="mt-2 flex justify-between text-pomegranate">
-              <span>Loyalty</span>
-              <span className="font-semibold">+{outcome.stampsEarned} stamp · +{outcome.pointsEarned} pts</span>
+              <span>{dict.loyaltyLabel}</span>
+              <span className="font-semibold">+{outcome.stampsEarned} {dict.stampShort} · +{outcome.pointsEarned} {dict.pointsShort}</span>
             </div>
           ) : null}
         </div>
         <div className="mt-6 flex flex-col justify-center gap-3 sm:flex-row">
-          <a href={`https://wa.me/23058123456?text=${text}`} target="_blank" rel="noreferrer" className={buttonClass("primary", "md")}>
+          <Link href={outcome.trackPath} className={buttonClass("primary", "md")}>
+            {dict.track}
+          </Link>
+          <a href={`https://wa.me/23057862535?text=${text}`} target="_blank" rel="noreferrer" className={buttonClass("outline", "md")}>
             {dict.whatsapp}
           </a>
           <Link href={`/${locale}/menu`} className={buttonClass("outline", "md")}>
@@ -123,9 +232,9 @@ export function OrderClient({
   if (!items.length) {
     return (
       <div className="mx-auto max-w-md rounded-[2rem] border border-dashed border-ink/15 bg-white/50 p-10 text-center">
-        <ShoppingBag className="mx-auto h-10 w-10 text-ink/20" />
+        <ShoppingBag className="mx-auto h-10 w-10 text-ink/65" />
         <h1 className="mt-4 font-display text-2xl font-semibold">{dict.cartTitle}</h1>
-        <p className="mt-2 text-sm text-ink/50">{dict.cartEmpty}</p>
+        <p className="mt-2 text-sm text-ink/65">{dict.cartEmpty}</p>
         <Link href={`/${locale}/menu`} className={buttonClass("primary", "md", "mt-6")}>
           {dict.browseMenu}
         </Link>
@@ -145,18 +254,19 @@ export function OrderClient({
       <div className="grid gap-8 lg:grid-cols-[1.1fr_0.9fr]">
       <div className="space-y-4">
         <h1 className="font-display text-3xl font-semibold">{dict.cartTitle}</h1>
+        <div ref={ticketRef} className="order-ticket relative space-y-4">
         {items.map((item) => (
-          <div key={item.id} className="flex items-center gap-4 rounded-2xl border border-ink/10 bg-white/60 p-4">
+          <div key={item.id} data-ticket-row={item.id} className="flex items-center gap-4 rounded-2xl border border-ink/10 bg-white/60 p-4">
             <div className="min-w-0 flex-1">
               <p className="truncate text-sm font-semibold">{item.name}</p>
-              <p className="mt-1 text-xs text-ink/50">{formatMoney(item.price)}</p>
+              <p className="mt-1 text-xs text-ink/65">{formatMoney(item.price)}</p>
             </div>
             <div className="flex items-center gap-2">
               <button
                 type="button"
                 onClick={() => setQuantity(item.id, item.quantity - 1)}
                 className="flex h-8 w-8 items-center justify-center rounded-full border border-ink/15 hover:bg-white"
-                aria-label="Decrease"
+                aria-label={dict.decrease}
               >
                 <Minus className="h-3.5 w-3.5" />
               </button>
@@ -165,17 +275,18 @@ export function OrderClient({
                 type="button"
                 onClick={() => setQuantity(item.id, item.quantity + 1)}
                 className="flex h-8 w-8 items-center justify-center rounded-full border border-ink/15 hover:bg-white"
-                aria-label="Increase"
+                aria-label={dict.increase}
               >
                 <Plus className="h-3.5 w-3.5" />
               </button>
             </div>
-            <p className="w-20 text-end text-sm font-bold">{formatMoney(item.price * item.quantity)}</p>
-            <button type="button" onClick={() => removeFromCart(item.id)} className="text-ink/30 hover:text-pomegranate" aria-label="Remove">
+            <p data-ticket-total className="w-20 text-end text-sm font-bold">{formatMoney(item.price * item.quantity)}</p>
+            <button type="button" onClick={() => removeFromCart(item.id)} className="text-ink/65 hover:text-pomegranate" aria-label={dict.remove}>
               <Trash2 className="h-4 w-4" />
             </button>
           </div>
         ))}
+        </div>
         <Link href={`/${locale}/menu`} className="inline-block text-sm font-semibold text-pomegranate hover:underline">
           + {dict.browseMenu}
         </Link>
@@ -191,7 +302,7 @@ export function OrderClient({
 
         {customer ? (
           <p className="rounded-xl bg-olive/10 px-3 py-2 text-xs text-olive">
-            {customer.name} · {customer.mobile} · {customer.stampsBalance} stamps · {customer.pointsBalance} pts
+            {customer.name} · {customer.mobile} · {customer.stampsBalance} {dict.stampShort} · {customer.pointsBalance} {dict.pointsShort}
           </p>
         ) : (
           <>
@@ -201,17 +312,21 @@ export function OrderClient({
             <Field label={dict.yourMobile} htmlFor="mobile">
               <Input id="mobile" name="mobile" type="tel" placeholder="5712 3456" required />
             </Field>
-            <p className="text-xs text-ink/45">
+            <Field label={dict.yourEmail} htmlFor="email">
+              <Input id="email" name="email" type="email" autoComplete="email" placeholder="you@example.com" />
+            </Field>
+            <p className="-mt-2 text-xs text-ink/60">{dict.emailHint}</p>
+            <p className="text-xs text-ink/60">
               {dict.loginHint}{" "}
               <Link href={`/${locale}/login`} className="font-semibold text-pomegranate hover:underline">
-                Sign in
+                {dict.signIn}
               </Link>
             </p>
           </>
         )}
 
         <div>
-          <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-ink/60">Collection</p>
+          <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-ink/60">{dict.collection}</p>
           <div className="grid grid-cols-2 gap-2">
             {(["PICKUP", "DELIVERY"] as const).map((option) => (
               <label
@@ -230,7 +345,7 @@ export function OrderClient({
                   className="sr-only"
                 />
                 {option === "PICKUP" ? dict.pickup : dict.delivery}
-                {option === "DELIVERY" ? <span className="block text-[10px] font-normal text-ink/40">+ Rs 50</span> : null}
+                {option === "DELIVERY" ? <span className="block text-[11px] font-normal text-ink/60">+ Rs 50</span> : null}
               </label>
             ))}
           </div>
@@ -238,7 +353,7 @@ export function OrderClient({
 
         {channel === "DELIVERY" ? (
           <Field label={dict.address} htmlFor="address">
-            <Textarea id="address" name="address" required placeholder="Street, area, landmark…" />
+            <Textarea id="address" name="address" required placeholder={dict.addressPlaceholder} />
           </Field>
         ) : null}
 
@@ -268,13 +383,13 @@ export function OrderClient({
                   ))}
                 </Select>
               </Field>
-              <p className="col-span-2 text-xs text-ink/45">{dict.scheduleHint}</p>
+              <p className="col-span-2 text-xs text-ink/60">{dict.scheduleHint}</p>
             </div>
           ) : null}
         </div>
 
         <Field label={dict.notes} htmlFor="notes">
-          <Input id="notes" name="notes" placeholder="No onions, extra sauce…" />
+          <Input id="notes" name="notes" placeholder={dict.notesPlaceholder} />
         </Field>
 
         <div className="grid gap-4 sm:grid-cols-2">
@@ -317,7 +432,7 @@ export function OrderClient({
             <span>{dict.total}</span>
             <span>{formatMoney(subtotal + deliveryFee)}</span>
           </div>
-          <p className="text-[10px] text-ink/35">Coupons and rewards are applied on the final bill.</p>
+          <p className="text-[11px] text-ink/60">{dict.couponNote}</p>
         </div>
 
         <SubmitButton pending={pending} size="lg" className="w-full">

@@ -2,8 +2,11 @@
 
 import { prisma } from "@/lib/prisma";
 import { getCurrentStaff } from "@/lib/auth/session";
+import { can } from "@/lib/auth/rbac";
+import { rateLimit, requestIp, tooManyMessage } from "@/lib/rate-limit";
 import { createPosOrder } from "@/lib/services/orders";
 import { resolveCustomerToken } from "@/lib/services/qr";
+import { buildOrderClaimPath } from "@/lib/services/claims";
 import { normalizeMobile } from "@/lib/mobile";
 import { round2 } from "@/lib/money";
 import type { PaymentProvider } from "@prisma/client";
@@ -35,6 +38,7 @@ export type PosCheckoutState = {
     customerName: string | null;
     stampRewardCode: string | null;
     welcomeRewardCode: string | null;
+    claimPath: string | null;
   };
 };
 
@@ -69,7 +73,11 @@ async function customerPayload(customerId: string): Promise<PosCustomer | null> 
 
 export async function lookupCustomerAction(_prev: PosLookupState, formData: FormData): Promise<PosLookupState> {
   const staff = await getCurrentStaff();
-  if (!staff) return { error: "Session expired. Sign in again." };
+  if (!staff || !can(staff, "pos")) return { error: "Session expired. Sign in again." };
+
+  const ip = await requestIp();
+  const limit = await rateLimit(`pos:lookup:${staff.id}:${ip}`, { limit: 30, windowMs: 60 * 1000, lockMs: 60 * 1000 });
+  if (!limit.ok) return { error: tooManyMessage(limit.retryAfter) };
 
   const query = field(formData, "query");
   if (!query) return { error: "Enter a mobile number or customer ID." };
@@ -93,7 +101,10 @@ export async function lookupCustomerAction(_prev: PosLookupState, formData: Form
 
 export async function resolveCustomerQrAction(token: string): Promise<PosLookupState> {
   const staff = await getCurrentStaff();
-  if (!staff) return { error: "Session expired. Sign in again." };
+  if (!staff || !can(staff, "pos")) return { error: "Session expired. Sign in again." };
+
+  const limit = await rateLimit(`pos:qr:${staff.id}`, { limit: 60, windowMs: 60 * 1000, lockMs: 60 * 1000 });
+  if (!limit.ok) return { error: tooManyMessage(limit.retryAfter) };
 
   const resolved = await resolveCustomerToken(token);
   if (!resolved.ok) return { error: resolved.error };
@@ -116,7 +127,7 @@ export async function resolveCustomerQrAction(token: string): Promise<PosLookupS
 
 export async function posCheckoutAction(_prev: PosCheckoutState, formData: FormData): Promise<PosCheckoutState> {
   const staff = await getCurrentStaff();
-  if (!staff) return { error: "Session expired. Sign in again." };
+  if (!staff || !can(staff, "pos")) return { error: "Session expired. Sign in again." };
 
   const branchId = field(formData, "branchId");
   const assigned = staff.role === "OWNER" ? true : staff.branches.some((b) => b.branchId === branchId);
@@ -179,6 +190,7 @@ export async function posCheckoutAction(_prev: PosCheckoutState, formData: FormD
         customerName: customer?.name ?? null,
         stampRewardCode: outcome.stampRewardCode,
         welcomeRewardCode: outcome.welcomeRewardCode,
+        claimPath: customerId ? null : buildOrderClaimPath(outcome.orderId),
       },
     };
   } catch (error) {
@@ -196,7 +208,7 @@ export type PosProductsPayload = {
 
 export async function loadPosProductsAction(): Promise<PosProductsPayload> {
   const staff = await getCurrentStaff();
-  if (!staff) return [];
+  if (!staff || !can(staff, "pos")) return [];
   const products = await prisma.product.findMany({
     where: { isAvailable: true },
     include: { category: true },

@@ -17,7 +17,11 @@ export default async function AdminQrPage() {
   if (!staff) redirect("/staff/login");
   if (!can(staff, "customers")) redirect("/admin");
 
-  const branches = await prisma.branch.findMany({ orderBy: { code: "asc" } });
+  const branchScope = staff.role === "OWNER" ? undefined : staff.branches.map((assignment) => assignment.branchId);
+  const branches = await prisma.branch.findMany({
+    where: branchScope ? { id: { in: branchScope } } : undefined,
+    orderBy: { code: "asc" },
+  });
   const origin = process.env.APP_URL ?? "http://localhost:3000";
 
   return (
@@ -25,7 +29,7 @@ export default async function AdminQrPage() {
       <div>
         <p className="eyebrow">Acquisition</p>
         <h1 className="mt-1 font-display text-3xl font-semibold">Counter QR codes</h1>
-        <p className="max-w-2xl text-sm text-ink/50">
+        <p className="max-w-2xl text-sm text-ink/65">
           Print and place at each till. Scanning opens registration pre-tagged to the branch — no customer data is embedded.
           Receipt QR codes use the same link.
         </p>
@@ -39,12 +43,12 @@ export default async function AdminQrPage() {
               <div className="flex items-start justify-between gap-2">
                 <div>
                   <p className="font-display text-xl font-semibold">{branch.name}</p>
-                  <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-ink/35">{branch.code}</p>
+                  <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-ink/60">{branch.code}</p>
                 </div>
                 <Badge tone={branch.isActive ? "olive" : "outline"}>{branch.isActive ? "active" : "closed"}</Badge>
               </div>
               <div className="mt-4 flex justify-center"><BranchQr value={url} /></div>
-              <p className="mt-3 break-all rounded-lg bg-cream/70 px-2 py-1.5 font-mono text-[10px] text-ink/50">{url}</p>
+              <p className="mt-3 break-all rounded-lg bg-cream/70 px-2 py-1.5 font-mono text-[11px] text-ink/65">{url}</p>
               <div className="mt-3 grid gap-2">
                 <a href={`/api/qr/download?branch=${branch.code}&format=png`} className={buttonClass("primary", "sm")} download>
                   <Download className="h-4 w-4" /> Download PNG
@@ -53,7 +57,7 @@ export default async function AdminQrPage() {
                   <Download className="h-4 w-4" /> Download SVG
                 </a>
               </div>
-              <p className="mt-2 text-[10px] text-ink/30">Signature {counterQrSignature(branch.code).slice(0, 8)}…</p>
+              <p className="mt-2 text-[11px] text-ink/65">Signature {counterQrSignature(branch.code).slice(0, 8)}…</p>
             </div>
           );
         })}
