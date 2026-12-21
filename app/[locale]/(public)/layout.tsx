@@ -34,10 +34,9 @@ export default async function PublicLayout({
 
   return (
     <div className="public-shell flex min-h-dvh flex-col">
-      {/* All client-only components — loaded after initial render */}
-      <BgParticlesClient />
-      <BgLiveClient />
+      {/* Fixed 3D background canvas — z-index 0, always behind everything */}
       <BgScene3DClient />
+      {/* All motion/animation controllers */}
       <MotionEffectsClient />
       <EditorialMotionClient />
       <TopasMotionClient />

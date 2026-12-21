@@ -3249,3 +3249,45 @@ footer .laam-rain-canvas {
     transform: none;
   }
 }
+
+/* ============================================================
+   BG-SCENE-3D — z-layering fix
+   Canvas is z-0. All page content must be z-10 or above.
+   ============================================================ */
+
+/* Public shell — transparent bg on the wrapper itself */
+.public-shell {
+  position: relative;
+  isolation: isolate; /* new stacking context */
+}
+
+/* Header already has z-50 — no change needed */
+
+/* Main content — sits above the 3D canvas */
+.public-shell > main {
+  position: relative;
+  z-index: 10;
+}
+
+/* Footer — above canvas */
+.public-shell > footer {
+  position: relative;
+  z-index: 10;
+}
+
+/* Every section background must be opaque enough to work
+   against both the dark navy body AND the 3D objects behind */
+[data-laam-hero],
+[data-laam-build],
+[data-laam-gallery],
+#story,
+#visit {
+  position: relative;
+  z-index: 10;
+}
+
+/* The 3D BG canvas itself */
+canvas[style*="zIndex: 0"],
+canvas[style*="z-index: 0"] {
+  pointer-events: none !important;
+}
