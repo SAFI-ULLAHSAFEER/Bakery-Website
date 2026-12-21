@@ -27,6 +27,7 @@ export function AddToCartButton({
       onClick={(event) => {
         addToCart(product);
         flyToCart({ image: product.image, source: event.currentTarget });
+        window.dispatchEvent(new CustomEvent("laam:cart-change"));
         setAdded(true);
         window.setTimeout(() => setAdded(false), 1400);
       }}

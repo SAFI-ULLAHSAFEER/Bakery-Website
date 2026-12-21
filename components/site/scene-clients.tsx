@@ -46,3 +46,8 @@ export const ScrollIndicatorClient = dynamic(
   () => import("@/components/site/scroll-indicator").then(m => ({ default: m.ScrollIndicator })),
   { ssr: false }
 );
+
+export const OrderKitchenSceneClient = dynamic(
+  () => import("@/components/site/order-kitchen-scene").then(m => ({ default: m.OrderKitchenScene })),
+  { ssr: false }
+);
