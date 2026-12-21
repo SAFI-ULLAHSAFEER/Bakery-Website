@@ -338,10 +338,10 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       {/* =====================================================================
           03 — BUILD (#build) — Pinned scroll-driven ShawarmaStack
          ===================================================================== */}
-      <section id="build" data-laam-build data-topas-bg="#121d36" data-topas-skew className="relative isolate overflow-hidden bg-navy">
+      <section id="build" data-laam-build data-topas-bg="#121d36" className="relative isolate bg-navy">
         <div
           data-laam-build-inner
-          className="flex min-h-[100svh] flex-col justify-center px-4 py-16 sm:px-8 lg:py-14"
+          className="flex min-h-[100svh] w-full flex-col justify-center px-4 py-16 sm:px-8 lg:py-14"
         >
           <div className="mx-auto grid w-full max-w-[84rem] items-center gap-10 lg:grid-cols-[0.82fr_1.18fr] lg:gap-14">
             <div>

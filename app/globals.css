@@ -3480,3 +3480,79 @@ button[class*="group"]:active {
     will-change: auto !important;
   }
 }
+
+/* ============================================================
+   PINNED SECTION FIX — no blank backgrounds during scroll
+   ============================================================ */
+
+/* Build section — always covers full viewport when pinned */
+[data-laam-build] {
+  min-height: 100svh;
+  background-color: var(--color-navy) !important;
+  /* Stretch to fill any spacer GSAP adds below the pinned element */
+  position: relative;
+  z-index: 10;
+}
+
+/* Inner div stays full viewport height during pin */
+[data-laam-build-inner] {
+  min-height: 100svh;
+  width: 100%;
+  background-color: var(--color-navy);
+}
+
+/* Gallery section — always covers full viewport when pinned */
+[data-laam-gallery] {
+  min-height: 100svh;
+  background-color: var(--color-navy) !important;
+  position: relative;
+  z-index: 10;
+}
+
+[data-laam-gallery-pin] {
+  min-height: 100svh;
+  width: 100%;
+  background-color: var(--color-navy);
+}
+
+/* GSAP pin-spacer div — make sure it inherits bg */
+.gsap-pin-spacer {
+  background-color: inherit;
+}
+
+/* body bg must match so any small gaps are invisible */
+body {
+  background-color: var(--color-navy);
+}
+
+/* ============================================================
+   PINNED SECTION — solid background, no blank during scroll
+   ============================================================ */
+
+/* Build + gallery sections are pre-sized by JS to cover scroll distance.
+   Their bg-navy fills everything — the GSAP pin spacer is inside the section. */
+[data-laam-build],
+[data-laam-gallery] {
+  background-color: var(--color-navy);
+  /* overflow visible so the pinned inner is not clipped */
+  overflow: visible !important;
+}
+
+/* Inner pinned divs fill the viewport at all times */
+[data-laam-build-inner],
+[data-laam-gallery-pin] {
+  min-height: 100svh;
+  width: 100%;
+  /* solid bg on the pinned element itself as a failsafe */
+  background-color: var(--color-navy);
+}
+
+/* Make sure body bg matches — no flash of different color */
+html, body {
+  background-color: var(--color-navy);
+}
+
+/* GSAP spacer inherits section bg */
+.gsap-pin-spacer {
+  background-color: inherit !important;
+}

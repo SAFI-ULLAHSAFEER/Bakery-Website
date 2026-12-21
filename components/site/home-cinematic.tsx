@@ -442,7 +442,6 @@ export function HomeCinematic() {
             const inner = q("[data-laam-build-inner]", buildSection);
             const tools = buildTools(buildSection);
 
-            // The 6 SVG layers in order of assembly
             const LAYER_IDS = ["khubz", "chicken", "sauce", "pickles", "fries", "wrap"] as const;
             const layerEls = LAYER_IDS.map((id) =>
               buildSection.querySelector<HTMLElement>(`[data-shawarma-layer="${id}"]`),
@@ -451,15 +450,20 @@ export function HomeCinematic() {
             if (inner) {
               tools.setStep(0);
 
-              // Hide all layers initially (except khubz base)
+              // Pre-size the section to exactly cover the scroll distance
+              // so its bg-navy fills the spacer GSAP creates
+              const SCROLL_VH = 150; // 150vh of scroll
+              buildSection.style.minHeight = `${100 + SCROLL_VH}vh`;
+
               layerEls.forEach((el, i) => {
                 if (!el) return;
-                if (i === 0) {
-                  // khubz starts visible but scaled down
-                  gsap.set(el, { autoAlpha: 0, y: 55, scale: 0.88, rotation: -6 });
-                } else {
-                  gsap.set(el, { autoAlpha: 0, y: 80 + i * 20, scale: 0.75, rotation: (i % 2 === 0 ? -8 : 8) });
-                }
+                gsap.set(el, {
+                  autoAlpha: 0,
+                  y: 70 + i * 18,
+                  scale: 0.75,
+                  rotation: i % 2 === 0 ? -10 : 10,
+                  filter: "blur(3px)",
+                });
               });
 
               const emitProgress = (p: number) => {
@@ -468,16 +472,16 @@ export function HomeCinematic() {
                 tools.setStep(stepIdx);
               };
 
-              // Main scroll timeline — 300% scroll distance for 6 layers
               const tl = gsap.timeline({
                 defaults: { ease: "none" },
                 scrollTrigger: {
                   trigger: buildSection,
                   start: "top top",
-                  end: "+=300%",
-                  pin: inner,
+                  end: `+=${SCROLL_VH}%`,
+                  pin: inner,              // pin only the inner — section bg covers spacer
+                  pinnedContainer: buildSection,
                   anticipatePin: 1,
-                  scrub: 0.6,
+                  scrub: 0.55,
                   invalidateOnRefresh: true,
                   onUpdate: (self) => emitProgress(self.progress),
                 },
@@ -604,16 +608,23 @@ export function HomeCinematic() {
             const track = q("[data-laam-gallery-track]", gallery);
             if (pin && track) {
               const dist = () => Math.max(0, track.scrollWidth - window.innerWidth + 64);
+              // Pre-size the gallery section to cover its scroll distance
+              const setGalleryHeight = () => {
+                gallery.style.minHeight = `${window.innerHeight + dist()}px`;
+              };
+              setGalleryHeight();
               const tl = gsap.timeline({
                 defaults: { ease: "none" },
                 scrollTrigger: {
                   trigger: gallery,
                   start: "top top",
                   end: () => `+=${Math.max(dist(), 1)}`,
-                  pin,
+                  pin,                     // pin inner — section height covers the spacer
+                  pinnedContainer: gallery,
                   anticipatePin: 1,
                   scrub: 0.85,
                   invalidateOnRefresh: true,
+                  onRefresh: setGalleryHeight,
                 },
               });
               tl.to(track, { x: () => (isRtl ? dist() : -dist()) }, 0);
@@ -712,8 +723,8 @@ export function HomeCinematic() {
               defaults: { ease: "none" },
               scrollTrigger: {
                 trigger: buildSection,
-                start: "top 70%",
-                end: "bottom 10%",
+                start: "top 60%",
+                end: "bottom 40%",
                 scrub: 0.7,
                 onUpdate: (self) => {
                   const p = self.progress;
