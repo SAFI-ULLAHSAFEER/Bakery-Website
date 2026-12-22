@@ -3292,16 +3292,19 @@ footer .laam-rain-canvas {
 
 /* Header already has z-50 — no change needed */
 
-/* Main content — sits above the 3D canvas */
+/* Main content — sits above the 3D canvas.
+   Translucent navy scrim keeps the rain visible but soft behind text/UI. */
 .public-shell > main {
   position: relative;
   z-index: 10;
+  background-color: rgba(26, 41, 72, 0.6);
 }
 
-/* Footer — above canvas */
+/* Footer — above canvas, slightly stronger scrim for dense link rows */
 .public-shell > footer {
   position: relative;
   z-index: 10;
+  background-color: rgba(26, 41, 72, 0.68);
 }
 
 /* Every section background must be opaque enough to work

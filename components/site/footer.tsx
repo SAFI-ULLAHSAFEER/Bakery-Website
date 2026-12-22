@@ -8,7 +8,7 @@ import type { Dictionary, Locale } from "@/lib/i18n";
 
 export function SiteFooter({ locale, dict }: { locale: Locale; dict: Dictionary }) {
   return (
-    <footer className="relative mt-20 overflow-hidden bg-navy text-laam-cream">
+    <footer className="relative mt-20 overflow-hidden text-laam-cream">
       {/* Warm radial glow */}
       <div
         aria-hidden

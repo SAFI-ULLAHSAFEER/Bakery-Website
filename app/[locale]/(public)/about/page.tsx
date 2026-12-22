@@ -19,7 +19,7 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
   const dict = getDictionary(locale);
 
   return (
-    <div className="bg-navy">
+    <div>
       <section className="container-page grid items-center gap-10 pb-16 pt-28 lg:grid-cols-2 lg:pb-24 lg:pt-32">
         <div>
           <p className="eyebrow lite-rise">LAAM · Est. Port Louis</p>

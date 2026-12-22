@@ -74,14 +74,14 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   const whatsAppHref = buildWhatsAppLink("Hello LAAM! I would like to place an order.");
 
   return (
-    <div id="top" data-laam-home className="overflow-x-clip bg-navy text-laam-cream">
+    <div id="top" data-laam-home className="overflow-x-clip text-laam-cream">
 
       {/* =====================================================================
           01 — HERO
          ===================================================================== */}
       <section
         data-laam-hero
-        className="relative isolate flex min-h-[100svh] flex-col justify-between overflow-hidden bg-navy px-4 pb-8 pt-24 sm:px-8 sm:pt-28"
+        className="relative isolate flex min-h-[100svh] flex-col justify-between overflow-hidden px-4 pb-8 pt-24 sm:px-8 sm:pt-28"
       >
         {/* Radial glow */}
         <div
@@ -258,7 +258,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       {/* =====================================================================
           02 — BUILD SEQUENCE (#build, pinned scroll-scrub)
          ===================================================================== */}
-      <section id="build" className="relative isolate overflow-hidden bg-navy-deep text-laam-cream">
+      <section id="build" className="relative isolate overflow-hidden text-laam-cream">
         <div
           aria-hidden
           className="hero-kinetic hero-kinetic--right top-1/2 -z-10 -translate-y-1/2"
@@ -333,7 +333,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       {/* =====================================================================
           03 — SHORT MENU (#menu, pinned horizontal gallery on desktop)
          ===================================================================== */}
-      <section id="menu" className="relative isolate overflow-hidden bg-navy">
+      <section id="menu" className="relative isolate overflow-hidden">
         <div aria-hidden className="hero-kinetic hero-kinetic--left top-16 -z-10" data-parallax="80">
           <span className="text-[clamp(5rem,15vw,11rem)] font-extrabold tracking-[0.04em] text-laam-cream/[0.04]">
             SHORT&nbsp;MENU&nbsp;·&nbsp;SHORT&nbsp;MENU&nbsp;·&nbsp;SHORT&nbsp;MENU&nbsp;·
@@ -450,7 +450,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       {/* =====================================================================
           04 — STORY (#story)
          ===================================================================== */}
-      <section id="story" className="relative isolate overflow-hidden bg-navy px-4 py-20 sm:px-8 sm:py-28">
+      <section id="story" className="relative isolate overflow-hidden px-4 py-20 sm:px-8 sm:py-28">
         <BrandDoodles variant="navy" />
 
         <div className="relative mx-auto grid max-w-[84rem] items-center gap-12 lg:grid-cols-[1.05fr_0.95fr]">
@@ -524,7 +524,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       {/* =====================================================================
           05 — VISIT & HOURS (#visit)
          ===================================================================== */}
-      <section id="visit" className="relative isolate overflow-hidden bg-slate-navy text-laam-cream">
+      <section id="visit" className="relative isolate overflow-hidden text-laam-cream">
         <div aria-hidden className="hero-kinetic hero-kinetic--right top-6 -z-10" data-parallax="80">
           <span className="text-[clamp(5rem,15vw,11rem)] font-extrabold tracking-[0.04em] text-laam-sand/[0.055]">
             VISIT&nbsp;US&nbsp;·&nbsp;VISIT&nbsp;US&nbsp;·&nbsp;VISIT&nbsp;US&nbsp;·&nbsp;VISIT&nbsp;US&nbsp;·

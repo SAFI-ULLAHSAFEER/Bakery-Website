@@ -48,7 +48,7 @@ export default async function MenuPage({ params }: { params: Promise<{ locale: s
 
   return (
     <>
-      <section className="relative isolate overflow-hidden bg-navy px-4 pb-10 pt-28 sm:px-8 sm:pt-32">
+      <section className="relative isolate overflow-hidden px-4 pb-10 pt-28 sm:px-8 sm:pt-32">
         <BrandDoodles variant="navy" />
         <div className="relative mx-auto max-w-[76rem]">
           <p className="text-[11px] font-bold uppercase tracking-[0.28em] text-laam-sand">6 favorites</p>
@@ -69,7 +69,7 @@ export default async function MenuPage({ params }: { params: Promise<{ locale: s
         </div>
       </section>
 
-      <section className="relative bg-navy px-4 pb-20 pt-4 sm:px-8 sm:pb-28">
+      <section className="relative px-4 pb-20 pt-4 sm:px-8 sm:pb-28">
         <div className="mx-auto grid max-w-[76rem] grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3">
           {products.map((product, index) => (
             <ProductCard

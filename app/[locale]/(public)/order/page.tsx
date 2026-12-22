@@ -47,7 +47,7 @@ export default async function OrderPage({ params }: { params: Promise<{ locale: 
   });
 
   return (
-    <div className="relative min-h-screen bg-navy text-laam-cream">
+    <div className="relative min-h-screen text-laam-cream">
       <section className="container-page pb-16 pt-28 lg:pb-24 lg:pt-32">
         <OrderClient
           locale={locale}

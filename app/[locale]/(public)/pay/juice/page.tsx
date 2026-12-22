@@ -32,7 +32,7 @@ function InfoCard({
   children?: ReactNode;
 }) {
   return (
-    <div className="bg-navy">
+    <div>
       <section className="container-page flex min-h-[80vh] items-center justify-center pb-16 pt-28 lg:pt-32">
         <div className="lite-rise max-w-lg rounded-[2rem] bg-laam-cream p-8 text-center text-navy shadow-[0_36px_80px_-32px_rgba(4,8,18,0.95)]">
           <span className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-pomegranate/10 text-pomegranate">
@@ -103,7 +103,7 @@ export default async function JuiceSandboxPage({
   }
 
   return (
-    <div className="min-h-screen bg-navy">
+    <div className="min-h-screen">
       <section className="container-page pb-16 pt-28 lg:pb-24 lg:pt-32">
         <div className="mx-auto max-w-xl">
           <div className="lite-rise rounded-[2rem] bg-laam-cream p-6 text-navy shadow-[0_36px_80px_-32px_rgba(4,8,18,0.95)] sm:p-8">

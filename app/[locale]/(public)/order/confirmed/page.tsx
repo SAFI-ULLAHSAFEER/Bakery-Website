@@ -78,7 +78,7 @@ export default async function OrderConfirmedPage({
   );
 
   return (
-    <div className="min-h-screen bg-navy">
+    <div className="min-h-screen">
       <section className="container-page pb-16 pt-28 lg:pb-24 lg:pt-32">
         <div className="lite-rise relative mx-auto max-w-2xl overflow-hidden rounded-[2rem] bg-laam-cream p-6 text-navy shadow-[0_36px_80px_-32px_rgba(4,8,18,0.95)] sm:p-9">
           <div className="text-center">

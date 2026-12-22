@@ -3,11 +3,11 @@
 /**
  * BgScene3D — site-wide 3D food rain (LAAM wraps, falafel, gold stars).
  *
- * Runs as a fixed canvas above page backgrounds and below the header,
- * tumbling gently down the viewport on every public page.
+ * Runs as a fixed canvas behind page content and above the navy shell
+ * background, so tumbling food never covers text, cards or buttons.
  *
  * Key tuning:
- *  - z-index 20  → over page content, under fixed header (z-50)
+ *  - z-index 1   → above shell background, below main/footer (z-10)
  *  - pointer-events: none → never blocks clicks or scrolling
  *  - Slow drift speed so it doesn't distract from reading
  *  - Mouse repels objects (smooth, responsive), click fires a blast
@@ -89,13 +89,27 @@ export function BgScene3D() {
         const starGeo = new THREE.OctahedronGeometry(0.28, 0);
         const starMat = new THREE.MeshStandardMaterial({ color: 0xd8c0a0, roughness: 0.3, metalness: 0.55 });
 
+        /* ── View bounds (updated on resize, keeps rain inside any aspect) ── */
+        let halfW = 8;
+        let halfH = 4.2;
+
+        const resize = () => {
+          const w = window.innerWidth, h = window.innerHeight;
+          renderer.setSize(w, h, false);
+          camera.aspect = w / h;
+          camera.updateProjectionMatrix();
+          halfH = Math.tan((camera.fov * Math.PI) / 360) * camera.position.z;
+          halfW = halfH * camera.aspect;
+        };
+        resize();
+
         /* ── Object pool — exact same ratio as footer rain ── */
         type Body = { mesh: THREE_TYPES.Object3D; vx: number; vy: number; rx: number; ry: number };
         const bodies: Body[] = [];
         const rng = Math.random.bind(Math);
         const rngS = () => rng() - 0.5;
 
-        const count = window.innerWidth < 768 ? 12 : 22;
+        const count = window.innerWidth < 768 ? 10 : 22;
 
         for (let i = 0; i < count; i++) {
           let mesh: THREE_TYPES.Object3D;
@@ -108,8 +122,9 @@ export function BgScene3D() {
           } else {
             mesh = new THREE.Mesh(starGeo, starMat);
           }
+          if (window.innerWidth < 768) mesh.scale.multiplyScalar(0.78);
 
-          mesh.position.set((rng() - 0.5) * 18, (rng() - 0.5) * 10, (rng() - 0.5) * 3.5);
+          mesh.position.set(rngS() * 2 * halfW, rngS() * 2 * halfH, (rng() - 0.5) * 3.5);
           mesh.rotation.set(rng() * Math.PI * 2, rng() * Math.PI * 2, rng() * Math.PI * 2);
           scene.add(mesh);
           bodies.push({
@@ -121,15 +136,6 @@ export function BgScene3D() {
           });
         }
 
-        /* ── Resize ── */
-        const resize = () => {
-          const w = window.innerWidth, h = window.innerHeight;
-          renderer.setSize(w, h, false);
-          camera.aspect = w / h;
-          camera.updateProjectionMatrix();
-        };
-        resize();
-
         /* ── Visibility pause ── */
         let paused = document.hidden;
         const onVis = () => { paused = document.hidden; };
@@ -139,8 +145,8 @@ export function BgScene3D() {
         const onMove = (e: PointerEvent) => {
           if (e.pointerType !== "mouse") return;
           // Convert screen coords to scene coords
-          const nx = (e.clientX / window.innerWidth - 0.5) * 18;
-          const ny = (0.5 - e.clientY / window.innerHeight) * 9;
+          const nx = (e.clientX / window.innerWidth - 0.5) * 2 * halfW;
+          const ny = (0.5 - e.clientY / window.innerHeight) * 2 * halfH;
           for (const b of bodies) {
             const dx = b.mesh.position.x - nx;
             const dy = b.mesh.position.y - ny;
@@ -155,8 +161,8 @@ export function BgScene3D() {
 
         /* ── Click blast (same as footer) ── */
         const onBlast = (e: PointerEvent) => {
-          const nx = (e.clientX / window.innerWidth - 0.5) * 18;
-          const ny = (0.5 - e.clientY / window.innerHeight) * 9;
+          const nx = (e.clientX / window.innerWidth - 0.5) * 2 * halfW;
+          const ny = (0.5 - e.clientY / window.innerHeight) * 2 * halfH;
           for (const b of bodies) {
             const dx = b.mesh.position.x - nx;
             const dy = b.mesh.position.y - ny;
@@ -187,14 +193,15 @@ export function BgScene3D() {
             b.ry *= 0.999;
 
             // Wrap vertically
-            if (b.mesh.position.y < -6.5) {
-              b.mesh.position.y = 6.5;
-              b.mesh.position.x = rngS() * 18;
+            if (b.mesh.position.y < -halfH - 1.2) {
+              b.mesh.position.y = halfH + 1.2;
+              b.mesh.position.x = rngS() * 2 * halfW;
               b.vy = -(0.018 + rng() * 0.024);
             }
             // Wrap horizontally
-            if (b.mesh.position.x < -10) b.mesh.position.x = 10;
-            if (b.mesh.position.x > 10)  b.mesh.position.x = -10;
+            const edgeX = halfW * 1.15;
+            if (b.mesh.position.x < -edgeX) b.mesh.position.x = edgeX;
+            if (b.mesh.position.x > edgeX)  b.mesh.position.x = -edgeX;
           }
 
           renderer.render(scene, camera);
@@ -237,8 +244,8 @@ export function BgScene3D() {
         width: "100vw",
         height: "100vh",
         pointerEvents: "none",
-        zIndex: 20,
-        opacity: 0.78,
+        zIndex: 1,
+        opacity: 0.85,
         display: "block",
       }}
     />

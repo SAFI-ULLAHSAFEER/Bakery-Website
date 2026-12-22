@@ -29,7 +29,7 @@ export default async function LoyaltyPage({ params }: { params: Promise<{ locale
   ];
 
   return (
-    <div className="bg-navy">
+    <div>
       <section className="container-page grid items-center gap-10 pb-16 pt-28 lg:grid-cols-[1.05fr_0.95fr] lg:pb-24 lg:pt-32">
         <div>
           <p className="eyebrow lite-rise">{dict.nav.loyalty}</p>

@@ -21,7 +21,7 @@ export default async function ContactPage({ params }: { params: Promise<{ locale
   const whatsapp = buildWhatsAppLink("Hello LAAM! I would like to ask about an order.");
 
   return (
-    <div className="min-h-screen bg-navy">
+    <div className="min-h-screen">
       <section className="container-page pb-16 pt-28 lg:pb-24 lg:pt-32">
         <p className="eyebrow lite-rise">{dict.nav.contact}</p>
         <h1 className="lite-rise mt-3 font-poster text-4xl font-extrabold uppercase leading-[0.95] tracking-[0.02em] text-laam-cream sm:text-5xl lg:text-6xl">
