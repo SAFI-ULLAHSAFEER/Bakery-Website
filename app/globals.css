@@ -3622,3 +3622,119 @@ button[type="submit"]:not(:disabled):hover {
   60%  { transform: scale(0.92) rotate(2deg); opacity: 1; }
   100% { transform: scale(1) rotate(0deg); opacity: 1; }
 }
+
+/* ============================================================
+   STORY SECTION — unique food card reveals
+   ============================================================ */
+
+.story-food-card {
+  position: relative;
+  width: 11rem;
+  overflow: hidden;
+  border-radius: 1.25rem;
+  border: 3px solid var(--color-laam-cream);
+  background: var(--color-navy);
+  box-shadow: 0 28px 60px -18px rgba(6,10,22,0.92);
+  aspect-ratio: 4/5;
+  will-change: transform, opacity;
+}
+
+.story-food-card--left {
+  transform: rotate(-6deg);
+}
+
+.story-food-card--right {
+  transform: rotate(5deg);
+}
+
+.story-food-label {
+  position: absolute;
+  bottom: 0.5rem;
+  left: 0.5rem;
+  right: 0.5rem;
+  display: block;
+  padding: 0.25rem 0.6rem;
+  background: rgba(26,41,72,0.82);
+  backdrop-filter: blur(6px);
+  border-radius: 0.5rem;
+  font-family: var(--font-poster);
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-laam-cream);
+}
+
+.story-food-badge {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  display: block;
+  padding: 0.2rem 0.5rem;
+  background: var(--color-laam-sand);
+  border-radius: 9999px;
+  font-size: 0.6rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-navy-deep);
+}
+
+.story-mini-item {
+  width: 4.5rem;
+  height: 4.5rem;
+  overflow: hidden;
+  border-radius: 50%;
+  border: 2.5px solid var(--color-laam-sand);
+  background: var(--color-navy);
+  box-shadow: 0 12px 32px -10px rgba(6,10,22,0.85);
+  will-change: transform, opacity;
+}
+
+.story-mini-item--sm {
+  width: 3.5rem;
+  height: 3.5rem;
+}
+
+/* ============================================================
+   FOOTER — Developed by AXCIS
+   ============================================================ */
+
+footer a[href*="axcisltd"] {
+  transition: color 0.25s ease;
+}
+
+footer a[href*="axcisltd"]:hover span {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* ============================================================
+   BUILD + GALLERY — CSS sticky approach (no GSAP spacer)
+   ============================================================ */
+
+[data-laam-build] {
+  /* tall enough for 6 layer animation */
+  min-height: 280vh;
+  background-color: var(--color-navy);
+}
+
+[data-laam-build-inner] {
+  position: sticky;
+  top: 0;
+  min-height: 100svh;
+  background-color: var(--color-navy);
+  overflow: hidden;
+}
+
+[data-laam-gallery] {
+  background-color: var(--color-navy);
+}
+
+[data-laam-gallery-pin] {
+  position: sticky;
+  top: 0;
+  min-height: 100svh;
+  background-color: var(--color-navy);
+  overflow: hidden;
+}

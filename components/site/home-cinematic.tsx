@@ -299,6 +299,52 @@ export function HomeCinematic() {
           );
         });
 
+        /* ----------------------- story section food card reveals ----------------- */
+        // Left card — flies in from left with 3D rotation
+        qa("[data-story-reveal='left']").forEach((el) => {
+          gsap.set(el, { x: -120, rotation: -22, scale: 0.7, opacity: 0, transformPerspective: 800, rotateY: -35 });
+          gsap.to(el, {
+            x: 0, rotation: 0, scale: 1, opacity: 1, rotateY: 0,
+            duration: 1.2, ease: "back.out(1.5)",
+            scrollTrigger: { trigger: el.closest("section") ?? el, start: "top 72%", once: true },
+          });
+        });
+        // Right card — flies in from right
+        qa("[data-story-reveal='right']").forEach((el) => {
+          gsap.set(el, { x: 120, rotation: 18, scale: 0.7, opacity: 0, transformPerspective: 800, rotateY: 35 });
+          gsap.to(el, {
+            x: 0, rotation: 0, scale: 1, opacity: 1, rotateY: 0,
+            duration: 1.2, ease: "back.out(1.5)", delay: 0.15,
+            scrollTrigger: { trigger: el.closest("section") ?? el, start: "top 72%", once: true },
+          });
+        });
+        // Top item — drops from above
+        qa("[data-story-reveal='top']").forEach((el) => {
+          gsap.set(el, { y: -80, scale: 0.5, opacity: 0, rotation: -20 });
+          gsap.to(el, {
+            y: 0, scale: 1, opacity: 1, rotation: 0,
+            duration: 1.0, ease: "back.out(2)", delay: 0.3,
+            scrollTrigger: { trigger: el.closest("section") ?? el, start: "top 70%", once: true },
+          });
+        });
+        // Spin items — pop in with rotation, then idle float
+        qa("[data-story-reveal='spin']").forEach((el, i) => {
+          gsap.set(el, { scale: 0, rotation: i % 2 === 0 ? -180 : 180, opacity: 0 });
+          gsap.to(el, {
+            scale: 1, rotation: i % 2 === 0 ? -8 : 12, opacity: 1,
+            duration: 0.85, ease: "back.out(2.2)", delay: 0.4 + i * 0.15,
+            scrollTrigger: { trigger: el.closest("section") ?? el, start: "top 72%", once: true },
+            onComplete: () => {
+              gsap.to(el, {
+                y: i % 2 === 0 ? -12 : 10,
+                rotation: i % 2 === 0 ? -14 : 18,
+                duration: 2.8 + i * 0.4,
+                ease: "sine.inOut", repeat: -1, yoyo: true,
+              });
+            },
+          });
+        });
+
         /* -------------------- stamp card word-by-word scrub reveal ---------------- */
         qa("[data-laam-words]").forEach((el) => {
           const words = splitWords(el);
@@ -437,7 +483,7 @@ export function HomeCinematic() {
             });
           }
 
-          // 1. Pinned SVG Shawarma Builder — per-layer scroll-scrubbed animation
+          // 1. Build section — sticky inner div, layers animate on scroll through section
           if (buildSection) {
             const inner = q("[data-laam-build-inner]", buildSection);
             const tools = buildTools(buildSection);
@@ -450,20 +496,15 @@ export function HomeCinematic() {
             if (inner) {
               tools.setStep(0);
 
-              // Pre-size the section to exactly cover the scroll distance
-              // so its bg-navy fills the spacer GSAP creates
-              const SCROLL_VH = 150; // 150vh of scroll
-              buildSection.style.minHeight = `${100 + SCROLL_VH}vh`;
+              // Use CSS sticky instead of GSAP pin — no spacer div, no blank background
+              inner.style.position = "sticky";
+              inner.style.top = "0px";
+              // Section must be tall enough for 6-layer scroll
+              buildSection.style.minHeight = "280vh";
 
               layerEls.forEach((el, i) => {
                 if (!el) return;
-                gsap.set(el, {
-                  autoAlpha: 0,
-                  y: 70 + i * 18,
-                  scale: 0.75,
-                  rotation: i % 2 === 0 ? -10 : 10,
-                  filter: "blur(3px)",
-                });
+                gsap.set(el, { autoAlpha: 0, y: 65 + i * 15, scale: 0.78, rotation: i % 2 === 0 ? -10 : 10, filter: "blur(3px)" });
               });
 
               const emitProgress = (p: number) => {
@@ -477,154 +518,79 @@ export function HomeCinematic() {
                 scrollTrigger: {
                   trigger: buildSection,
                   start: "top top",
-                  end: `+=${SCROLL_VH}%`,
-                  pin: inner,              // pin only the inner — section bg covers spacer
-                  pinnedContainer: buildSection,
-                  anticipatePin: 1,
-                  scrub: 0.55,
+                  end: "bottom bottom",
+                  scrub: 0.6,
                   invalidateOnRefresh: true,
                   onUpdate: (self) => emitProgress(self.progress),
                 },
               });
 
-              // Progress bar fills across the whole timeline
               if (tools.bar) {
                 tl.fromTo(tools.bar, { scaleX: 0.02 }, { scaleX: 1, duration: 1 }, 0);
               }
 
-              // Each layer drops in one at a time — scrubbed so scroll-up reverses it
-              const STEP = 1 / LAYER_IDS.length; // each layer gets 1/6 of scroll
+              const STEP = 1 / LAYER_IDS.length;
               layerEls.forEach((el, i) => {
                 if (!el) return;
                 const start = i * STEP;
-                const end = start + STEP * 0.55; // animates in over first 55% of its slot
-
-                const entryRot = i % 2 === 0 ? -12 : 12;
                 const landRot = i % 3 === 0 ? -1.5 : i % 3 === 1 ? 1 : 0;
 
                 tl.fromTo(
                   el,
-                  {
-                    autoAlpha: 0,
-                    y: 70 + i * 12,
-                    scale: 0.72,
-                    rotation: entryRot,
-                    filter: "blur(4px)",
-                  },
-                  {
-                    autoAlpha: 1,
-                    y: 0,
-                    scale: 1,
-                    rotation: landRot,
-                    filter: "blur(0px)",
-                    ease: "back.out(1.6)",
-                    duration: STEP * 0.55,
-                  },
+                  { autoAlpha: 0, y: 65 + i * 15, scale: 0.78, rotation: i % 2 === 0 ? -10 : 10, filter: "blur(3px)" },
+                  { autoAlpha: 1, y: 0, scale: 1, rotation: landRot, filter: "blur(0px)", ease: "back.out(1.5)", duration: STEP * 0.5 },
                   start,
                 );
+                tl.to(el, { scaleY: 0.93, scaleX: 1.05, duration: STEP * 0.07, ease: "power2.out" }, start + STEP * 0.44);
+                tl.to(el, { scaleY: 1, scaleX: 1, duration: STEP * 0.1, ease: "elastic.out(1.1,0.5)" }, start + STEP * 0.51);
 
-                // Slight landing bounce — squash & stretch
-                tl.to(
-                  el,
-                  {
-                    scaleY: 0.92,
-                    scaleX: 1.06,
-                    duration: STEP * 0.08,
-                    ease: "power2.out",
-                  },
-                  start + STEP * 0.44,
-                );
-                tl.to(
-                  el,
-                  {
-                    scaleY: 1,
-                    scaleX: 1,
-                    duration: STEP * 0.12,
-                    ease: "elastic.out(1.2, 0.5)",
-                  },
-                  start + STEP * 0.52,
-                );
-
-                // Particle burst at landing moment
-                tl.call(
-                  () => {
-                    if (!tools.particles.length) return;
-                    gsap.fromTo(
-                      tools.particles,
-                      { autoAlpha: 1, x: 0, y: 0, scale: 0.4, rotate: 0 },
-                      {
-                        x: () => gsap.utils.random(-140, 140),
-                        y: () => gsap.utils.random(-120, 40),
-                        scale: () => gsap.utils.random(0.5, 1.3),
-                        rotate: () => gsap.utils.random(-90, 90),
-                        autoAlpha: 0,
-                        duration: 0.75,
-                        ease: "power2.out",
-                        stagger: { each: 0.01, from: "random" },
-                        overwrite: true,
-                      },
-                    );
-                  },
-                  undefined,
-                  start + STEP * 0.46,
-                );
+                tl.call(() => {
+                  if (!tools.particles.length) return;
+                  gsap.fromTo(tools.particles,
+                    { autoAlpha: 1, x: 0, y: 0, scale: 0.4, rotate: 0 },
+                    { x: () => gsap.utils.random(-140,140), y: () => gsap.utils.random(-120,40),
+                      scale: () => gsap.utils.random(0.5,1.3), rotate: () => gsap.utils.random(-90,90),
+                      autoAlpha: 0, duration: 0.75, ease: "power2.out",
+                      stagger: { each: 0.01, from: "random" }, overwrite: true },
+                  );
+                }, undefined, start + STEP * 0.46);
               });
 
-              // "Ready" badge pops in after all layers are down
               if (tools.ready) {
                 gsap.set(tools.ready, { autoAlpha: 0, scale: 0.72, rotation: -15 });
-                tl.to(
-                  tools.ready,
-                  {
-                    autoAlpha: 1,
-                    scale: 1,
-                    rotation: 0,
-                    ease: "back.out(2.2)",
-                    duration: STEP * 0.3,
-                  },
-                  STEP * 5.6,
-                );
+                tl.to(tools.ready, { autoAlpha: 1, scale: 1, rotation: 0, ease: "back.out(2.2)", duration: STEP * 0.3 }, STEP * 5.6);
               }
 
-              // Whole stage does a final satisfied settle + glow
               const stage = q("[data-laam-build-stage]", buildSection);
               if (stage) {
-                tl.to(
-                  stage,
-                  {
-                    filter: "drop-shadow(0 24px 48px rgba(216,192,160,0.35))",
-                    duration: STEP * 0.4,
-                  },
-                  STEP * 5.5,
-                );
+                tl.to(stage, { filter: "drop-shadow(0 24px 48px rgba(216,192,160,0.35))", duration: STEP * 0.4 }, STEP * 5.5);
               }
             }
           }
 
-          // 2. Pinned Horizontal Photo Gallery
+          // 2. Horizontal Photo Gallery — CSS sticky, no GSAP pin = no blank spacer
           const gallery = q("[data-laam-gallery]");
           if (gallery) {
             const pin = q("[data-laam-gallery-pin]", gallery);
             const track = q("[data-laam-gallery-track]", gallery);
             if (pin && track) {
+              // CSS sticky — the inner div sticks while section scrolls
+              pin.style.position = "sticky";
+              pin.style.top = "0px";
+
               const dist = () => Math.max(0, track.scrollWidth - window.innerWidth + 64);
-              // Pre-size the gallery section to cover its scroll distance
-              const setGalleryHeight = () => {
-                gallery.style.minHeight = `${window.innerHeight + dist()}px`;
-              };
-              setGalleryHeight();
+              const setH = () => { gallery.style.minHeight = `${window.innerHeight + dist()}px`; };
+              setH();
+
               const tl = gsap.timeline({
                 defaults: { ease: "none" },
                 scrollTrigger: {
                   trigger: gallery,
                   start: "top top",
-                  end: () => `+=${Math.max(dist(), 1)}`,
-                  pin,                     // pin inner — section height covers the spacer
-                  pinnedContainer: gallery,
-                  anticipatePin: 1,
+                  end: "bottom bottom",
                   scrub: 0.85,
                   invalidateOnRefresh: true,
-                  onRefresh: setGalleryHeight,
+                  onRefresh: setH,
                 },
               });
               tl.to(track, { x: () => (isRtl ? dist() : -dist()) }, 0);
@@ -700,6 +666,13 @@ export function HomeCinematic() {
         /* ---------------------------- mobile fallbacks ---------------------------- */
         mm.add("(max-width: 1023px)", () => {
           if (buildSection) {
+            const innerMob = q("[data-laam-build-inner]", buildSection);
+            if (innerMob) {
+              innerMob.style.position = "sticky";
+              innerMob.style.top = "0px";
+              buildSection.style.minHeight = "220vh";
+            }
+
             const LAYER_IDS_MOB = ["khubz", "chicken", "sauce", "pickles", "fries", "wrap"] as const;
             const layerElsMob = LAYER_IDS_MOB.map((id) =>
               buildSection.querySelector<HTMLElement>(`[data-shawarma-layer="${id}"]`),
@@ -707,15 +680,9 @@ export function HomeCinematic() {
             const tools = buildTools(buildSection);
             tools.setStep(0);
 
-            // Set initial hidden state for all layers
             layerElsMob.forEach((el, i) => {
               if (!el) return;
-              gsap.set(el, {
-                autoAlpha: 0,
-                y: 60 + i * 10,
-                scale: 0.78,
-                rotation: i % 2 === 0 ? -8 : 8,
-              });
+              gsap.set(el, { autoAlpha: 0, y: 55 + i * 10, scale: 0.78, rotation: i % 2 === 0 ? -8 : 8 });
             });
 
             const STEP_MOB = 1 / LAYER_IDS_MOB.length;
@@ -723,15 +690,15 @@ export function HomeCinematic() {
               defaults: { ease: "none" },
               scrollTrigger: {
                 trigger: buildSection,
-                start: "top 60%",
-                end: "bottom 40%",
+                start: "top top",
+                end: "bottom bottom",
                 scrub: 0.7,
                 onUpdate: (self) => {
                   const p = self.progress;
                   window.dispatchEvent(new CustomEvent("laam:build-progress", { detail: p }));
                   const stepIdx = Math.min(tools.steps.length - 1, Math.floor(p * tools.steps.length));
                   tools.setStep(stepIdx);
-                  if (tools.bar) tools.bar.style.transform = `scaleX(${Math.max(0.02, p)}) `;
+                  if (tools.bar) tools.bar.style.transform = `scaleX(${Math.max(0.02, p)})`;
                 },
               },
             });
@@ -742,7 +709,7 @@ export function HomeCinematic() {
               const landRot = i % 3 === 0 ? -1.5 : i % 3 === 1 ? 1 : 0;
               mobTl.fromTo(
                 el,
-                { autoAlpha: 0, y: 60 + i * 10, scale: 0.78, rotation: i % 2 === 0 ? -8 : 8 },
+                { autoAlpha: 0, y: 55 + i * 10, scale: 0.78, rotation: i % 2 === 0 ? -8 : 8 },
                 { autoAlpha: 1, y: 0, scale: 1, rotation: landRot, ease: "back.out(1.6)", duration: STEP_MOB * 0.6 },
                 start,
               );
@@ -750,11 +717,7 @@ export function HomeCinematic() {
 
             if (tools.ready) {
               gsap.set(tools.ready, { autoAlpha: 0, scale: 0.72 });
-              mobTl.to(
-                tools.ready,
-                { autoAlpha: 1, scale: 1, ease: "back.out(2)", duration: STEP_MOB * 0.3 },
-                STEP_MOB * 5.6,
-              );
+              mobTl.to(tools.ready, { autoAlpha: 1, scale: 1, ease: "back.out(2)", duration: STEP_MOB * 0.3 }, STEP_MOB * 5.6);
             }
           }
 

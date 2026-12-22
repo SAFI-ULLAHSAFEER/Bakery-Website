@@ -259,74 +259,90 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         data-topas-section
         className="relative isolate overflow-hidden bg-navy px-4 py-20 sm:px-8 sm:py-28"
       >
-        {/* Kinetic background text drifting right */}
-        <div
-          aria-hidden
-          data-topas-kinetic="right"
-          data-topas-amount="14"
-          className="pointer-events-none absolute inset-x-0 bottom-4 overflow-hidden"
-        >
+        {/* Kinetic background text */}
+        <div aria-hidden data-topas-kinetic="right" data-topas-amount="14"
+          className="pointer-events-none absolute inset-x-0 bottom-4 overflow-hidden">
           <span className="block whitespace-nowrap font-poster text-[clamp(5rem,16vw,12rem)] font-extrabold uppercase leading-none tracking-[0.06em] text-laam-sand/[0.06] select-none">
             STORY&nbsp;·&nbsp;STORY&nbsp;·&nbsp;STORY&nbsp;·&nbsp;STORY&nbsp;·
           </span>
         </div>
 
         <BrandDoodles variant="navy" />
+
         <div className="relative mx-auto max-w-4xl">
+
+          {/* ── LEFT: Croissant reveal card ── */}
           <div
-            data-laam-float="42"
-            data-laam-rot="-7"
-            className="absolute -start-10 -top-8 z-10 hidden w-44 overflow-hidden rounded-2xl border-4 border-laam-cream bg-navy shadow-[0_28px_60px_-24px_rgba(6,10,22,0.9)] xl:block xl:-start-24 xl:w-52"
+            data-laam-float="42" data-laam-rot="-7"
+            data-story-reveal="left"
+            className="absolute -start-10 -top-8 z-10 hidden xl:block xl:-start-28 xl:w-56"
           >
-            <div className="relative aspect-[4/5]">
-              <SafeImage src="/brand/products/mixed-shawarma.webp" alt="LAAM Shawarma" sizes="208px" />
+            <div className="story-food-card story-food-card--left">
+              <SafeImage src="/brand/products/butter-croissant.webp" alt="Butter Croissant" sizes="224px"
+                className="h-full w-full object-cover" />
+              <span className="story-food-label">Croissant</span>
+              <span className="story-food-badge">Fresh Daily</span>
             </div>
           </div>
 
+          {/* ── RIGHT: Shawarma reveal card ── */}
           <div
-            data-laam-float="-36"
-            data-laam-rot="6"
-            className="absolute -bottom-10 -end-10 z-10 hidden w-44 overflow-hidden rounded-2xl border-4 border-laam-cream bg-navy shadow-[0_28px_60px_-24px_rgba(6,10,22,0.9)] xl:block xl:-end-24 xl:w-52"
+            data-laam-float="-36" data-laam-rot="6"
+            data-story-reveal="right"
+            className="absolute -bottom-10 -end-10 z-10 hidden xl:block xl:-end-28 xl:w-56"
           >
-            <div className="relative aspect-[4/5]">
-              <SafeImage src="/brand/products/falafel-wrap.webp" alt="LAAM Falafel" sizes="208px" />
+            <div className="story-food-card story-food-card--right">
+              <SafeImage src="/brand/products/chicken-shawarma.webp" alt="Chicken Shawarma" sizes="224px"
+                className="h-full w-full object-cover" />
+              <span className="story-food-label">Shawarma</span>
+              <span className="story-food-badge">Halal</span>
+            </div>
+          </div>
+
+          {/* ── FLOATING MINI ITEMS — unique bakery items ── */}
+          <div aria-hidden data-story-reveal="top"
+            className="absolute -top-6 left-1/2 z-20 hidden -translate-x-1/2 xl:block">
+            <div className="story-mini-item">
+              <SafeImage src="/brand/products/glazed-donut.webp" alt="" sizes="72px"
+                className="h-full w-full object-cover" />
+            </div>
+          </div>
+
+          <div aria-hidden data-story-reveal="spin"
+            className="absolute -bottom-4 left-[15%] z-20 hidden xl:block">
+            <div className="story-mini-item story-mini-item--sm">
+              <SafeImage src="/brand/products/karak-tea.webp" alt="" sizes="56px"
+                className="h-full w-full object-cover" />
+            </div>
+          </div>
+
+          <div aria-hidden data-story-reveal="spin"
+            className="absolute -top-2 right-[12%] z-20 hidden xl:block">
+            <div className="story-mini-item story-mini-item--sm">
+              <SafeImage src="/brand/products/cinnamon-roll.webp" alt="" sizes="56px"
+                className="h-full w-full object-cover" />
             </div>
           </div>
 
           <article className="stamp-card-outer" data-topas-scale>
             <div className="stamp-card-frame">
               <div className="flex flex-wrap items-baseline justify-between gap-2 border-b-2 border-navy/15 pb-5">
-                <h2
-                  data-laam-split
-                  data-laam-jelly-color="#9f7c4e"
-                  data-topas-slide="left"
-                  className="font-poster text-5xl font-extrabold uppercase tracking-[0.04em] text-navy sm:text-7xl"
-                >
+                <h2 data-laam-split data-laam-jelly-color="#9f7c4e" data-topas-slide="left"
+                  className="font-poster text-5xl font-extrabold uppercase tracking-[0.04em] text-navy sm:text-7xl">
                   LAAM
                 </h2>
-                <span
-                  data-topas-label
-                  className="text-[11px] font-bold uppercase tracking-[0.22em] text-gold-dark"
-                >
+                <span data-topas-label className="text-[11px] font-bold uppercase tracking-[0.22em] text-gold-dark">
                   Plaine Verte · Port Louis
                 </span>
               </div>
-
-              <p
-                data-laam-words
-                className="mt-7 font-display text-xl leading-relaxed text-navy sm:text-3xl sm:leading-[1.4]"
-              >
+              <p data-laam-words className="mt-7 font-display text-xl leading-relaxed text-navy sm:text-3xl sm:leading-[1.4]">
                 Warm stone-oven khubz, slow-roasted shawarma, and crispy golden falafel made fresh every morning. Short menu, real spices, zero shortcuts.
               </p>
-
               <div className="mt-8 flex flex-wrap items-end justify-between gap-6">
                 <p className="text-xs font-bold uppercase tracking-[0.18em] text-navy/65">
                   Fresh daily · Halal · Family owned
                 </p>
-                <p
-                  data-laam-wipe
-                  className="font-display text-2xl font-semibold italic text-navy sm:text-3xl"
-                >
+                <p data-laam-wipe className="font-display text-2xl font-semibold italic text-navy sm:text-3xl">
                   One wrap is never enough.
                 </p>
               </div>

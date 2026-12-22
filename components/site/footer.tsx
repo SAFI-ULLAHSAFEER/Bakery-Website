@@ -127,6 +127,14 @@ export function SiteFooter({ locale, dict }: { locale: Locale; dict: Dictionary 
         <div className="mt-6 flex flex-wrap items-center justify-between gap-3 text-[11px] font-semibold uppercase tracking-[0.16em] text-laam-sand/60">
           <span>Tap the 3D wraps ↑</span>
           <span>© {new Date().getFullYear()} LAAM · Plaine Verte, Port Louis</span>
+          <a
+            href="https://axcisltd.co.uk/"
+            target="_blank"
+            rel="noreferrer"
+            className="transition hover:text-laam-sand"
+          >
+            Developed by <span className="text-laam-sand">AXCIS</span>
+          </a>
         </div>
       </div>
     </footer>
