@@ -43,7 +43,7 @@ export function SiteFooter({ locale, dict }: { locale: Locale; dict: Dictionary 
         <div className="mt-14 select-none overflow-hidden sm:mt-16">
           <p
             aria-label="YALLA!"
-            data-reveal
+            data-laam-yalla
             data-parallax="40"
             className="footer-yalla font-poster text-[clamp(5.2rem,22vw,18rem)] font-extrabold uppercase leading-[0.82] tracking-[-0.025em] text-laam-cream"
           >

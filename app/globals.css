@@ -4203,3 +4203,212 @@ footer a[href*="axcisltd"]:hover span {
     display: none;
   }
 }
+
+/* ============================================================
+   TOPAS-STYLE HOME MOTION (GSAP) — gates + pinned build/gallery
+   ============================================================ */
+
+/* GSAP takes over the hero CSS entrance once it is initialised */
+html.laam-anim .hero-title,
+html.laam-anim .hero-letter,
+html.laam-anim .hero-medallion,
+html.laam-anim .lite-rise,
+html.laam-anim .hero-orbit-layer {
+  animation: none !important;
+}
+
+/* No flash before GSAP writes its inline start states */
+html.laam-anim:not(.laam-anim-ready) .hero-letter,
+html.laam-anim:not(.laam-anim-ready) [data-hero-medallion] {
+  opacity: 0;
+}
+
+html.laam-anim .hero-letter {
+  will-change: transform, opacity;
+}
+
+html.laam-anim .laam-build-step.is-active {
+  animation: none;
+}
+
+html.laam-anim .laam-build-progress-fill {
+  transform: scaleX(0);
+}
+html.laam-anim [dir="rtl"] .laam-build-progress-fill {
+  transform-origin: right center;
+}
+
+/* SplitText helpers */
+.laam-split-line {
+  will-change: transform;
+}
+.laam-word {
+  will-change: opacity;
+}
+
+/* Live open/closed status pill */
+.live-dot {
+  display: inline-block;
+  height: 8px;
+  width: 8px;
+  flex-shrink: 0;
+  border-radius: 9999px;
+  background: #94a3b8;
+}
+.live-dot.is-open {
+  background: #4ade80;
+  animation: livePulse 1.8s ease-out infinite;
+}
+.live-dot.is-closed {
+  background: #f87171;
+}
+@keyframes livePulse {
+  0% { box-shadow: 0 0 0 0 rgba(74, 222, 128, 0.55); }
+  70%, 100% { box-shadow: 0 0 0 7px rgba(74, 222, 128, 0); }
+}
+
+/* Horizontal gallery — native swipe on mobile, GSAP pin on >=768px */
+.laam-gallery-viewport {
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  -webkit-overflow-scrolling: touch;
+}
+.laam-gallery-viewport::-webkit-scrollbar {
+  display: none;
+}
+.laam-gallery-track {
+  display: flex;
+  width: max-content;
+  align-items: stretch;
+  gap: 1rem;
+  padding-inline: clamp(1rem, calc((100vw - 84rem) / 2 + 2rem), 40rem);
+  padding-block: 0.5rem 1.5rem;
+  will-change: transform;
+}
+.laam-gallery-card {
+  flex: 0 0 auto;
+  width: min(82vw, 23rem);
+  scroll-snap-align: center;
+  transform-origin: center center;
+  will-change: transform;
+}
+.laam-gallery-card > article {
+  height: 100%;
+}
+@media (min-width: 768px) {
+  .laam-gallery-card {
+    width: clamp(18rem, min(34vw, 44svh), 27rem);
+  }
+}
+
+/* Pinned gallery viewport fit — clears the fixed header and scales with svh */
+[data-gallery-pin] {
+  padding-top: clamp(5rem, 11svh, 7rem);
+  padding-bottom: clamp(0.75rem, 2svh, 1.5rem);
+}
+[data-gallery-pin] h2[data-split-lines] {
+  font-size: clamp(2.35rem, 6.6svh, 4.5rem);
+}
+[data-gallery-pin] .laam-gallery-viewport {
+  margin-top: clamp(1rem, 3.2svh, 2.5rem);
+}
+[data-gallery-pin] [data-gallery-cta] {
+  margin-top: clamp(0.9rem, 2.6svh, 2.5rem);
+}
+
+/* Pinned build sequence — clean step list + compact mobile fit */
+[data-build-pin] {
+  background:
+    radial-gradient(ellipse 55% 45% at 72% 50%, rgba(216, 192, 160, 0.08), transparent 70%);
+}
+[data-build-steps] {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+[data-build-steps] .laam-build-step {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.42rem 0.8rem;
+  border: 0;
+  border-radius: 0.9rem;
+  background: transparent;
+  overflow: visible;
+  font-size: 0.95rem;
+  font-weight: 600;
+  line-height: 1.25;
+  color: rgba(248, 244, 235, 0.48);
+  transition: color 0.3s ease, background-color 0.3s ease;
+  animation: none !important;
+}
+[data-build-steps] .laam-build-step::before {
+  display: none;
+}
+[data-build-steps] .laam-build-step.is-active {
+  background: rgba(216, 192, 160, 0.14) !important;
+  border: 0 !important;
+  color: var(--color-laam-cream);
+}
+[data-build-steps] .laam-build-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  height: 1.75rem;
+  width: 1.75rem;
+  min-width: 1.75rem;
+  border-radius: 9999px;
+  border: 1px solid rgba(216, 192, 160, 0.4);
+  background: transparent;
+  font-family: var(--font-poster);
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  color: var(--color-laam-sand);
+  text-shadow: none;
+  transform: none;
+  transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease;
+}
+[data-build-steps] .laam-build-step.is-active .laam-build-num {
+  background: var(--color-laam-sand);
+  border-color: var(--color-laam-sand);
+  color: var(--color-navy-deep);
+  text-shadow: none;
+}
+@media (max-width: 1023px) {
+  [data-build-pin] {
+    padding-top: 5rem;
+    padding-bottom: 0.75rem;
+  }
+  [data-build-pin] .laam-build-stage {
+    max-width: min(52vw, 16rem);
+  }
+  [data-build-steps] {
+    gap: 0.1rem;
+  }
+  [data-build-steps] .laam-build-step {
+    padding: 0.28rem 0.5rem;
+    gap: 0.55rem;
+    font-size: 0.82rem;
+  }
+  [data-build-steps] .laam-build-num {
+    height: 1.35rem;
+    width: 1.35rem;
+    min-width: 1.35rem;
+    font-size: 0.66rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .live-dot.is-open {
+    animation: none;
+  }
+  .laam-gallery-card {
+    width: min(86vw, 23rem);
+  }
+}

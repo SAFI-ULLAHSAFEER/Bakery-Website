@@ -9,6 +9,7 @@ import { SiteMotion3D } from "@/components/site/site-motion-3d";
 import { ClickBurst } from "@/components/site/click-burst";
 import { PageStage } from "@/components/site/page-stage";
 import {
+  SmoothScrollClient,
   SiteIntroClient,
   PageCurtainClient,
   CustomCursorClient,
@@ -29,6 +30,7 @@ export default async function PublicLayout({
   return (
     <div className="public-shell flex min-h-dvh flex-col">
       <Reveal />
+      <SmoothScrollClient />
       <SiteMotion3D />
       <ClickBurst />
       <CustomCursorClient />
