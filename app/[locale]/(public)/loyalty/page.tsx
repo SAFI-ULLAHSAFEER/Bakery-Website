@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
@@ -6,6 +7,8 @@ import { getDictionary, isLocale } from "@/lib/i18n";
 import { getLoyaltySettings } from "@/lib/settings";
 import { StampRow } from "@/components/site/stamp-row";
 import { ButtonLink } from "@/components/ui/button";
+
+const delay = (ms: number) => ({ "--d": `${ms}ms` }) as CSSProperties;
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
@@ -26,93 +29,107 @@ export default async function LoyaltyPage({ params }: { params: Promise<{ locale
   ];
 
   return (
-    <>
-      <section className="border-b border-ink/5 bg-gradient-to-b from-sand/60 to-cream">
-        <div className="container-page grid items-center gap-10 pb-14 pt-24 lg:grid-cols-[1.05fr_0.95fr] lg:pb-20 lg:pt-28">
-          <div>
-            <p className="eyebrow" data-ed-track>{dict.nav.loyalty}</p>
-            <h1 data-ed-words data-ed-jelly className="mt-4 max-w-xl font-display text-4xl font-semibold leading-tight sm:text-5xl">{dict.loyalty.title}</h1>
-            <p className="mt-4 max-w-lg text-base leading-relaxed text-ink/60" data-ed-fade>{dict.loyalty.subtitle}</p>
-            <div className="mt-8 flex flex-wrap gap-3" data-ed-fade>
-              <ButtonLink href={`/${locale}/register`} size="lg">{dict.loyalty.joinCta}</ButtonLink>
-              <ButtonLink href={`/${locale}/login`} variant="outline" size="lg">{dict.loyalty.members}</ButtonLink>
-            </div>
-            <div className="mt-8 flex flex-wrap gap-x-8 gap-y-3 text-sm text-ink/65" data-ed-fade>
-              <span className="flex items-center gap-2"><Cake className="h-4 w-4 text-pomegranate" /> {settings.welcomeDiscountPct}% welcome</span>
-              <span className="flex items-center gap-2"><Users className="h-4 w-4 text-olive" /> {settings.referralPoints} pts per referral</span>
-              <span className="flex items-center gap-2"><Gift className="h-4 w-4 text-saffron" /> {settings.birthdayDiscountPct}% birthday</span>
-            </div>
+    <div className="bg-navy">
+      <section className="container-page grid items-center gap-10 pb-16 pt-28 lg:grid-cols-[1.05fr_0.95fr] lg:pb-24 lg:pt-32">
+        <div>
+          <p className="eyebrow lite-rise">{dict.nav.loyalty}</p>
+          <h1 className="lite-rise mt-3 max-w-xl font-poster text-4xl font-extrabold uppercase leading-[0.95] tracking-[0.02em] text-laam-cream sm:text-5xl lg:text-6xl" style={delay(70)}>
+            {dict.loyalty.title}
+          </h1>
+          <p className="lite-rise mt-4 max-w-lg text-base leading-relaxed text-laam-cream/70" style={delay(140)}>
+            {dict.loyalty.subtitle}
+          </p>
+          <div className="lite-rise mt-8 flex flex-wrap gap-3" style={delay(210)}>
+            <ButtonLink href={`/${locale}/register`} size="lg">{dict.loyalty.joinCta}</ButtonLink>
+            <ButtonLink href={`/${locale}/login`} variant="outline" size="lg">{dict.loyalty.members}</ButtonLink>
           </div>
+          <div className="lite-rise mt-8 flex flex-wrap gap-x-8 gap-y-3 text-sm text-laam-cream/75" style={delay(280)}>
+            <span className="flex items-center gap-2"><Cake className="h-4 w-4 text-laam-sand" /> {settings.welcomeDiscountPct}% welcome</span>
+            <span className="flex items-center gap-2"><Users className="h-4 w-4 text-laam-sand" /> {settings.referralPoints} pts per referral</span>
+            <span className="flex items-center gap-2"><Gift className="h-4 w-4 text-laam-sand" /> {settings.birthdayDiscountPct}% birthday</span>
+          </div>
+        </div>
 
-          <div data-sig-loyalty className="[perspective:1200px]">
-            <div data-ed-media data-tilt className="relative overflow-hidden rounded-[2rem] border border-ink/10 bg-ink p-7 text-cream shadow-[var(--shadow-soft)]">
-              <div className="flex items-center justify-between">
-                <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-cream/65">{dict.portal.title}</p>
-                <span className="rounded-full bg-saffron px-3 py-1 text-[11px] font-bold text-ink">{settings.stampsRequired} / {settings.stampsRequired}</span>
-              </div>
-              <div data-sig-stamps className="mt-6">
-                <StampRow stamps={settings.stampsRequired} size="md" />
-              </div>
-              <div className="mt-6 grid grid-cols-2 gap-3">
-                <div className="rounded-2xl bg-cream/10 p-4">
-                  <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-cream/65">{dict.portal.stamps}</p>
-                  <p className="mt-1 font-display text-3xl text-saffron">{settings.stampsRequired}</p>
-                </div>
-                <div className="rounded-2xl bg-cream/10 p-4">
-                  <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-cream/65">{dict.portal.points}</p>
-                  <p className="mt-1 font-display text-3xl text-saffron">{settings.pointsPerVisit}</p>
-                </div>
-              </div>
-              <p className="mt-5 text-xs leading-relaxed text-cream/70">{dict.loyalty.expiryNote}</p>
+        <div data-reveal>
+          <div className="relative overflow-hidden rounded-[2rem] bg-laam-cream p-7 text-navy shadow-[0_36px_80px_-32px_rgba(4,8,18,0.95)]">
+            <div className="flex items-center justify-between">
+              <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-navy/60">{dict.portal.title}</p>
+              <span className="rounded-full bg-navy px-3 py-1 text-[11px] font-bold text-laam-sand">{settings.stampsRequired} / {settings.stampsRequired}</span>
             </div>
+            <div className="mt-6">
+              <StampRow stamps={settings.stampsRequired} size="md" />
+            </div>
+            <div className="mt-6 grid grid-cols-2 gap-3">
+              <div className="rounded-2xl bg-navy p-4 text-laam-cream">
+                <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-laam-cream/60">{dict.portal.stamps}</p>
+                <p className="mt-1 font-poster text-3xl font-extrabold text-laam-sand">{settings.stampsRequired}</p>
+              </div>
+              <div className="rounded-2xl bg-navy p-4 text-laam-cream">
+                <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-laam-cream/60">{dict.portal.points}</p>
+                <p className="mt-1 font-poster text-3xl font-extrabold text-laam-sand">{settings.pointsPerVisit}</p>
+              </div>
+            </div>
+            <p className="mt-5 text-xs leading-relaxed text-navy/65">{dict.loyalty.expiryNote}</p>
           </div>
         </div>
       </section>
 
-      <section className="container-page pt-16">
-        <div className="grid gap-5 md:grid-cols-3" data-ed-group>
-          {perks.map((perk) => (
-            <div key={perk.title} data-ed-item data-tilt className="rounded-2xl border border-ink/10 bg-white/60 p-7 shadow-[var(--shadow-card)] hover:border-gold/45">
-              <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-saffron/15 text-[#7a530c]">
+      <section className="container-page pb-16">
+        <div className="grid gap-5 md:grid-cols-3">
+          {perks.map((perk, index) => (
+            <div
+              key={perk.title}
+              data-reveal
+              style={delay(index * 90)}
+              className="rounded-[1.5rem] border border-laam-sand/25 bg-navy-deep/70 p-7 transition-colors hover:border-laam-sand/60"
+            >
+              <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-laam-sand/15 text-laam-sand">
                 <perk.icon className="h-6 w-6" />
               </span>
-              <h2 className="mt-5 font-display text-xl font-semibold">{perk.title}</h2>
-              <p className="mt-2 text-sm leading-relaxed text-ink/60">{perk.text}</p>
+              <h2 className="mt-5 font-poster text-2xl font-extrabold uppercase tracking-[0.02em] text-laam-cream">{perk.title}</h2>
+              <p className="mt-2 text-sm leading-relaxed text-laam-cream/70">{perk.text}</p>
             </div>
           ))}
         </div>
       </section>
 
-      <section className="container-page pt-16">
-        <h2 data-ed-words className="font-display text-3xl font-semibold">{dict.loyalty.faqTitle}</h2>
-        <div className="mt-6 grid gap-3 md:grid-cols-2" data-ed-group>
+      <section className="container-page pb-20">
+        <h2 data-reveal className="font-poster text-3xl font-extrabold uppercase tracking-[0.02em] text-laam-cream sm:text-4xl">
+          {dict.loyalty.faqTitle}
+        </h2>
+        <div className="mt-6 grid gap-3 md:grid-cols-2">
           {[
             [dict.loyalty.faq1Q, dict.loyalty.faq1A],
             [dict.loyalty.faq2Q, dict.loyalty.faq2A],
             [dict.loyalty.faq3Q, dict.loyalty.faq3A],
             [dict.loyalty.faq4Q, dict.loyalty.faq4A],
-          ].map(([question, answer]) => (
-            <details key={question} data-ed-item className="group rounded-2xl border border-ink/10 bg-white/60 p-5 open:bg-white">
-              <summary className="cursor-pointer list-none text-sm font-semibold [&::-webkit-details-marker]:hidden">
+          ].map(([question, answer], index) => (
+            <details
+              key={question}
+              data-reveal
+              style={delay(index * 60)}
+              className="group rounded-2xl border border-laam-sand/25 bg-navy-deep/70 p-5 open:border-laam-sand/60"
+            >
+              <summary className="cursor-pointer list-none text-sm font-semibold text-laam-cream [&::-webkit-details-marker]:hidden">
                 <span className="flex items-center justify-between gap-4">
                   {question}
-                  <span className="text-lg text-pomegranate transition group-open:rotate-45">+</span>
+                  <span className="text-lg text-laam-sand transition group-open:rotate-45">+</span>
                 </span>
               </summary>
-              <p className="mt-3 text-sm leading-relaxed text-ink/60">{answer}</p>
+              <p className="mt-3 text-sm leading-relaxed text-laam-cream/70">{answer}</p>
             </details>
           ))}
         </div>
-        <p className="mt-8 text-sm text-ink/65">
-          {dict.contact.title} · <Link href={`/${locale}/contact`} className="font-semibold text-pomegranate hover:underline">{dict.nav.contact}</Link>
+        <p className="mt-8 text-sm text-laam-cream/70">
+          {dict.contact.title} · <Link href={`/${locale}/contact`} className="font-semibold text-laam-sand hover:underline">{dict.nav.contact}</Link>
         </p>
-        <p className="mt-4 pb-10 text-xs text-ink/50 text-center">
+        <p className="mt-4 pb-4 text-center text-xs text-laam-cream/55">
           By joining you agree to our{" "}
-          <Link href={`/${locale}/terms`} className="underline hover:text-pomegranate">Terms</Link>
+          <Link href={`/${locale}/terms`} className="underline hover:text-laam-sand">Terms</Link>
           {" "}and{" "}
-          <Link href={`/${locale}/privacy`} className="underline hover:text-pomegranate">Privacy Policy</Link>.
+          <Link href={`/${locale}/privacy`} className="underline hover:text-laam-sand">Privacy Policy</Link>.
         </p>
       </section>
-    </>
+    </div>
   );
 }

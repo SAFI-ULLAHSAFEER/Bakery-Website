@@ -1,8 +1,8 @@
 import type { CSSProperties } from "react";
 import Link from "next/link";
+import { Star } from "lucide-react";
 import { AddToCartButton } from "@/components/site/add-to-cart";
 import { SafeImage } from "@/components/site/safe-image";
-import { Badge } from "@/components/ui/badge";
 import { formatMoney } from "@/lib/money";
 
 export type ProductCardData = {
@@ -42,85 +42,60 @@ export function ProductCard({
   reveal?: boolean;
 }) {
   const name = locale === "fr" ? product.nameFr : locale === "ar" ? product.nameAr : product.nameEn;
-  const style = typeof index === "number" ? ({ "--i": index } as CSSProperties) : undefined;
+  const style =
+    typeof index === "number" && reveal ? ({ "--d": `${index * 80}ms` } as CSSProperties) : undefined;
 
   return (
     <article
-      data-tilt
-      data-card-reveal={reveal ? "" : undefined}
       data-product-id={product.id}
+      data-reveal={reveal ? "" : undefined}
       style={style}
-      className="product-card group relative flex flex-col overflow-hidden rounded-2xl border border-gold/35 bg-white/75 shadow-[var(--shadow-card),inset_0_0_0_1px_rgba(250,245,236,0.7)] hover:border-gold/70 hover:shadow-[var(--shadow-soft)] active:scale-[0.99]"
+      className="menu-card group relative flex flex-col overflow-hidden rounded-[1.75rem] border border-laam-sand/25 bg-navy-deep/70 shadow-[0_28px_60px_-36px_rgba(4,8,18,0.95)] hover:border-laam-sand/60"
     >
       <Link
         href={`/${locale}/menu/${product.slug}`}
-        data-cursor-label={detailsLabel}
-        className="relative block aspect-[4/3] overflow-hidden bg-sand"
+        aria-label={name}
+        className="relative block aspect-[4/3] overflow-hidden bg-navy-light"
       >
         <SafeImage
           src={product.image}
           alt={name}
-          className="transition duration-[1100ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.1] group-hover:rotate-[1deg]"
+          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+          className="transition duration-700 group-hover:scale-105"
         />
-        <span
-          aria-hidden
-          className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#2b160e]/55 via-[#2b160e]/5 to-transparent opacity-0 transition-opacity duration-500 group-hover:opacity-100"
-        />
-        <span
-          aria-hidden
-          className="pointer-events-none absolute inset-x-3 bottom-3 flex translate-y-4 items-center justify-between opacity-0 transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-y-0 group-hover:opacity-100"
-        >
-          <span
-            data-details-chip
-            className="rounded-full border border-cream/35 bg-brown-deep/60 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.16em] text-cream backdrop-blur-sm transition-opacity duration-200"
-          >
-            {detailsLabel}
-          </span>
-          <span className="grid h-8 w-8 place-items-center rounded-full bg-gold text-sm font-bold text-brown-deep shadow-[0_6px_18px_rgba(43,22,14,0.35)]">
-            <span className="rtl:hidden">→</span>
-            <span className="hidden rtl:inline">←</span>
-          </span>
-        </span>
         {product.isFeatured ? (
-          <span className="absolute start-3 top-3">
-            <Badge tone="ink">{popularLabel}</Badge>
+          <span className="absolute start-3 top-3 inline-flex items-center gap-1 rounded-full bg-laam-sand px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-[0.14em] text-navy-deep">
+            <Star className="h-3 w-3 fill-navy-deep" aria-hidden />
+            {popularLabel}
           </span>
         ) : null}
+        <span className="absolute end-4 top-4 rounded-full bg-navy-deep/80 px-3 py-1 text-xs font-extrabold text-laam-cream tabular-nums backdrop-blur-sm">
+          {formatMoney(Number(product.price))}
+        </span>
       </Link>
-      <div className="flex flex-1 flex-col gap-2.5 p-3 sm:gap-3 sm:p-4">
-        <div className="flex flex-col gap-1 sm:flex-row sm:items-start sm:justify-between sm:gap-3">
-          <div className="min-w-0">
-            <p className="line-clamp-2 text-[10px] font-bold uppercase leading-tight tracking-[0.16em] text-ink/60 sm:text-[11px] sm:tracking-[0.18em]">
-              {categoryName ?? "LAAM"}
-            </p>
-            <h3 className="mt-0.5 font-display text-base font-semibold leading-tight sm:mt-1 sm:text-lg">
-              <Link href={`/${locale}/menu/${product.slug}`} className="product-title hover:text-pomegranate">
-                {name}
-              </Link>
-            </h3>
-            {product.nutrition ? (
-              <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[10px] text-ink/55 sm:text-[11px]">
-                <span>🔥 {product.nutrition.calories} kcal</span>
-                <span className="text-ink/30">·</span>
-                <span>💪 {product.nutrition.protein}g</span>
-                <span className="text-ink/30">·</span>
-                <span>🌾 {product.nutrition.fiber}g</span>
-              </p>
-            ) : null}
-          </div>
-          <p className="shrink-0 self-start rounded-full bg-laam-sand/30 px-2.5 py-0.5 text-xs font-bold text-navy transition duration-300 group-hover:-translate-y-0.5 group-hover:bg-navy group-hover:text-laam-cream sm:px-3 sm:py-1 sm:text-sm">
-            {formatMoney(Number(product.price))}
-          </p>
-        </div>
-        <div className="mt-auto flex items-center justify-end gap-2 sm:justify-between">
-          <Link href={`/${locale}/menu/${product.slug}`} className="hidden text-xs font-semibold text-ink/65 hover:text-pomegranate sm:inline">
-            {detailsLabel} <span className="rtl:hidden">→</span><span className="hidden rtl:inline">←</span>
+
+      <div className="flex flex-1 flex-col p-5">
+        <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-laam-sand">
+          {categoryName ?? "LAAM"}
+        </p>
+        <h3 className="mt-1 font-poster text-2xl font-extrabold uppercase leading-none text-laam-cream sm:text-3xl">
+          <Link href={`/${locale}/menu/${product.slug}`} className="transition hover:text-laam-sand">
+            {name}
           </Link>
+        </h3>
+        <div className="mt-5 flex items-center justify-between gap-3">
           <AddToCartButton
             product={{ id: product.id, name, price: Number(product.price), image: product.image }}
             label={addLabel}
             compact
           />
+          <Link
+            href={`/${locale}/menu/${product.slug}`}
+            className="text-xs font-bold uppercase tracking-[0.16em] text-laam-cream/70 transition hover:text-laam-sand"
+          >
+            {detailsLabel} <span className="rtl:hidden">→</span>
+            <span className="hidden rtl:inline">←</span>
+          </Link>
         </div>
       </div>
     </article>

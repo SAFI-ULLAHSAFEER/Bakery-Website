@@ -10,6 +10,7 @@ function bumpCart(target: HTMLElement) {
   window.setTimeout(() => target.classList.remove("cart-bump"), 720);
 }
 
+/** Lightweight fly-to-cart chip using the Web Animations API (no GSAP). */
 export function flyToCart({ image, source }: FlyOptions) {
   if (typeof window === "undefined") return;
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -19,7 +20,7 @@ export function flyToCart({ image, source }: FlyOptions) {
 
   const sourceImg =
     source?.closest<HTMLElement>("[data-product-id]")?.querySelector("img") ??
-    document.querySelector<HTMLImageElement>("[data-dish-orbit] img");
+    document.querySelector<HTMLImageElement>("[data-product-id] img");
   const fromRect = (sourceImg ?? source ?? target).getBoundingClientRect();
   const toRect = target.getBoundingClientRect();
   if (!fromRect.width || !toRect.width) return;
@@ -32,10 +33,10 @@ export function flyToCart({ image, source }: FlyOptions) {
   chip.style.height = `${size}px`;
   if (image) chip.style.backgroundImage = `url("${image}")`;
 
-  const startX = fromRect.left + fromRect.width / 2;
-  const startY = fromRect.top + fromRect.height / 2;
-  const endX = toRect.left + toRect.width / 2;
-  const endY = toRect.top + toRect.height / 2;
+  const startX = fromRect.left + fromRect.width / 2 - size / 2;
+  const startY = fromRect.top + fromRect.height / 2 - size / 2;
+  const endX = toRect.left + toRect.width / 2 - size / 2;
+  const endY = toRect.top + toRect.height / 2 - size / 2;
   const dx = endX - startX;
   const dy = endY - startY;
   const lift = Math.min(170, 70 + Math.abs(dx) * 0.22);
@@ -43,42 +44,45 @@ export function flyToCart({ image, source }: FlyOptions) {
 
   document.body.appendChild(chip);
 
-  import("gsap")
-    .then(({ gsap }) => {
-      gsap.set(chip, {
-        x: startX - size / 2,
-        y: startY - size / 2,
-        scale: 0.35,
+  const finish = () => {
+    chip.remove();
+    bumpCart(target);
+  };
+
+  if (typeof chip.animate !== "function") {
+    finish();
+    return;
+  }
+
+  const anim = chip.animate(
+    [
+      {
+        transform: `translate(${startX}px, ${startY}px) scale(0.35) rotate(${isRtl ? 16 : -16}deg)`,
         opacity: 0,
-        rotate: isRtl ? 16 : -16,
-      });
-      const tl = gsap.timeline({
-        onComplete: () => {
-          chip.remove();
-          bumpCart(target);
-        },
-      });
-      tl.to(chip, { scale: 1, opacity: 1, duration: 0.22, ease: "power2.out" })
-        .to(chip, {
-          x: startX - size / 2 + dx * 0.55,
-          y: startY - size / 2 + dy * 0.32 - lift,
-          rotate: isRtl ? -40 : 40,
-          duration: 0.48,
-          ease: "power2.out",
-        })
-        .to(chip, {
-          x: endX - size / 2,
-          y: endY - size / 2,
-          scale: 0.18,
-          opacity: 0.9,
-          rotate: isRtl ? 200 : -200,
-          duration: 0.52,
-          ease: "power2.in",
-        })
-        .to(chip, { opacity: 0, duration: 0.14 }, "-=0.1");
-    })
-    .catch(() => {
-      chip.remove();
-      bumpCart(target);
-    });
+      },
+      {
+        transform: `translate(${startX}px, ${startY}px) scale(1) rotate(0deg)`,
+        opacity: 1,
+        offset: 0.2,
+      },
+      {
+        transform: `translate(${startX + dx * 0.55}px, ${startY + dy * 0.32 - lift}px) scale(1) rotate(${isRtl ? -40 : 40}deg)`,
+        opacity: 1,
+        offset: 0.62,
+      },
+      {
+        transform: `translate(${endX}px, ${endY}px) scale(0.18) rotate(${isRtl ? 200 : -200}deg)`,
+        opacity: 0,
+        offset: 0.95,
+      },
+      {
+        transform: `translate(${endX}px, ${endY}px) scale(0.18) rotate(${isRtl ? 200 : -200}deg)`,
+        opacity: 0,
+      },
+    ],
+    { duration: 1150, easing: "cubic-bezier(0.3, 0.1, 0.3, 1)" },
+  );
+
+  anim.onfinish = finish;
+  anim.oncancel = finish;
 }

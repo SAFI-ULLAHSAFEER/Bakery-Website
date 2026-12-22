@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { ArrowLeft, MessageCircle } from "lucide-react";
+import { ArrowLeft, MessageCircle, Star } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { getDictionary, isLocale, fill } from "@/lib/i18n";
 import { formatMoney } from "@/lib/money";
@@ -9,10 +9,7 @@ import { buildWhatsAppLink } from "@/lib/providers";
 import { FALLBACK_PRODUCTS, getFallbackProductBySlug } from "@/lib/menu-fallback";
 import { SafeImage } from "@/components/site/safe-image";
 import { AddToCartButton } from "@/components/site/add-to-cart";
-import { DishScene } from "@/components/site/dish-scene";
 import { ProductCard } from "@/components/site/product-card";
-import { Badge } from "@/components/ui/badge";
-import { buttonClass } from "@/components/ui/button";
 import { ScrollReset } from "@/components/site/scroll-reset";
 
 export const dynamic = "force-dynamic";
@@ -47,96 +44,108 @@ export default async function ProductPage({
   const product = dbProduct ?? getFallbackProductBySlug(slug);
   if (!product || !product.isAvailable) notFound();
 
-  const related = dbProduct
-    ? await prisma.product.findMany({
-        where: { categoryId: product.categoryId, isAvailable: true, id: { not: product.id } },
-        orderBy: { sortOrder: "asc" },
-        take: 4,
-      })
-    : FALLBACK_PRODUCTS.filter((item) => item.categoryId === product.categoryId && item.id !== product.id).slice(0, 4);
+  const pick = (en: string, fr: string, ar: string) => (locale === "fr" ? fr : locale === "ar" ? ar : en);
 
-  const name = locale === "fr" ? product.nameFr : locale === "ar" ? product.nameAr : product.nameEn;
-  const description = locale === "fr" ? product.descFr : locale === "ar" ? product.descAr : product.descEn;
-  const categoryName =
-    locale === "fr" ? product.category.nameFr : locale === "ar" ? product.category.nameAr : product.category.nameEn;
+  const relatedRaw = dbProduct
+    ? await prisma.product.findMany({
+        where: { isFeatured: true, isAvailable: true, id: { not: product.id } },
+        include: { category: true },
+        orderBy: { sortOrder: "asc" },
+        take: 3,
+      })
+    : FALLBACK_PRODUCTS.filter((item) => item.id !== product.id).slice(0, 3);
+
+  const related = relatedRaw.map((item) => ({
+    id: item.id,
+    slug: item.slug,
+    nameEn: item.nameEn,
+    nameFr: item.nameFr,
+    nameAr: item.nameAr,
+    price: item.price,
+    image: item.image,
+    isFeatured: item.isFeatured,
+    categoryName: pick(item.category.nameEn, item.category.nameFr, item.category.nameAr),
+  }));
+
+  const name = pick(product.nameEn, product.nameFr, product.nameAr);
+  const description = pick(product.descEn ?? "", product.descFr ?? "", product.descAr ?? "");
+  const categoryName = pick(product.category.nameEn, product.category.nameFr, product.category.nameAr);
   const allergens = Array.isArray(product.allergens) ? (product.allergens as string[]) : [];
-  const whatsapp = buildWhatsAppLink(fill(dict.menu.whatsappMsg, { item: name, price: formatMoney(Number(product.price)) }));
+  const whatsapp = buildWhatsAppLink(
+    fill(dict.menu.whatsappMsg, { item: name, price: formatMoney(Number(product.price)) }),
+  );
 
   return (
-    <section className="container-page pb-14 pt-24 lg:pb-16 lg:pt-28">
+    <section className="container-page pb-16 pt-28 lg:pb-24 lg:pt-32">
       <ScrollReset />
-      <Link href={`/${locale}/menu`} className="inline-flex items-center gap-2 text-sm font-semibold text-ink/65 hover:text-pomegranate">
+      <Link
+        href={`/${locale}/menu`}
+        className="inline-flex items-center gap-2 text-sm font-semibold text-laam-cream/70 transition hover:text-laam-sand"
+      >
         <ArrowLeft className="h-4 w-4 rtl:rotate-180" /> {dict.menu.productBack}
       </Link>
 
-      <div className="mt-6 grid gap-10 lg:grid-cols-2">
-        <div data-ed-media data-dish-orbit className="group relative aspect-square overflow-hidden rounded-[2rem] border border-ink/10 bg-sand shadow-[var(--shadow-soft)]">
+      <div className="mt-6 grid items-center gap-10 lg:grid-cols-2">
+        <div
+          data-product-id={product.id}
+          className="group relative aspect-square overflow-hidden rounded-[2rem] border border-laam-sand/30 bg-navy-light shadow-[0_36px_80px_-32px_rgba(4,8,18,0.95)]"
+        >
           <SafeImage
             src={product.image}
             alt={name}
             priority
             sizes="(max-width: 1024px) 100vw, 50vw"
-            className="transition duration-[1400ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.05]"
+            className="transition duration-700 group-hover:scale-[1.04]"
           />
           {product.isFeatured ? (
-            <span className="absolute start-5 top-5">
-              <Badge tone="ink">{dict.common.popular}</Badge>
+            <span className="absolute start-5 top-5 inline-flex items-center gap-1 rounded-full bg-laam-sand px-3 py-1 text-[11px] font-extrabold uppercase tracking-[0.14em] text-navy-deep">
+              <Star className="h-3 w-3 fill-navy-deep" aria-hidden />
+              {dict.common.popular}
             </span>
           ) : null}
-          <DishScene label={categoryName} />
         </div>
 
-        <div className="flex flex-col justify-center">
-          <p className="eyebrow" data-ed-track>{categoryName}</p>
-          <h1 data-ed-words data-ed-jelly className="mt-3 font-display text-4xl font-semibold leading-tight sm:text-5xl">{name}</h1>
-          <p className="mt-4 font-display text-3xl text-pomegranate tabular-nums" data-ed-fade>
+        <div>
+          <p className="text-[11px] font-bold uppercase tracking-[0.28em] text-laam-sand">{categoryName}</p>
+          <h1 className="mt-3 font-poster text-5xl font-extrabold uppercase leading-[0.92] text-laam-cream sm:text-6xl">
+            {name}
+          </h1>
+          <p className="mt-4 font-poster text-3xl font-extrabold text-laam-sand tabular-nums">
             {formatMoney(Number(product.price))}
           </p>
-          {description ? <p className="mt-5 max-w-lg text-sm leading-relaxed text-ink/65" data-ed-fade>{description}</p> : null}
+          {description ? (
+            <p className="mt-5 max-w-lg text-base leading-relaxed text-laam-cream/75">{description}</p>
+          ) : null}
 
           {allergens.length ? (
-            <div className="mt-6" data-ed-fade>
-              <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-ink/60">{dict.menu.allergens}</p>
+            <div className="mt-6">
+              <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-laam-cream/60">
+                {dict.menu.allergens}
+              </p>
               <div className="mt-2 flex flex-wrap gap-2">
                 {allergens.map((allergen) => (
-                  <Badge key={allergen} tone="outline">{allergen}</Badge>
+                  <span
+                    key={allergen}
+                    className="rounded-full border border-laam-sand/35 px-3 py-1 text-xs font-semibold text-laam-cream/85"
+                  >
+                    {allergen}
+                  </span>
                 ))}
               </div>
             </div>
           ) : null}
 
-          {!dbProduct && "nutrition" in product && product.nutrition ? (
-            <div className="mt-6" data-ed-fade>
-              <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-ink/60">Nutrition</p>
-              <div className="mt-3 grid grid-cols-3 gap-2">
-                <div className="flex flex-col items-center gap-1 rounded-xl bg-navy px-3 py-3 text-center">
-                  <span className="text-xl">🔥</span>
-                  <span className="font-display text-lg font-semibold text-laam-sand">{product.nutrition.calories}</span>
-                  <span className="text-[10px] font-bold uppercase tracking-widest text-laam-sand/60">kcal</span>
-                  <span className="text-[11px] text-laam-cream/70">Calories</span>
-                </div>
-                <div className="flex flex-col items-center gap-1 rounded-xl bg-navy px-3 py-3 text-center">
-                  <span className="text-xl">💪</span>
-                  <span className="font-display text-lg font-semibold text-laam-sand">{product.nutrition.protein}</span>
-                  <span className="text-[10px] font-bold uppercase tracking-widest text-laam-sand/60">g</span>
-                  <span className="text-[11px] text-laam-cream/70">Protein</span>
-                </div>
-                <div className="flex flex-col items-center gap-1 rounded-xl bg-navy px-3 py-3 text-center">
-                  <span className="text-xl">🌾</span>
-                  <span className="font-display text-lg font-semibold text-laam-sand">{product.nutrition.fiber}</span>
-                  <span className="text-[10px] font-bold uppercase tracking-widest text-laam-sand/60">g</span>
-                  <span className="text-[11px] text-laam-cream/70">Fiber</span>
-                </div>
-              </div>
-            </div>
-          ) : null}
-
-          <div className="mt-8 flex flex-wrap gap-3" data-ed-fade>
+          <div className="mt-8 flex flex-wrap gap-3">
             <AddToCartButton
               product={{ id: product.id, name, price: Number(product.price), image: product.image }}
               label={dict.menu.add}
             />
-            <a href={whatsapp} target="_blank" rel="noreferrer" className={buttonClass("outline", "md")}>
+            <a
+              href={whatsapp}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-laam-sand/50 px-5 py-2.5 text-sm font-semibold text-laam-cream transition hover:bg-laam-sand hover:text-navy-deep"
+            >
               <MessageCircle className="h-4 w-4" /> {dict.menu.orderWhatsApp}
             </a>
           </div>
@@ -145,10 +154,10 @@ export default async function ProductPage({
 
       {related.length ? (
         <div className="mt-16 lg:mt-20">
-          <p className="eyebrow" data-ed-track>
+          <p className="text-[11px] font-bold uppercase tracking-[0.28em] text-laam-sand">
             {dict.menu.moreFrom} {categoryName}
           </p>
-          <div className="mt-5 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
+          <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3">
             {related.map((item, index) => (
               <ProductCard
                 key={item.id}
@@ -157,7 +166,7 @@ export default async function ProductPage({
                 addLabel={dict.common.addToCart}
                 popularLabel={dict.common.popular}
                 detailsLabel={dict.common.details}
-                categoryName={categoryName}
+                categoryName={item.categoryName}
                 index={index}
                 reveal
               />

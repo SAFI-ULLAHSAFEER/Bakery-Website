@@ -1,9 +1,12 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
+import { ArrowUpRight } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { getDictionary, isLocale } from "@/lib/i18n";
-import { getFallbackCategoriesWithProducts } from "@/lib/menu-fallback";
-import { MenuBrowser } from "./menu-browser";
+import { FALLBACK_PRODUCTS } from "@/lib/menu-fallback";
+import { ProductCard } from "@/components/site/product-card";
+import { BrandDoodles } from "@/components/site/brand-doodles";
 
 export const dynamic = "force-dynamic";
 
@@ -18,67 +21,69 @@ export default async function MenuPage({ params }: { params: Promise<{ locale: s
   if (!isLocale(locale)) notFound();
   const dict = getDictionary(locale);
 
-  const dbCategories = await prisma.menuCategory.findMany({
-    where: { isActive: true },
+  const dbFeatured = await prisma.product.findMany({
+    where: { isFeatured: true, isAvailable: true },
+    include: { category: true },
     orderBy: { sortOrder: "asc" },
-    include: {
-      products: { where: { isAvailable: true }, orderBy: { sortOrder: "asc" } },
-    },
+    take: 6,
   });
+  const featured = dbFeatured.length > 0 ? dbFeatured : FALLBACK_PRODUCTS;
 
-  const hasDbProducts = dbCategories.some((category) => category.products.length > 0);
-  const categories = hasDbProducts ? dbCategories : getFallbackCategoriesWithProducts();
-
-  const categoryOptions = categories.map((category) => ({
-    id: category.id,
-    slug: category.slug,
-    name: locale === "fr" ? category.nameFr : locale === "ar" ? category.nameAr : category.nameEn,
-    count: category.products.length,
+  const products = featured.map((product) => ({
+    id: product.id,
+    slug: product.slug,
+    nameEn: product.nameEn,
+    nameFr: product.nameFr,
+    nameAr: product.nameAr,
+    price: Number(product.price),
+    image: product.image,
+    isFeatured: product.isFeatured,
+    categoryName:
+      locale === "fr"
+        ? product.category.nameFr
+        : locale === "ar"
+          ? product.category.nameAr
+          : product.category.nameEn,
   }));
-
-  const products = categories.flatMap((category) =>
-    category.products.map((product) => ({
-      id: product.id,
-      slug: product.slug,
-      nameEn: product.nameEn,
-      nameFr: product.nameFr,
-      nameAr: product.nameAr,
-      price: Number(product.price),
-      image: product.image,
-      isFeatured: product.isFeatured,
-      categoryId: category.id,
-      categoryName: locale === "fr" ? category.nameFr : locale === "ar" ? category.nameAr : category.nameEn,
-      blurbs: { en: product.descEn, fr: product.descFr, ar: product.descAr },
-    })),
-  );
 
   return (
     <>
-      <section className="container-page pb-6 pt-24 lg:pt-28">
-        <p className="eyebrow" data-ed-track>{dict.nav.menu}</p>
-        <h1 data-ed-words data-ed-jelly className="mt-2 font-display text-4xl font-semibold sm:text-5xl">
-          {dict.menu.title}
-        </h1>
-        <p className="mt-2 max-w-xl text-base text-ink/60" data-ed-fade>
-          {dict.menu.subtitle}
-        </p>
+      <section className="relative isolate overflow-hidden bg-navy px-4 pb-10 pt-28 sm:px-8 sm:pt-32">
+        <BrandDoodles variant="navy" />
+        <div className="relative mx-auto max-w-[76rem]">
+          <p className="text-[11px] font-bold uppercase tracking-[0.28em] text-laam-sand">6 favorites</p>
+          <h1 className="mt-2 font-poster text-5xl font-extrabold uppercase leading-[0.9] text-laam-cream sm:text-7xl">
+            {dict.menu.title}
+          </h1>
+          <div className="mt-4 flex flex-wrap items-end justify-between gap-4">
+            <p className="max-w-xl text-base text-laam-cream/70">{dict.menu.subtitle}</p>
+            <Link
+              href={`/${locale}/order`}
+              className="inline-flex items-center gap-2 rounded-full bg-laam-sand px-5 py-2.5 font-poster text-base font-extrabold uppercase tracking-[0.04em] text-navy-deep transition hover:-translate-y-0.5 hover:bg-laam-cream"
+            >
+              {dict.nav.orderNow}
+              <ArrowUpRight className="h-4 w-4" />
+            </Link>
+          </div>
+        </div>
       </section>
 
-      <section className="container-page pb-16 pt-4 lg:pb-20">
-        <MenuBrowser
-          products={products}
-          categories={categoryOptions}
-          locale={locale}
-          labels={{
-            search: dict.menu.search,
-            empty: dict.menu.empty,
-            add: dict.common.addToCart,
-            all: dict.common.all,
-            popular: dict.common.popular,
-            details: dict.common.details,
-            surprise: dict.menu.surprise,
-          }}
-        />
+      <section className="relative bg-navy px-4 pb-20 pt-4 sm:px-8 sm:pb-28">
+        <div className="mx-auto grid max-w-[76rem] grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3">
+          {products.map((product, index) => (
+            <ProductCard
+              key={product.id}
+              product={product}
+              locale={locale}
+              addLabel={dict.common.addToCart}
+              popularLabel={dict.common.popular}
+              detailsLabel={dict.common.details}
+              categoryName={product.categoryName}
+              index={index}
+              reveal
+            />
+          ))}
+        </div>
       </section>
     </>
   );

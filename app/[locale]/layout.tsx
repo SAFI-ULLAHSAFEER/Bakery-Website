@@ -75,12 +75,6 @@ export default async function LocaleLayout({
       suppressHydrationWarning
     >
       <body className="bg-navy text-laam-cream">
-        <script
-          dangerouslySetInnerHTML={{
-            __html:
-              '(function(){try{var d=document.documentElement;var skip=window.matchMedia("(prefers-reduced-motion: reduce)").matches||/(?:\\?|&)nointro(?:=|&|$)/.test(location.search);try{skip=skip||sessionStorage.getItem("laam_intro_v1")==="1";}catch(e){}if(skip)d.setAttribute("data-intro-skip","");}catch(e){document.documentElement.setAttribute("data-intro-skip","");}})();',
-          }}
-        />
         <SkipLink />
         {children}
         <PwaRegister />

@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { BadgePercent, Gift, Sparkles } from "lucide-react";
@@ -5,9 +6,10 @@ import { prisma } from "@/lib/prisma";
 import { getDictionary, isLocale, fill } from "@/lib/i18n";
 import { formatMoney } from "@/lib/money";
 import { FALLBACK_REWARD_RULES, getFallbackCoupons } from "@/lib/menu-fallback";
-import { Badge } from "@/components/ui/badge";
 
 export const dynamic = "force-dynamic";
+
+const delay = (ms: number) => ({ "--d": `${ms}ms` }) as CSSProperties;
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
@@ -48,27 +50,36 @@ export default async function OffersPage({ params }: { params: Promise<{ locale:
   const rules = dbRules.length > 0 ? dbRules : FALLBACK_REWARD_RULES;
 
   return (
-    <section className="container-page pb-12 pt-24 lg:pb-16 lg:pt-28">
-      <p className="eyebrow" data-ed-track>{dict.nav.offers}</p>
-      <h1 data-ed-words data-ed-jelly className="mt-3 font-display text-4xl font-semibold sm:text-5xl">{dict.offers.title}</h1>
-      <p className="mt-3 max-w-2xl text-base text-ink/60" data-ed-fade>{dict.offers.subtitle}</p>
+    <div className="min-h-screen bg-navy">
+      <section className="container-page pb-20 pt-28 lg:pt-32">
+        <p className="eyebrow lite-rise">{dict.nav.offers}</p>
+        <h1 className="lite-rise mt-3 font-poster text-4xl font-extrabold uppercase leading-[0.95] tracking-[0.02em] text-laam-cream sm:text-5xl lg:text-6xl">
+          {dict.offers.title}
+        </h1>
+        <p className="lite-rise mt-3 max-w-2xl text-base text-laam-cream/70">{dict.offers.subtitle}</p>
 
-      <div className="mt-12">
-        <h2 data-ed-words className="font-display text-2xl font-semibold">{dict.offers.couponsTitle}</h2>
-        <p className="mt-1 text-sm text-ink/65" data-ed-fade>{dict.offers.couponsText}</p>
+        <div className="mt-12">
+          <h2 data-reveal className="font-poster text-3xl font-extrabold uppercase tracking-[0.02em] text-laam-cream">
+            {dict.offers.couponsTitle}
+          </h2>
+          <p data-reveal className="mt-1 text-sm text-laam-cream/70">{dict.offers.couponsText}</p>
 
-        {coupons.length ? (
-          <div className="mt-6 grid gap-5 md:grid-cols-2 lg:grid-cols-3" data-sig-offers>
-            {coupons.map((coupon) => (
-              <div key={coupon.id} data-sig-ticket className="[perspective:900px]">
-                <div data-tilt className="relative h-full overflow-hidden rounded-2xl border border-ink/10 bg-white/70 p-6 shadow-[var(--shadow-card)] hover:border-gold/45">
-                  <span className="absolute -end-10 -top-10 h-28 w-28 rounded-full bg-saffron/15" />
-                  <Badge tone="gold">
+          {coupons.length ? (
+            <div className="mt-6 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+              {coupons.map((coupon, index) => (
+                <div
+                  key={coupon.id}
+                  data-reveal
+                  style={delay(index * 80)}
+                  className="relative h-full overflow-hidden rounded-[1.5rem] border border-laam-sand/25 bg-laam-cream p-6 text-navy shadow-[0_24px_50px_-30px_rgba(4,8,18,0.9)] transition-transform duration-200 hover:-translate-y-1"
+                >
+                  <span className="absolute -end-10 -top-10 h-28 w-28 rounded-full bg-navy/10" />
+                  <span className="relative inline-flex items-center gap-1.5 rounded-full bg-navy px-3 py-1 text-[11px] font-extrabold uppercase tracking-wider text-laam-sand">
                     <BadgePercent className="h-3 w-3" />
                     {coupon.type === "PERCENT" ? `${Number(coupon.value)}% ${dict.offers.off}` : `${formatMoney(Number(coupon.value))} ${dict.offers.off}`}
-                  </Badge>
-                  <p className="mt-4 font-mono text-2xl font-bold tracking-wider">{coupon.code}</p>
-                  <div className="mt-4 space-y-1 border-t border-dashed border-ink/15 pe-14 pt-3 text-xs text-ink/65">
+                  </span>
+                  <p className="relative mt-4 font-mono text-2xl font-bold tracking-wider text-navy">{coupon.code}</p>
+                  <div className="relative mt-4 space-y-1 border-t border-dashed border-navy/20 pe-14 pt-3 text-xs text-navy/70">
                     <p>{dict.offers.minSpend}: {formatMoney(Number(coupon.minSpend))}</p>
                     <p>
                       {dict.offers.validUntil}{" "}
@@ -80,40 +91,47 @@ export default async function OffersPage({ params }: { params: Promise<{ locale:
                     </p>
                     {coupon.maxUses ? <p>{fill(dict.offers.limitedUses, { count: coupon.maxUses })}</p> : null}
                   </div>
-                  <span aria-hidden data-sig-seal className="sig-seal">
+                  <span aria-hidden className="absolute bottom-4 end-4 grid h-12 w-12 rotate-[-10deg] place-items-center rounded-full border-2 border-dashed border-navy/30 text-center text-[8px] font-bold uppercase leading-tight text-navy/70">
                     LAAM
                     <br />
                     FRESH
                   </span>
                 </div>
+              ))}
+            </div>
+          ) : (
+            <p className="mt-6 rounded-2xl border border-dashed border-laam-sand/30 bg-navy-deep/70 p-8 text-sm text-laam-cream/70">
+              {dict.offers.noOffers}
+            </p>
+          )}
+        </div>
+
+        <div className="mt-14">
+          <h2 data-reveal className="font-poster text-3xl font-extrabold uppercase tracking-[0.02em] text-laam-cream">
+            {dict.offers.rewardsTitle}
+          </h2>
+          <div className="mt-6 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+            {rules.map((rule, index) => (
+              <div
+                key={rule.id}
+                data-reveal
+                style={delay(index * 70)}
+                className="flex gap-4 rounded-[1.5rem] border border-laam-sand/25 bg-navy-deep/70 p-5 transition-colors hover:border-laam-sand/60"
+              >
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-laam-sand/15 text-laam-sand">
+                  {rule.type === "WELCOME" ? <Sparkles className="h-5 w-5" /> : <Gift className="h-5 w-5" />}
+                </span>
+                <div>
+                  <p className="text-sm font-semibold text-laam-cream">{ruleNameLabels[rule.key] ?? rule.name}</p>
+                  <p className="mt-1 text-xs leading-relaxed text-laam-cream/65">
+                    {ruleTypeLabels[rule.type] ?? rule.type} · {fill(dict.offers.validDays, { count: rule.validityDays })}
+                  </p>
+                </div>
               </div>
             ))}
           </div>
-        ) : (
-          <p className="mt-6 rounded-2xl border border-dashed border-ink/15 bg-white/40 p-8 text-sm text-ink/65">
-            {dict.offers.noOffers}
-          </p>
-        )}
-      </div>
-
-      <div className="mt-14">
-        <h2 data-ed-words className="font-display text-2xl font-semibold">{dict.offers.rewardsTitle}</h2>
-        <div className="relative mt-6 grid gap-4 md:grid-cols-2 lg:grid-cols-3" data-ed-group data-sig-rewards>
-          {rules.map((rule) => (
-            <div key={rule.id} data-ed-item data-tilt className="flex gap-4 rounded-2xl border border-ink/10 bg-white/60 p-5 hover:border-gold/45">
-              <span data-sig-medallion className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-pomegranate/10 text-pomegranate">
-                {rule.type === "STAMP_CARD" ? <Gift className="h-5 w-5" /> : rule.type === "WELCOME" ? <Sparkles className="h-5 w-5" /> : <Gift className="h-5 w-5" />}
-              </span>
-              <div>
-                <p className="text-sm font-semibold">{ruleNameLabels[rule.key] ?? rule.name}</p>
-                <p className="mt-1 text-xs leading-relaxed text-ink/65">
-                  {ruleTypeLabels[rule.type] ?? rule.type} · {fill(dict.offers.validDays, { count: rule.validityDays })}
-                </p>
-              </div>
-            </div>
-          ))}
         </div>
-      </div>
-    </section>
+      </section>
+    </div>
   );
 }

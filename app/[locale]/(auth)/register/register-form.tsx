@@ -69,9 +69,9 @@ export function RegisterForm({
           <Input id="referral" name="referral" defaultValue={defaultReferral} placeholder="SBA-XXXX" />
         </Field>
       </div>
-      <div className="space-y-2 rounded-2xl border border-ink/10 bg-cream/60 p-4">
-        <label className="flex items-start gap-3 text-xs leading-relaxed text-ink/65">
-          <input type="checkbox" name="consentTerms" required className="mt-0.5 h-4 w-4 rounded border-ink/20 accent-pomegranate" />
+      <div className="space-y-2 rounded-2xl border border-navy/10 bg-white/70 p-4">
+        <label className="flex items-start gap-3 text-xs leading-relaxed text-navy/70">
+          <input type="checkbox" name="consentTerms" required className="mt-0.5 h-4 w-4 rounded border-navy/20 accent-pomegranate" />
           <span>
             I agree to the{" "}
             <a href={`/${locale}/terms`} target="_blank" rel="noopener noreferrer" className="font-semibold text-pomegranate hover:underline">Terms &amp; Conditions</a>
@@ -79,8 +79,8 @@ export function RegisterForm({
             <a href={`/${locale}/privacy`} target="_blank" rel="noopener noreferrer" className="font-semibold text-pomegranate hover:underline">Privacy Policy</a>
           </span>
         </label>
-        <label className="flex items-start gap-3 text-xs leading-relaxed text-ink/65">
-          <input type="checkbox" name="consentMarketing" className="mt-0.5 h-4 w-4 rounded border-ink/20 accent-pomegranate" />
+        <label className="flex items-start gap-3 text-xs leading-relaxed text-navy/70">
+          <input type="checkbox" name="consentMarketing" className="mt-0.5 h-4 w-4 rounded border-navy/20 accent-pomegranate" />
           <span>{dict.consentMarketing}</span>
         </label>
       </div>

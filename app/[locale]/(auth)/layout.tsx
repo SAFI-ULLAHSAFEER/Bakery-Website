@@ -16,13 +16,13 @@ export default async function AuthLayout({
   if (!isLocale(locale)) notFound();
 
   return (
-    <div className="flex min-h-dvh flex-col bg-grain">
-      <header className="border-b border-ink/5 bg-cream/80 backdrop-blur">
+    <div className="flex min-h-dvh flex-col bg-navy text-laam-cream">
+      <header className="border-b border-laam-sand/15 bg-navy/85 backdrop-blur">
         <div className="container-page flex h-[72px] items-center justify-between">
-          <Logo href={`/${locale}`} />
+          <Logo href={`/${locale}`} light />
           <div className="flex items-center gap-3">
             <LanguageSwitcher locale={locale} className="hidden sm:flex" />
-            <Link href={`/${locale}`} className="text-sm font-semibold text-ink/60 hover:text-ink">
+            <Link href={`/${locale}`} className="text-sm font-semibold text-laam-cream/70 hover:text-laam-sand">
               ← {locale === "fr" ? "Accueil" : locale === "ar" ? "الرئيسية" : "Home"}
             </Link>
           </div>

@@ -1,7 +1,6 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import Link from "next/link";
 import { Eye, EyeOff } from "lucide-react";
 import { loginAction, type AuthState } from "@/app/actions/auth";
 import { Field, FormMessage, Input } from "@/components/ui/field";
@@ -40,14 +39,9 @@ export function LoginForm({ locale, dict, next }: { locale: string; dict: Dictio
           </button>
         </div>
       </Field>
-      <div className="flex justify-end">
-        <Link
-          href={`/${locale}/forgot-password`}
-          className="text-xs font-semibold text-pomegranate hover:underline"
-        >
-          Forgot password?
-        </Link>
-      </div>
+      <p className="text-xs text-navy/60">
+        Forgot your password? Visit the counter or message us on WhatsApp and our team will reset it for you.
+      </p>
       <SubmitButton pending={pending} size="lg" className="w-full">
         {dict.submit}
       </SubmitButton>

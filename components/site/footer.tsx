@@ -3,15 +3,11 @@ import Link from "next/link";
 import { ArrowUpRight, MessageCircle, MapPin, Phone } from "lucide-react";
 import { buildWhatsAppLink } from "@/lib/providers";
 import { LanguageSwitcher } from "@/components/site/language-switcher";
-import { RainScene3DClient } from "@/components/site/scene-clients";
 import type { Dictionary, Locale } from "@/lib/i18n";
 
 export function SiteFooter({ locale, dict }: { locale: Locale; dict: Dictionary }) {
   return (
     <footer className="relative mt-20 overflow-hidden bg-navy text-laam-cream">
-      {/* Interactive 3D falling shawarma rain */}
-      <RainScene3DClient className="laam-rain-canvas" />
-
       {/* Warm radial glow */}
       <div
         aria-hidden
@@ -20,13 +16,11 @@ export function SiteFooter({ locale, dict }: { locale: Locale; dict: Dictionary 
 
       <div className="relative z-10 mx-auto max-w-[90rem] px-4 pb-10 pt-20 sm:px-8 sm:pt-28">
 
-        {/* CTA card — bar-topas signature style */}
+        {/* CTA card */}
         <div className="flex flex-col items-start justify-between gap-8 lg:flex-row lg:items-end">
           <Link
-            href={`/${locale}/order`}
-            data-magnetic=""
-            data-cursor-label="Order!"
-            className="group inline-flex max-w-md flex-col rounded-[2rem] bg-laam-cream px-7 py-6 text-navy shadow-[0_28px_60px_-24px_rgba(8,12,24,0.85)] transition hover:bg-laam-sand sm:px-9 sm:py-7"
+            href={`/${locale}/menu`}
+            className="group inline-flex max-w-md flex-col rounded-[2rem] bg-laam-cream px-7 py-6 text-navy shadow-[0_28px_60px_-24px_rgba(8,12,24,0.85)] transition hover:-translate-y-1 hover:bg-laam-sand sm:px-9 sm:py-7"
           >
             <span className="text-sm font-medium text-navy/70">
               {locale === "fr" ? "Commandez maintenant." : locale === "ar" ? "اطلب الآن." : "Order fresh today."}
@@ -45,15 +39,15 @@ export function SiteFooter({ locale, dict }: { locale: Locale; dict: Dictionary 
         {/* Giant "YALLA!" poster sign-off */}
         <div className="mt-14 select-none overflow-hidden sm:mt-16">
           <p
-            data-laam-end-big
             aria-label="YALLA!"
+            data-reveal
             className="font-poster text-[clamp(5.2rem,22vw,18rem)] font-extrabold uppercase leading-[0.82] tracking-[-0.025em] text-laam-cream"
           >
             YALLA!
           </p>
         </div>
 
-        {/* Bottom bar — minimal like bar-topas */}
+        {/* Bottom bar */}
         <div className="mt-10 flex flex-col gap-6 border-t border-laam-sand/20 pt-8 md:flex-row md:items-center md:justify-between">
 
           {/* Logo */}
@@ -77,7 +71,7 @@ export function SiteFooter({ locale, dict }: { locale: Locale; dict: Dictionary 
             </span>
           </Link>
 
-          {/* 3 essential links only */}
+          {/* Essential links only */}
           <nav
             aria-label="Footer"
             className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-semibold uppercase tracking-[0.14em] text-laam-cream/75"
@@ -110,23 +104,20 @@ export function SiteFooter({ locale, dict }: { locale: Locale; dict: Dictionary 
               <MapPin className="h-3.5 w-3.5" aria-hidden />
               Plaine Verte
             </a>
-            <Link href={`/${locale}/privacy`} className="text-laam-cream/40 transition hover:text-laam-sand">
+            <Link href={`/${locale}/privacy`} className="text-laam-cream/60 transition hover:text-laam-sand">
               {dict.footer.privacy}
             </Link>
-            <Link href={`/${locale}/terms`} className="text-laam-cream/40 transition hover:text-laam-sand">
+            <Link href={`/${locale}/terms`} className="text-laam-cream/60 transition hover:text-laam-sand">
               {dict.footer.terms}
             </Link>
           </nav>
 
-          <LanguageSwitcher
-            locale={locale}
-            className="self-start border-laam-sand/30 bg-navy-deep/70 md:self-auto"
-          />
+          <LanguageSwitcher locale={locale} className="self-start md:self-auto" />
         </div>
 
-        <div className="mt-6 flex flex-wrap items-center justify-between gap-3 text-[11px] font-semibold uppercase tracking-[0.16em] text-laam-sand/60">
-          <span>Tap the 3D wraps ↑</span>
-          <span>© {new Date().getFullYear()} LAAM · Plaine Verte, Port Louis</span>
+        <div className="mt-6 flex flex-wrap items-center justify-between gap-3 text-[11px] font-semibold uppercase tracking-[0.16em] text-laam-sand/70">
+          <span>Plaine Verte · Port Louis · Mauritius</span>
+          <span>© {new Date().getFullYear()} LAAM · Shawarma &amp; Falafel</span>
           <a
             href="https://axcisltd.co.uk/"
             target="_blank"

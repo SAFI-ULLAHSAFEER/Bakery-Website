@@ -4,38 +4,21 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useActionState } from "react";
-import { Minus, Plus, ShoppingBag } from "lucide-react";
+import { Minus, Plus, ShoppingBag, Trash2 } from "lucide-react";
 import { placeOrderAction, type CheckoutState } from "@/app/actions/checkout";
 import { cartTotal, clearCart, readCart, removeFromCart, setQuantity, type CartItem, CART_EVENT } from "@/lib/cart-client";
-import { afterIntro } from "@/lib/after-intro";
 import { formatMoney } from "@/lib/money";
 import { buttonClass } from "@/components/ui/button";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { Field, FormMessage, Input, Select, Textarea } from "@/components/ui/field";
 import { StepGuide } from "@/components/ui/steps";
-import { OrderCelebration } from "@/components/site/order-celebration";
 import { cn } from "@/lib/utils";
 
 type RewardOption = { id: string; name: string; code: string };
 
-/** Slip rotations — all zero for clean, straight cards */
-const SLIP_ROTATIONS = [0, 0, 0, 0, 0, 0, 0];
-
-/** Warm gradient divider replacing the wicker basket SVG */
-function BasketDivider() {
-  return (
-    <div className="mt-2">
-      <div className="h-px w-full bg-gradient-to-r from-transparent via-gold/40 to-transparent" />
-      <p className="mt-1 text-center text-[10px] font-bold uppercase tracking-widest text-ink/35">Your Basket</p>
-    </div>
-  );
-}
-
-/** Individual receipt slip */
+/** Individual basket row */
 function BasketSlip({
   item,
-  index,
-  total,
   dictDecrease,
   dictIncrease,
   dictRemove,
@@ -43,27 +26,42 @@ function BasketSlip({
   onQtyChange,
 }: {
   item: CartItem;
-  index: number;
-  total: number;
   dictDecrease: string;
   dictIncrease: string;
   dictRemove: string;
-  onRemove: (id: string, element: HTMLDivElement) => void;
+  onRemove: (id: string) => void;
   onQtyChange: (id: string, qty: number) => void;
 }) {
-  const slipRef = useRef<HTMLDivElement>(null);
-  const rotation = SLIP_ROTATIONS[index % SLIP_ROTATIONS.length] ?? 0;
+  const qtyControls = (
+    <div className="flex items-center gap-1.5">
+      <button
+        type="button"
+        onClick={() => onQtyChange(item.id, item.quantity - 1)}
+        className="flex h-8 w-8 items-center justify-center rounded-full border border-navy/15 text-navy/70 transition hover:bg-white"
+        aria-label={dictDecrease}
+      >
+        <Minus className="h-3 w-3" />
+      </button>
+      <span className="w-5 text-center text-sm font-semibold tabular-nums text-navy">{item.quantity}</span>
+      <button
+        type="button"
+        onClick={() => onQtyChange(item.id, item.quantity + 1)}
+        className="flex h-8 w-8 items-center justify-center rounded-full border border-navy/15 text-navy/70 transition hover:bg-white"
+        aria-label={dictIncrease}
+      >
+        <Plus className="h-3 w-3" />
+      </button>
+    </div>
+  );
 
   return (
     <div
-      ref={slipRef}
       data-ticket-row={item.id}
-      style={{ rotate: `${rotation}deg`, zIndex: total - index }}
-      className="relative rounded-2xl border border-gold/30 bg-laam-cream px-4 py-3 shadow-[0_4px_18px_-6px_rgba(10,16,30,0.18)] transition-shadow"
+      className="rounded-2xl border border-laam-sand/25 bg-laam-cream px-4 py-3 text-navy shadow-[0_16px_34px_-24px_rgba(4,8,18,0.9)] transition-transform duration-200 hover:-translate-y-0.5"
     >
       <div className="flex items-center gap-3">
         {/* thumbnail */}
-        <div className="h-12 w-12 shrink-0 overflow-hidden rounded-xl bg-sand border border-ink/10">
+        <div className="h-12 w-12 shrink-0 overflow-hidden rounded-xl border border-navy/10 bg-sand">
           {item.image ? (
             <Image
               src={item.image}
@@ -73,52 +71,44 @@ function BasketSlip({
               className="h-full w-full object-cover"
             />
           ) : (
-            <div className="flex h-full w-full items-center justify-center bg-sand text-sm font-bold text-ink/40">
+            <div className="flex h-full w-full items-center justify-center text-sm font-bold text-navy/40">
               {item.name.charAt(0).toUpperCase()}
             </div>
           )}
         </div>
 
         <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-semibold text-ink">{item.name}</p>
-          <p className="mt-0.5 text-xs text-ink/55">{formatMoney(item.price)} × {item.quantity}</p>
+          <p className="truncate text-sm font-semibold text-navy">{item.name}</p>
+          <p className="mt-0.5 text-xs text-navy/60">{formatMoney(item.price)} × {item.quantity}</p>
         </div>
 
-        {/* qty controls */}
-        <div className="flex items-center gap-1.5">
-          <button
-            type="button"
-            onClick={() => onQtyChange(item.id, item.quantity - 1)}
-            className="flex h-7 w-7 items-center justify-center rounded-full border border-ink/15 text-ink/60 hover:bg-white"
-            aria-label={dictDecrease}
-          >
-            <Minus className="h-3 w-3" />
-          </button>
-          <span className="w-5 text-center text-sm font-semibold tabular-nums text-ink">{item.quantity}</span>
-          <button
-            type="button"
-            onClick={() => onQtyChange(item.id, item.quantity + 1)}
-            className="flex h-7 w-7 items-center justify-center rounded-full border border-ink/15 text-ink/60 hover:bg-white"
-            aria-label={dictIncrease}
-          >
-            <Plus className="h-3 w-3" />
-          </button>
-        </div>
+        {/* qty controls — desktop row */}
+        <div className="hidden sm:block">{qtyControls}</div>
 
-        <p data-ticket-total className="w-20 text-end text-sm font-bold text-ink">
+        <p data-ticket-total className="shrink-0 text-sm font-bold text-navy tabular-nums sm:w-20 sm:text-end">
           {formatMoney(item.price * item.quantity)}
         </p>
 
-        {/* remove — triggers hand animation */}
         <button
           type="button"
-          onClick={() => slipRef.current && onRemove(item.id, slipRef.current)}
-          className="flex h-7 w-7 items-center justify-center rounded-full text-ink/40 hover:text-pomegranate"
+          onClick={() => onRemove(item.id)}
+          className="hidden h-8 w-8 items-center justify-center rounded-full text-navy/45 transition hover:bg-white hover:text-pomegranate sm:flex"
           aria-label={dictRemove}
         >
-          <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="1.6">
-            <path d="M2 4h12M6 4V2h4v2M6 7v5M10 7v5M3 4l1 9h8l1-9" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
+          <Trash2 className="h-4 w-4" />
+        </button>
+      </div>
+
+      {/* mobile row: qty + remove */}
+      <div className="mt-3 flex items-center justify-between sm:hidden">
+        {qtyControls}
+        <button
+          type="button"
+          onClick={() => onRemove(item.id)}
+          className="flex h-8 items-center gap-1.5 rounded-full px-3 text-xs font-semibold text-navy/50 transition hover:bg-white hover:text-pomegranate"
+          aria-label={dictRemove}
+        >
+          <Trash2 className="h-4 w-4" />
         </button>
       </div>
     </div>
@@ -160,10 +150,6 @@ export function OrderClient({
   const [state, formAction, pending] = useActionState<CheckoutState, FormData>(placeOrderAction, {});
   const [idempotencyKey] = useState(() => (typeof crypto !== "undefined" ? crypto.randomUUID() : String(Date.now())));
   const ticketRef = useRef<HTMLDivElement>(null);
-  const printedRef = useRef(false);
-  const qtySnapshot = useRef<Record<string, number> | null>(null);
-  /** The hand overlay element (rendered once, moved via GSAP) */
-  const handRef = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
     const sync = () => setItems(readCart());
@@ -176,149 +162,23 @@ export function OrderClient({
     };
   }, []);
 
-  /* Scan-print entrance animation (unchanged) */
-  useEffect(() => {
-    const list = ticketRef.current;
-    if (!list || printedRef.current || items.length === 0) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      printedRef.current = true;
-      return;
-    }
-    printedRef.current = true;
-    let cancelled = false;
-    let timeline: { kill: () => void } | null = null;
-
-    const stopIntro = afterIntro(() => {
-      void (async () => {
-        try {
-          const { gsap } = await import("gsap");
-          if (cancelled) return;
-          const rows = Array.from(list.querySelectorAll<HTMLElement>("[data-ticket-row]"));
-          if (!rows.length) return;
-          const scan = document.createElement("span");
-          scan.className = "order-scan";
-          scan.setAttribute("aria-hidden", "true");
-          list.appendChild(scan);
-          const isRtl = document.documentElement.dir === "rtl";
-          const height = list.offsetHeight;
-          gsap.set(rows, { clipPath: isRtl ? "inset(0 0 0 100%)" : "inset(0 100% 0 0)" });
-          const tl = gsap.timeline({
-            onComplete: () => {
-              rows.forEach((row) => row.style.removeProperty("clip-path"));
-              scan.remove();
-            },
-          });
-          tl.to(rows, { clipPath: "inset(0 0% 0 0%)", duration: 0.55, ease: "power2.out", stagger: 0.11 })
-            .fromTo(scan, { y: 0, opacity: 0 }, { opacity: 1, duration: 0.12 }, 0)
-            .to(scan, { y: Math.max(12, height - 10), duration: 0.72, ease: "power1.inOut" }, 0.05)
-            .to(scan, { opacity: 0, duration: 0.2 }, 0.76);
-          timeline = tl;
-        } catch {
-          /* static ticket is fine */
-        }
-      })();
-    });
-
-    return () => {
-      cancelled = true;
-      stopIntro();
-      timeline?.kill();
-      list.querySelector(".order-scan")?.remove();
-    };
-  }, [items.length]);
-
-  /* Gold flash on qty change */
-  useEffect(() => {
-    const previous = qtySnapshot.current;
-    qtySnapshot.current = Object.fromEntries(items.map((item) => [item.id, item.quantity]));
-    if (!previous || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const changed = items.filter((item) => previous[item.id] !== undefined && previous[item.id] !== item.quantity);
-    if (!changed.length) return;
-
-    void import("gsap").then(({ gsap }) => {
-      for (const item of changed) {
-        const row = ticketRef.current?.querySelector<HTMLElement>(`[data-ticket-row="${item.id}"]`);
-        if (!row) continue;
-        gsap.fromTo(
-          row,
-          { boxShadow: "0 0 0 2px rgba(214,162,58,0.55)" },
-          { boxShadow: "0 0 0 0 rgba(214,162,58,0)", duration: 0.6, ease: "power2.out", clearProps: "boxShadow" },
-        );
-        const totalEl = row.querySelector<HTMLElement>("[data-ticket-total]");
-        if (totalEl) {
-          gsap.fromTo(
-            totalEl,
-            { y: -7, opacity: 0.2 },
-            { y: 0, opacity: 1, duration: 0.4, ease: "back.out(2.4)", clearProps: "transform,opacity" },
-          );
-        }
-      }
-    });
-  }, [items]);
-
   useEffect(() => {
     if (!state.outcome) return;
     clearCart();
     if (state.outcome.paymentUrl) window.location.assign(state.outcome.paymentUrl);
   }, [state.outcome]);
 
-  /** Animated hand-grab remove */
-  const handleRemove = (id: string, slipEl: HTMLDivElement) => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      removeFromCart(id);
-      return;
-    }
-
-    const hand = handRef.current;
-    if (!hand) {
-      removeFromCart(id);
-      return;
-    }
-
-    void import("gsap").then(({ gsap }) => {
-      const slipRect = slipEl.getBoundingClientRect();
-      const targetX = slipRect.left + slipRect.width / 2;
-      const targetY = slipRect.top + slipRect.height / 2;
-
-      // start off-screen right, vertically centred on the slip
-      gsap.set(hand, {
-        display: "block",
-        x: window.innerWidth + 40,
-        y: targetY - 20,
-        opacity: 1,
-        scale: 1,
-      });
-
-      const tl = gsap.timeline({
-        onComplete: () => {
-          gsap.set(hand, { display: "none" });
-          removeFromCart(id);
-        },
-      });
-
-      tl
-        // slide hand in to the slip centre
-        .to(hand, { x: targetX - 18, duration: 0.42, ease: "power2.out" })
-        // brief pause — hand "grabs"
-        .to(hand, { scale: 0.88, duration: 0.12, ease: "power1.in" })
-        // lift slip + hand up and off-screen together
-        .to([hand, slipEl], { y: "-=220", opacity: 0, duration: 0.48, ease: "power2.in" }, "+=0.08")
-        // reset slip opacity for the React rerender
-        .call(() => { slipEl.style.opacity = ""; slipEl.style.transform = ""; });
-    });
-  };
-
   const subtotal = useMemo(() => cartTotal(items), [items]);
   const deliveryFee = channel === "DELIVERY" ? 50 : 0;
 
   if (state.outcome?.paymentUrl) {
     return (
-      <div className="mx-auto max-w-md rounded-[2rem] border border-ink/10 bg-white/70 p-10 text-center shadow-[var(--shadow-soft)]">
+      <div className="lite-rise mx-auto max-w-md rounded-[2rem] bg-laam-cream p-10 text-center text-navy shadow-[0_36px_80px_-32px_rgba(4,8,18,0.95)]">
         <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-pomegranate/10 text-pomegranate">
           <ShoppingBag className="h-6 w-6" />
         </span>
-        <h1 className="mt-5 font-display text-2xl font-semibold">{dict.redirecting}</h1>
-        <p className="mt-2 text-sm text-ink/65">
+        <h1 className="mt-5 font-poster text-3xl font-extrabold uppercase text-navy">{dict.redirecting}</h1>
+        <p className="mt-2 text-sm text-navy/70">
           {dict.orderNo}: <span className="font-mono font-bold">{state.outcome.orderNo}</span>
         </p>
         <a href={state.outcome.paymentUrl} className={buttonClass("primary", "md", "mt-6")}>
@@ -334,25 +194,26 @@ export function OrderClient({
       `Hello LAAM! My online order ${outcome.orderNo} — total Rs ${outcome.total.toFixed(0)}. Name: ${customer?.name ?? ""}.`
     );
     return (
-      <div data-celebrate-scope className="relative mx-auto max-w-xl overflow-hidden rounded-[2rem] border border-ink/10 bg-white/70 p-8 text-center shadow-[var(--shadow-soft)]">
-        <OrderCelebration />
-        <span data-celebrate-icon className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-olive/15 text-olive">
+      <div className="lite-rise relative mx-auto max-w-xl overflow-hidden rounded-[2rem] bg-laam-cream p-8 text-center text-navy shadow-[0_36px_80px_-32px_rgba(4,8,18,0.95)]">
+        <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-olive/15 text-olive">
           <ShoppingBag className="h-6 w-6" />
         </span>
-        <h1 className="mt-5 font-display text-3xl font-semibold">{dict.confirmation}</h1>
-        <p className="mt-2 text-sm text-ink/65">{dict.confirmationText}</p>
-        <div className="mt-6 rounded-2xl bg-cream/70 p-5 text-sm">
+        <h1 className="mt-5 font-poster text-4xl font-extrabold uppercase tracking-[0.02em] text-navy">
+          {dict.confirmation}
+        </h1>
+        <p className="mt-2 text-sm text-navy/70">{dict.confirmationText}</p>
+        <div className="mt-6 rounded-2xl bg-white/70 p-5 text-sm">
           <div className="flex justify-between">
-            <span className="text-ink/65">{dict.orderNo}</span>
+            <span className="text-navy/65">{dict.orderNo}</span>
             <span data-order-stamp className="inline-block font-mono font-bold">{outcome.orderNo}</span>
           </div>
           <div className="mt-2 flex justify-between">
-            <span className="text-ink/65">{dict.total}</span>
+            <span className="text-navy/65">{dict.total}</span>
             <span className="font-bold">{formatMoney(outcome.total)}</span>
           </div>
           {outcome.scheduledFor ? (
             <div className="mt-2 flex justify-between">
-              <span className="text-ink/65">{dict.scheduledFor}</span>
+              <span className="text-navy/65">{dict.scheduledFor}</span>
               <span className="font-semibold">
                 {new Intl.DateTimeFormat(locale, {
                   timeZone: "Indian/Mauritius",
@@ -397,10 +258,10 @@ export function OrderClient({
 
   if (!items.length) {
     return (
-      <div className="mx-auto max-w-md rounded-[2rem] border border-dashed border-ink/15 bg-white/50 p-10 text-center">
-        <ShoppingBag className="mx-auto h-10 w-10 text-ink/65" />
-        <h1 className="mt-4 font-display text-2xl font-semibold">{dict.cartTitle}</h1>
-        <p className="mt-2 text-sm text-ink/65">{dict.cartEmpty}</p>
+      <div className="mx-auto max-w-md rounded-[2rem] border border-laam-sand/25 bg-navy-deep/70 p-10 text-center">
+        <ShoppingBag className="mx-auto h-10 w-10 text-laam-sand" />
+        <h1 className="mt-4 font-poster text-4xl font-extrabold uppercase text-laam-cream">{dict.cartTitle}</h1>
+        <p className="mt-2 text-sm text-laam-cream/70">{dict.cartEmpty}</p>
         <Link href={`/${locale}/menu`} className={buttonClass("primary", "md", "mt-6")}>
           {dict.browseMenu}
         </Link>
@@ -410,65 +271,49 @@ export function OrderClient({
 
   return (
     <div className="space-y-6">
-      <StepGuide
-        steps={[
-          { label: dict.stepBasket, hint: dict.stepBasketHint, done: true },
-          { label: dict.stepDetails, hint: dict.stepDetailsHint },
-          { label: dict.stepConfirm, hint: dict.stepConfirmHint },
-        ]}
-      />
+      <div className="rounded-2xl bg-laam-cream p-2.5 text-navy">
+        <StepGuide
+          steps={[
+            { label: dict.stepBasket, hint: dict.stepBasketHint, done: true },
+            { label: dict.stepDetails, hint: dict.stepDetailsHint },
+            { label: dict.stepConfirm, hint: dict.stepConfirmHint },
+          ]}
+        />
+      </div>
+
       <div className="grid gap-8 lg:grid-cols-[1.1fr_0.9fr]">
 
-        {/* ── LEFT: stacked basket ── */}
+        {/* ── LEFT: basket ── */}
         <div className="space-y-4">
-          <h1 className="font-display text-3xl font-semibold">{dict.cartTitle}</h1>
+          <h1 className="font-poster text-4xl font-extrabold uppercase tracking-[0.02em] text-laam-cream sm:text-5xl">
+            {dict.cartTitle}
+          </h1>
 
-          {/* basket wrapper — slips sit above the wicker edge */}
-          <div className="relative">
-            {/* hand overlay — absolutely positioned, hidden until an item is removed */}
-            <span
-              ref={handRef}
-              aria-hidden
-              className="pointer-events-none fixed z-50 hidden text-4xl"
-              style={{ top: 0, left: 0 }}
-            >
-              ✋
-            </span>
-
-            {/* stacked slips */}
-            <div
-              ref={ticketRef}
-              className="relative flex flex-col gap-2.5 pb-2"
-            >
-              {items.map((item, index) => (
-                <BasketSlip
-                  key={item.id}
-                  item={item}
-                  index={index}
-                  total={items.length}
-                  dictDecrease={dict.decrease}
-                  dictIncrease={dict.increase}
-                  dictRemove={dict.remove}
-                  onRemove={handleRemove}
-                  onQtyChange={setQuantity}
-                />
-              ))}
-            </div>
-
-            {/* clean basket divider */}
-            <div className="relative -mt-1 w-full overflow-hidden rounded-b-2xl opacity-80">
-              <BasketDivider />
-            </div>
+          <div ref={ticketRef} className="flex flex-col gap-2.5 pb-2">
+            {items.map((item) => (
+              <BasketSlip
+                key={item.id}
+                item={item}
+                dictDecrease={dict.decrease}
+                dictIncrease={dict.increase}
+                dictRemove={dict.remove}
+                onRemove={removeFromCart}
+                onQtyChange={setQuantity}
+              />
+            ))}
           </div>
 
-          <Link href={`/${locale}/menu`} className="inline-block text-sm font-semibold text-pomegranate hover:underline">
+          <Link href={`/${locale}/menu`} className="inline-block text-sm font-semibold text-laam-sand hover:underline">
             + {dict.browseMenu}
           </Link>
         </div>
 
-        {/* ── RIGHT: checkout form (unchanged) ── */}
-        <form action={formAction} className="space-y-4 rounded-[2rem] border border-ink/10 bg-white/70 p-6 shadow-[var(--shadow-card)]">
-          <h2 className="font-display text-xl font-semibold">{dict.checkout}</h2>
+        {/* ── RIGHT: checkout form ── */}
+        <form
+          action={formAction}
+          className="space-y-4 rounded-[2rem] bg-laam-cream p-6 text-navy shadow-[0_36px_80px_-32px_rgba(4,8,18,0.95)]"
+        >
+          <h2 className="font-poster text-2xl font-extrabold uppercase tracking-[0.02em]">{dict.checkout}</h2>
           <input type="hidden" name="locale" value={locale} />
           <input type="hidden" name="idempotencyKey" value={idempotencyKey} />
           <input type="hidden" name="scheduledFor" value={scheduled ? `${scheduleDay}T${scheduleTime}` : ""} />
@@ -490,8 +335,8 @@ export function OrderClient({
               <Field label={dict.yourEmail} htmlFor="email">
                 <Input id="email" name="email" type="email" autoComplete="email" placeholder="you@example.com" />
               </Field>
-              <p className="-mt-2 text-xs text-ink/60">{dict.emailHint}</p>
-              <p className="text-xs text-ink/60">
+              <p className="-mt-2 text-xs text-navy/65">{dict.emailHint}</p>
+              <p className="text-xs text-navy/65">
                 {dict.loginHint}{" "}
                 <Link href={`/${locale}/login`} className="font-semibold text-pomegranate hover:underline">
                   {dict.signIn}
@@ -501,14 +346,14 @@ export function OrderClient({
           )}
 
           <div>
-            <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-ink/60">{dict.collection}</p>
+            <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-navy/65">{dict.collection}</p>
             <div className="grid grid-cols-2 gap-2">
               {(["PICKUP", "DELIVERY"] as const).map((option) => (
                 <label
                   key={option}
                   className={cn(
                     "cursor-pointer rounded-xl border px-4 py-3 text-center text-sm font-semibold transition",
-                    channel === option ? "border-pomegranate bg-pomegranate/5 text-pomegranate" : "border-ink/10 bg-white text-ink/60"
+                    channel === option ? "border-pomegranate bg-pomegranate/5 text-pomegranate" : "border-navy/10 bg-white text-navy/65"
                   )}
                 >
                   <input
@@ -520,7 +365,7 @@ export function OrderClient({
                     className="sr-only"
                   />
                   {option === "PICKUP" ? dict.pickup : dict.delivery}
-                  {option === "DELIVERY" ? <span className="block text-[11px] font-normal text-ink/60">+ Rs 50</span> : null}
+                  {option === "DELIVERY" ? <span className="block text-[11px] font-normal text-navy/60">+ Rs 50</span> : null}
                 </label>
               ))}
             </div>
@@ -532,7 +377,7 @@ export function OrderClient({
             </Field>
           ) : null}
 
-          <div className="rounded-2xl border border-ink/10 bg-white p-4">
+          <div className="rounded-2xl border border-navy/10 bg-white p-4">
             <label className="flex cursor-pointer items-center gap-2.5 text-sm font-semibold">
               <input
                 type="checkbox"
@@ -558,7 +403,7 @@ export function OrderClient({
                     ))}
                   </Select>
                 </Field>
-                <p className="col-span-2 text-xs text-ink/60">{dict.scheduleHint}</p>
+                <p className="col-span-2 text-xs text-navy/65">{dict.scheduleHint}</p>
               </div>
             ) : null}
           </div>
@@ -592,13 +437,13 @@ export function OrderClient({
             </Select>
           </Field>
 
-          <div className="space-y-1.5 border-t border-ink/10 pt-4 text-sm">
-            <div className="flex justify-between text-ink/60">
+          <div className="space-y-1.5 border-t border-navy/10 pt-4 text-sm">
+            <div className="flex justify-between text-navy/65">
               <span>{dict.subtotal}</span>
               <span>{formatMoney(subtotal)}</span>
             </div>
             {deliveryFee ? (
-              <div className="flex justify-between text-ink/60">
+              <div className="flex justify-between text-navy/65">
                 <span>{dict.deliveryFee}</span>
                 <span>{formatMoney(deliveryFee)}</span>
               </div>
@@ -607,7 +452,7 @@ export function OrderClient({
               <span>{dict.total}</span>
               <span>{formatMoney(subtotal + deliveryFee)}</span>
             </div>
-            <p className="text-[11px] text-ink/60">{dict.couponNote}</p>
+            <p className="text-[11px] text-navy/60">{dict.couponNote}</p>
           </div>
 
           <SubmitButton pending={pending} size="lg" className="w-full">

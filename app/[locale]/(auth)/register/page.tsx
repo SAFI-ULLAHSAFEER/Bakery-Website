@@ -22,14 +22,14 @@ export default async function RegisterPage({
   const dict = getDictionary(locale);
 
   return (
-    <div className="rounded-[2rem] border border-ink/10 bg-white/70 p-7 shadow-[var(--shadow-soft)] sm:p-10">
-      <p className="eyebrow">{dict.auth.registerEyebrow}</p>
-      <h1 className="mt-3 font-display text-3xl font-semibold">{dict.auth.registerTitle}</h1>
-      <p className="mt-2 text-sm text-ink/65">{dict.auth.registerSubtitle}</p>
+    <div className="lite-rise rounded-[2rem] bg-laam-cream p-7 text-navy shadow-[0_36px_80px_-32px_rgba(4,8,18,0.95)] sm:p-10">
+      <p className="eyebrow">LAAM</p>
+      <h1 className="mt-3 font-poster text-3xl font-extrabold uppercase leading-[0.95] tracking-[0.02em] text-navy">{dict.auth.registerTitle}</h1>
+      <p className="mt-2 text-sm text-navy/70">{dict.auth.registerSubtitle}</p>
       <div className="mt-7">
         <RegisterForm locale={locale} dict={dict.auth} defaultReferral={ref ?? ""} next={next} />
       </div>
-      <p className="mt-6 text-center text-sm text-ink/65">
+      <p className="mt-6 text-center text-sm text-navy/65">
         {dict.auth.haveAccount}{" "}
         <Link
           href={`/${locale}/login${next ? `?next=${encodeURIComponent(next)}` : ""}`}

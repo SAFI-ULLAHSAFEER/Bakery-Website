@@ -1,4 +1,4 @@
-import Image from "next/image";
+import type { CSSProperties } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
@@ -18,17 +18,12 @@ import { SafeImage } from "@/components/site/safe-image";
 import { EdgeWave } from "@/components/site/edge-wave";
 import { BrandDoodles } from "@/components/site/brand-doodles";
 import { SpinBadge } from "@/components/site/spin-badge";
-import {
-  HomeCinematicClient as HomeCinematic,
-  ShawarmaStackClient as ShawarmaStack,
-  HeroScene3DClient as HeroScene3D,
-  BuilderScene3DClient as BuilderScene3D,
-  DrinksScene3DClient as DrinksScene3D,
-  FloatingIngredientsClient as FloatingIngredients,
-  ScrollIndicatorClient as ScrollIndicator,
-} from "@/components/site/scene-clients";
+import { HeroMedallion } from "@/components/site/hero-medallion";
+import { AddToCartButton } from "@/components/site/add-to-cart";
 
 export const dynamic = "force-dynamic";
+
+const delay = (ms: number) => ({ "--d": `${ms}ms` }) as CSSProperties;
 
 export default async function HomePage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
@@ -44,159 +39,101 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
 
   const featured = dbFeatured.length > 0 ? dbFeatured : FALLBACK_PRODUCTS;
 
-  const productName = (p: { nameEn: string; nameFr: string; nameAr: string }) =>
-    locale === "fr" ? p.nameFr : locale === "ar" ? p.nameAr : p.nameEn;
-  const categoryName = (c: { nameEn: string; nameFr: string; nameAr: string }) =>
-    locale === "fr" ? c.nameFr : locale === "ar" ? c.nameAr : c.nameEn;
+  const pick = (en: string, fr: string, ar: string) => (locale === "fr" ? fr : locale === "ar" ? ar : en);
+
+  const dishes = featured.map((product) => ({
+    id: product.id,
+    slug: product.slug,
+    name: pick(product.nameEn, product.nameFr, product.nameAr),
+    desc: pick(product.descEn ?? "", product.descFr ?? "", product.descAr ?? ""),
+    price: Number(product.price),
+    image: product.image,
+    categoryName: pick(product.category.nameEn, product.category.nameFr, product.category.nameAr),
+  }));
 
   const ribbonA = ["Shawarma", "Falafel", "Khubz", "Karak Tea", "Fresh Daily"];
   const ribbonB = ["Plaine Verte", "Port Louis", "Made Fresh"];
 
-  const buildSteps = [
-    dict.home.buildStep1,
-    dict.home.buildStep2,
-    dict.home.buildStep3,
-    dict.home.buildStep4,
-    dict.home.buildStep5,
-    dict.home.buildStep6,
-  ];
+  const storySteps = [dict.home.buildStep1, dict.home.buildStep2, dict.home.buildStep6];
 
   const whatsAppHref = buildWhatsAppLink("Hello LAAM! I would like to place an order.");
 
   return (
-    <div id="top" data-laam-home className="overflow-x-clip bg-navy text-laam-cream">
-      <HomeCinematic />
+    <div id="top" className="overflow-x-clip bg-navy text-laam-cream">
 
       {/* =====================================================================
-          01 — HERO (Full-bleed Navy + interactive spinning emblem & orbits)
+          01 — HERO
          ===================================================================== */}
-      <section
-        data-laam-hero
-        data-topas-skew
-        className="relative isolate flex min-h-[100svh] flex-col justify-between overflow-hidden bg-navy px-4 pb-8 pt-24 sm:px-8 sm:pt-28"
-      >
+      <section className="relative isolate flex min-h-[100svh] flex-col justify-between overflow-hidden bg-navy px-4 pb-8 pt-24 sm:px-8 sm:pt-28">
         {/* Radial glow */}
         <div
           aria-hidden
           className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_62%_55%_at_50%_46%,rgba(216,192,160,0.16),transparent_70%)]"
         />
 
-        {/* Giant kinetic background word — drifts horizontally on scroll like bar-topas.ch */}
-        <div
-          aria-hidden
-          data-topas-kinetic="left"
-          data-topas-amount="12"
-          className="pointer-events-none absolute inset-x-0 top-1/2 -z-10 -translate-y-1/2 overflow-hidden"
-        >
-          <span className="block whitespace-nowrap font-poster text-[clamp(10rem,42vw,36rem)] font-extrabold uppercase leading-none tracking-[-0.04em] text-laam-cream/[0.045] select-none">
+        {/* Drifting background words */}
+        <div aria-hidden className="hero-kinetic hero-kinetic--left top-1/2 -z-10 -translate-y-1/2">
+          <span className="text-[clamp(10rem,42vw,36rem)] font-extrabold tracking-[-0.04em] text-laam-cream/[0.045]">
             SHAWARMA&nbsp;&nbsp;FALAFEL
           </span>
         </div>
-
-        {/* Second kinetic layer — opposite direction */}
-        <div
-          aria-hidden
-          data-topas-kinetic="right"
-          data-topas-amount="8"
-          className="pointer-events-none absolute inset-x-0 bottom-[15%] -z-10 overflow-hidden"
-        >
-          <span className="block whitespace-nowrap font-poster text-[clamp(6rem,22vw,18rem)] font-extrabold uppercase leading-none tracking-[0.08em] text-laam-sand/[0.055] select-none">
+        <div aria-hidden className="hero-kinetic hero-kinetic--right bottom-[15%] -z-10">
+          <span className="text-[clamp(6rem,22vw,18rem)] font-extrabold tracking-[0.08em] text-laam-sand/[0.055]">
             LAAM&nbsp;·&nbsp;LAAM&nbsp;·&nbsp;LAAM&nbsp;·&nbsp;LAAM&nbsp;·
           </span>
         </div>
 
-        {/* Floating food ingredients — bar-topas.ch style scattered items */}
-        <FloatingIngredients />
-
-        {/* Spinning circular badge — top-right, bar-topas.ch style */}
-        <div
-          className="absolute end-6 top-20 z-30 hidden md:block"
-          data-topas-spin
-          aria-hidden
-        >
-          <SpinBadge
-            text="LAAM · SHAWARMA & FALAFEL · PORT LOUIS ·"
-            size={148}
-          />
+        {/* Spinning circular badge */}
+        <div className="absolute end-6 top-20 z-30 hidden md:block" aria-hidden>
+          <SpinBadge text="LAAM · SHAWARMA & FALAFEL · PORT LOUIS ·" size={148} />
         </div>
 
         <div className="relative mx-auto my-auto flex w-full max-w-[84rem] flex-col items-center justify-center py-6 sm:py-10">
           <h1
-            data-laam-hero-title
             aria-label="LAAM"
-            className="pointer-events-auto select-none text-center font-poster text-[clamp(7.5rem,28vw,23rem)] font-extrabold uppercase leading-[0.8] tracking-[-0.02em] text-laam-cream"
+            className="hero-title pointer-events-auto select-none text-center font-poster text-[clamp(7.5rem,28vw,23rem)] font-extrabold uppercase leading-[0.8] tracking-[-0.02em] text-laam-cream"
           >
             LAAM
           </h1>
 
-          {/* Floating interactive LAAM medallion — tap or click to spin & bounce */}
-          <button
-            type="button"
-            data-laam-hero-center
-            data-cursor-label="Tap!"
-            aria-label="Spin LAAM emblem"
-            className="group relative -mt-[14vw] flex h-[clamp(12rem,24vw,20rem)] w-[clamp(12rem,24vw,20rem)] cursor-pointer items-center justify-center overflow-hidden rounded-full border-4 border-laam-sand bg-navy shadow-[0_36px_80px_-24px_rgba(6,10,22,0.9)] transition hover:shadow-[0_38px_90px_-20px_rgba(216,192,160,0.35)] sm:-mt-[13rem]"
-          >
-            <Image
-              src="/brand/logo/laam-logo.jpg"
-              alt="LAAM Shawarma & Falafel"
-              width={480}
-              height={480}
-              priority
-              className="h-full w-full scale-[1.12] object-cover object-center transition duration-500 group-hover:scale-[1.18]"
-            />
-          </button>
+          <HeroMedallion />
 
-          {/* 4 Orbiting dish medallions */}
-          <div
-            data-laam-orbit
-            className="orbit-a absolute start-[4%] top-[12%] hidden h-24 w-24 overflow-hidden rounded-full border-2 border-laam-sand/85 bg-navy shadow-[0_20px_40px_-18px_rgba(6,10,22,0.9)] md:block lg:h-28 lg:w-28"
-          >
-            <SafeImage src="/brand/products/chicken-shawarma.webp" alt="" sizes="112px" />
-          </div>
-
-          <div
-            data-laam-orbit
-            className="orbit-b absolute end-[5%] top-[18%] hidden h-20 w-20 overflow-hidden rounded-full border-2 border-laam-sand/85 bg-navy shadow-[0_20px_40px_-18px_rgba(6,10,22,0.9)] md:block lg:h-24 lg:w-24"
-          >
-            <SafeImage src="/brand/products/falafel-wrap.webp" alt="" sizes="96px" />
-          </div>
-
-          <div
-            data-laam-orbit
-            className="orbit-c absolute bottom-[10%] start-[10%] hidden h-20 w-20 overflow-hidden rounded-full border-2 border-laam-sand/80 bg-navy shadow-[0_20px_40px_-18px_rgba(6,10,22,0.9)] md:block lg:h-24 lg:w-24"
-          >
-            <SafeImage src="/brand/products/khubz-yemeni.webp" alt="" sizes="96px" />
-          </div>
-
-          <div
-            data-laam-orbit
-            className="orbit-d absolute bottom-[12%] end-[8%] hidden h-24 w-24 overflow-hidden rounded-full border-2 border-laam-sand/80 bg-navy shadow-[0_20px_40px_-18px_rgba(6,10,22,0.9)] md:block lg:h-28 lg:w-28"
-          >
-            <SafeImage src="/brand/products/karak-tea.webp" alt="" sizes="112px" />
+          {/* Orbiting dish medallions */}
+          <div aria-hidden className="hero-orbit-layer pointer-events-none absolute inset-0">
+            <div className="orbit-a absolute start-[4%] top-[12%] hidden h-24 w-24 overflow-hidden rounded-full border-2 border-laam-sand/85 bg-navy shadow-[0_20px_40px_-18px_rgba(6,10,22,0.9)] md:block lg:h-28 lg:w-28">
+              <SafeImage src="/brand/products/chicken-shawarma.webp" alt="" sizes="112px" />
+            </div>
+            <div className="orbit-b absolute end-[5%] top-[18%] hidden h-20 w-20 overflow-hidden rounded-full border-2 border-laam-sand/85 bg-navy shadow-[0_20px_40px_-18px_rgba(6,10,22,0.9)] md:block lg:h-24 lg:w-24">
+              <SafeImage src="/brand/products/falafel-wrap.webp" alt="" sizes="96px" />
+            </div>
+            <div className="orbit-c absolute bottom-[10%] start-[10%] hidden h-20 w-20 overflow-hidden rounded-full border-2 border-laam-sand/80 bg-navy shadow-[0_20px_40px_-18px_rgba(6,10,22,0.9)] md:block lg:h-24 lg:w-24">
+              <SafeImage src="/brand/products/khubz-yemeni.webp" alt="" sizes="96px" />
+            </div>
+            <div className="orbit-d absolute bottom-[12%] end-[8%] hidden h-24 w-24 overflow-hidden rounded-full border-2 border-laam-sand/80 bg-navy shadow-[0_20px_40px_-18px_rgba(6,10,22,0.9)] md:block lg:h-28 lg:w-28">
+              <SafeImage src="/brand/products/karak-tea.webp" alt="" sizes="112px" />
+            </div>
           </div>
         </div>
 
-        {/* Clean minimal bottom hero row */}
-        <div
-          data-laam-hero-fade
-          className="relative z-10 mx-auto grid w-full max-w-[84rem] items-end gap-5 sm:grid-cols-3"
-        >
-          <p className="max-w-xs font-poster text-xl font-bold uppercase leading-[1.05] tracking-[0.02em] text-laam-cream sm:text-2xl">
+        {/* Bottom hero row */}
+        <div className="relative z-10 mx-auto grid w-full max-w-[84rem] items-end gap-5 sm:grid-cols-3">
+          <p className="lite-rise max-w-xs font-poster text-xl font-bold uppercase leading-[1.05] tracking-[0.02em] text-laam-cream sm:text-2xl">
             Fresh wraps &amp; falafel, rolled daily.
           </p>
 
-          {/* Animated scroll indicator — bar-topas.ch style */}
-          <div className="mx-auto hidden flex-col items-center sm:flex">
-            <ScrollIndicator label="Scroll" />
+          <div aria-hidden className="lite-rise mx-auto hidden flex-col items-center gap-1.5 sm:flex" style={delay(220)}>
+            <span className="text-[9px] font-extrabold uppercase tracking-[0.38em] text-laam-sand/80">
+              Scroll
+            </span>
+            <div className="scroll-indicator-line">
+              <span className="scroll-indicator-dot" />
+            </div>
           </div>
 
-          <div className="flex justify-start sm:justify-end">
+          <div className="lite-rise flex justify-start sm:justify-end" style={delay(300)}>
             <Link
-              href={`/${locale}/order`}
-              data-magnetic=""
-              data-cursor-label="Yalla!"
-              className="inline-flex items-center gap-2 rounded-full bg-laam-sand px-6 py-3 font-poster text-lg font-extrabold uppercase tracking-[0.05em] text-navy-deep shadow-[0_14px_30px_-14px_rgba(6,10,22,0.8)] transition hover:bg-laam-cream"
+              href={`/${locale}/menu`}
+              className="inline-flex items-center gap-2 rounded-full bg-laam-sand px-6 py-3 font-poster text-lg font-extrabold uppercase tracking-[0.05em] text-navy-deep shadow-[0_14px_30px_-14px_rgba(6,10,22,0.8)] transition hover:-translate-y-0.5 hover:bg-laam-cream"
             >
               {dict.nav.orderNow}
               <ArrowUpRight className="h-4 w-4" />
@@ -205,7 +142,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         </div>
       </section>
 
-      {/* Crossed tilted marquee ribbons */}
+      {/* Crossed marquee ribbons (pure CSS marquee) */}
       <div className="laam-ribbon-wrap" dir="ltr">
         <div className="laam-ribbon laam-ribbon-sand">
           <div className="laam-ribbon-track">
@@ -251,375 +188,185 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       </div>
 
       {/* =====================================================================
-          02 — STORY (#story) — Perforated postage-stamp card
+          02 — SHORT MENU (#menu)
          ===================================================================== */}
-      <section
-        id="story"
-        data-topas-bg="#F4ECE0"
-        data-topas-section
-        className="relative isolate overflow-hidden bg-navy px-4 py-20 sm:px-8 sm:py-28"
-      >
-        {/* Kinetic background text */}
-        <div aria-hidden data-topas-kinetic="right" data-topas-amount="14"
-          className="pointer-events-none absolute inset-x-0 bottom-4 overflow-hidden">
-          <span className="block whitespace-nowrap font-poster text-[clamp(5rem,16vw,12rem)] font-extrabold uppercase leading-none tracking-[0.06em] text-laam-sand/[0.06] select-none">
-            STORY&nbsp;·&nbsp;STORY&nbsp;·&nbsp;STORY&nbsp;·&nbsp;STORY&nbsp;·
+      <section id="menu" className="relative isolate overflow-hidden bg-navy px-4 py-20 sm:px-8 sm:py-28">
+        <div aria-hidden className="hero-kinetic hero-kinetic--left top-2 -z-10">
+          <span className="text-[clamp(5rem,15vw,11rem)] font-extrabold tracking-[0.04em] text-laam-cream/[0.04]">
+            SHORT&nbsp;MENU&nbsp;·&nbsp;SHORT&nbsp;MENU&nbsp;·&nbsp;SHORT&nbsp;MENU&nbsp;·
           </span>
         </div>
-
         <BrandDoodles variant="navy" />
 
-        <div className="relative mx-auto max-w-4xl">
-
-          {/* ── LEFT: Croissant reveal card ── */}
-          <div
-            data-laam-float="42" data-laam-rot="-7"
-            data-story-reveal="left"
-            className="absolute -start-10 -top-8 z-10 hidden xl:block xl:-start-28 xl:w-56"
-          >
-            <div className="story-food-card story-food-card--left">
-              <SafeImage src="/brand/products/butter-croissant.webp" alt="Butter Croissant" sizes="224px"
-                className="h-full w-full object-cover" />
-              <span className="story-food-label">Croissant</span>
-              <span className="story-food-badge">Fresh Daily</span>
-            </div>
-          </div>
-
-          {/* ── RIGHT: Shawarma reveal card ── */}
-          <div
-            data-laam-float="-36" data-laam-rot="6"
-            data-story-reveal="right"
-            className="absolute -bottom-10 -end-10 z-10 hidden xl:block xl:-end-28 xl:w-56"
-          >
-            <div className="story-food-card story-food-card--right">
-              <SafeImage src="/brand/products/chicken-shawarma.webp" alt="Chicken Shawarma" sizes="224px"
-                className="h-full w-full object-cover" />
-              <span className="story-food-label">Shawarma</span>
-              <span className="story-food-badge">Halal</span>
-            </div>
-          </div>
-
-          {/* ── FLOATING MINI ITEMS — unique bakery items ── */}
-          <div aria-hidden data-story-reveal="top"
-            className="absolute -top-6 left-1/2 z-20 hidden -translate-x-1/2 xl:block">
-            <div className="story-mini-item">
-              <SafeImage src="/brand/products/glazed-donut.webp" alt="" sizes="72px"
-                className="h-full w-full object-cover" />
-            </div>
-          </div>
-
-          <div aria-hidden data-story-reveal="spin"
-            className="absolute -bottom-4 left-[15%] z-20 hidden xl:block">
-            <div className="story-mini-item story-mini-item--sm">
-              <SafeImage src="/brand/products/karak-tea.webp" alt="" sizes="56px"
-                className="h-full w-full object-cover" />
-            </div>
-          </div>
-
-          <div aria-hidden data-story-reveal="spin"
-            className="absolute -top-2 right-[12%] z-20 hidden xl:block">
-            <div className="story-mini-item story-mini-item--sm">
-              <SafeImage src="/brand/products/cinnamon-roll.webp" alt="" sizes="56px"
-                className="h-full w-full object-cover" />
-            </div>
-          </div>
-
-          <article className="stamp-card-outer" data-topas-scale>
-            <div className="stamp-card-frame">
-              <div className="flex flex-wrap items-baseline justify-between gap-2 border-b-2 border-navy/15 pb-5">
-                <h2 data-laam-split data-laam-jelly-color="#9f7c4e" data-topas-slide="left"
-                  className="font-poster text-5xl font-extrabold uppercase tracking-[0.04em] text-navy sm:text-7xl">
-                  LAAM
-                </h2>
-                <span data-topas-label className="text-[11px] font-bold uppercase tracking-[0.22em] text-gold-dark">
-                  Plaine Verte · Port Louis
-                </span>
-              </div>
-              <p data-laam-words className="mt-7 font-display text-xl leading-relaxed text-navy sm:text-3xl sm:leading-[1.4]">
-                Warm stone-oven khubz, slow-roasted shawarma, and crispy golden falafel made fresh every morning. Short menu, real spices, zero shortcuts.
-              </p>
-              <div className="mt-8 flex flex-wrap items-end justify-between gap-6">
-                <p className="text-xs font-bold uppercase tracking-[0.18em] text-navy/65">
-                  Fresh daily · Halal · Family owned
-                </p>
-                <p data-laam-wipe className="font-display text-2xl font-semibold italic text-navy sm:text-3xl">
-                  One wrap is never enough.
-                </p>
-              </div>
-            </div>
-          </article>
-        </div>
-      </section>
-
-      {/* =====================================================================
-          03 — BUILD (#build) — Pinned scroll-driven ShawarmaStack
-         ===================================================================== */}
-      <section id="build" data-laam-build data-topas-bg="#121d36" className="relative isolate bg-navy">
-        <div
-          data-laam-build-inner
-          className="flex min-h-[100svh] w-full flex-col justify-center px-4 py-16 sm:px-8 lg:py-14"
-        >
-          <div className="mx-auto grid w-full max-w-[84rem] items-center gap-10 lg:grid-cols-[0.82fr_1.18fr] lg:gap-14">
+        <div className="relative mx-auto max-w-[84rem]">
+          <div className="flex flex-wrap items-end justify-between gap-4" data-reveal>
             <div>
-              <p
-                data-topas-label
-                className="text-[11px] font-bold uppercase tracking-[0.28em] text-laam-sand"
-              >
-                {dict.home.buildKicker}
-              </p>
-              <h2
-                data-laam-split
-                data-topas-slide="left"
-                className="mt-3 font-poster text-5xl font-extrabold uppercase leading-[0.92] text-laam-cream sm:text-7xl"
-              >
-                Simple. Fresh. Rolled.
+              <p className="text-[11px] font-bold uppercase tracking-[0.28em] text-laam-sand">6 favorites</p>
+              <h2 className="mt-2 font-poster text-5xl font-extrabold uppercase leading-[0.9] text-laam-cream sm:text-7xl">
+                Our Short Menu
               </h2>
-
-              <ol data-topas-cards className="mt-7 max-w-md border-t border-laam-sand/20">
-                {buildSteps.map((step, i) => (
-                  <li key={step} data-laam-build-step className="laam-build-step">
-                    <span className="laam-build-num tabular-nums">0{i + 1}</span>
-                    <span>{step}</span>
-                  </li>
-                ))}
-              </ol>
-
-              <div className="mt-7 max-w-md">
-                <div className="laam-build-progress">
-                  <span data-laam-build-bar className="laam-build-progress-fill" />
-                </div>
-              </div>
             </div>
-
-            <div className="relative rounded-[2.25rem] border border-laam-sand/30 bg-navy-deep/55 p-6 shadow-[0_36px_80px_-32px_rgba(6,10,22,0.9)] sm:p-10">
-              <div data-laam-build-stage className="laam-build-stage">
-                <ShawarmaStack />
-                <span
-                  data-laam-build-ready
-                  className="inline-flex items-center gap-1.5 rounded-full bg-laam-sand px-4 py-2 font-poster text-sm font-extrabold uppercase tracking-[0.08em] text-navy-deep shadow-[0_14px_30px_-14px_rgba(6,10,22,0.85)]"
-                  style={{ position: "absolute", top: "0.25rem", insetInlineEnd: "0.25rem", zIndex: 9 }}
-                >
-                  <Star className="h-3.5 w-3.5 fill-navy text-navy" />
-                  {dict.home.buildReady}
-                </span>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* =====================================================================
-          04 — MENU (#menu) — Pinned horizontal favorites gallery (6 dishes)
-         ===================================================================== */}
-      <section id="menu" data-laam-gallery data-topas-bg="#1A2948" data-topas-skew className="relative isolate overflow-hidden bg-navy">
-        <div
-          data-laam-gallery-pin
-          className="flex min-h-[100svh] flex-col justify-center overflow-hidden py-16 lg:py-0"
-        >
-          <div className="relative z-10 mx-auto w-full max-w-[84rem] px-4 sm:px-8">
-            <div className="flex flex-wrap items-end justify-between gap-4">
-              <div>
-                <p
-                  data-topas-label
-                  className="text-[11px] font-bold uppercase tracking-[0.28em] text-laam-sand"
-                >
-                  6 favorites
-                </p>
-                <h2
-                  data-laam-split
-                  data-topas-slide="left"
-                  className="mt-2 font-poster text-5xl font-extrabold uppercase leading-[0.9] text-laam-cream sm:text-7xl"
-                >
-                  Our Short Menu
-                </h2>
-              </div>
-              <p className="hidden text-[11px] font-bold uppercase tracking-[0.24em] text-laam-sand/75 lg:block">
-                Scroll →
-              </p>
-            </div>
-          </div>
-
-          <div className="cine-gallery-viewport relative z-10 mt-10 overflow-x-auto pb-4 lg:mt-12 lg:overflow-visible lg:pb-0">
-            <div
-              data-laam-gallery-track
-              className="flex w-max items-center gap-5 px-4 sm:gap-7 sm:px-8 lg:px-[max(2rem,calc((100vw-84rem)/2))]"
-            >
-              {featured.map((item, idx) => (
-                <Link
-                  key={item.id}
-                  data-laam-gallery-card
-                  data-topas-tilt
-                  data-cursor-label="Taste!"
-                  href={`/${locale}/menu/${item.slug}`}
-                  className="group relative block w-[74vw] max-w-[20rem] shrink-0 overflow-hidden rounded-[2rem] border-2 border-laam-sand/35 bg-navy-deep shadow-[0_32px_70px_-30px_rgba(4,8,18,0.95)] lg:w-[clamp(17rem,24vw,22rem)]"
-                >
-                  <div className="relative aspect-[4/5] overflow-hidden">
-                    <SafeImage
-                      src={item.image}
-                      alt={productName(item)}
-                      sizes="(max-width: 1023px) 74vw, 24vw"
-                      className="transition duration-700 group-hover:scale-105"
-                    />
-                    <span
-                      aria-hidden
-                      className="absolute start-4 top-3 font-poster text-5xl font-extrabold text-laam-cream/40 tabular-nums"
-                    >
-                      0{idx + 1}
-                    </span>
-                    <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-navy-deep via-navy-deep/70 to-transparent p-5 pt-20">
-                      <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-laam-sand">
-                        {categoryName(item.category)}
-                      </p>
-                      <h3 className="mt-1 font-poster text-3xl font-extrabold uppercase leading-none text-laam-cream">
-                        {productName(item)}
-                      </h3>
-                      <p className="mt-1.5 text-sm font-bold text-laam-sand tabular-nums">
-                        {formatMoney(Number(item.price))}
-                      </p>
-                    </div>
-                  </div>
-                </Link>
-              ))}
-
-              <Link
-                href={`/${locale}/menu`}
-                data-magnetic=""
-                data-cursor-label="Menu!"
-                className="mx-4 flex h-52 w-52 shrink-0 flex-col items-center justify-center rounded-full border-2 border-laam-sand bg-laam-sand text-center text-navy-deep shadow-[0_30px_60px_-24px_rgba(4,8,18,0.9)] transition hover:scale-105 hover:bg-laam-cream sm:h-64 sm:w-64"
-              >
-                <span className="font-poster text-4xl font-extrabold uppercase leading-none sm:text-5xl">
-                  Full
-                  <br />
-                  Menu
-                </span>
-                <ArrowUpRight className="mt-2 h-7 w-7" />
-              </Link>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Scalloped Wave: Navy -> Warm Cream */}
-      <EdgeWave top="#1A2948" bottom="#F4ECE0" />
-
-      {/* =====================================================================
-          05 — DUO SPLIT-WIPE MOMENT (Warm Cream #F4ECE0)
-         ===================================================================== */}
-      <section className="relative isolate overflow-hidden overflow-x-hidden bg-laam-cream px-4 py-20 text-navy sm:px-8 sm:py-28">
-        {/* Kinetic background word */}
-        <div
-          aria-hidden
-          data-topas-kinetic="left"
-          data-topas-amount="16"
-          className="pointer-events-none absolute inset-x-0 bottom-0 overflow-hidden"
-        >
-          <span className="block whitespace-nowrap font-poster text-[clamp(6rem,20vw,16rem)] font-extrabold uppercase leading-none text-navy/[0.05] select-none">
-            GOOD&nbsp;FOOD&nbsp;·&nbsp;GOOD&nbsp;FOOD&nbsp;·&nbsp;GOOD&nbsp;FOOD&nbsp;·
-          </span>
-        </div>
-
-        <BrandDoodles variant="cream" />
-        <div className="mx-auto max-w-5xl">
-          <div className="text-center">
-            <h2
-              data-laam-split
-              data-laam-jelly-color="#9f7c4e"
-              data-topas-slide="left"
-              className="font-poster text-5xl font-extrabold uppercase leading-[0.9] text-navy sm:text-8xl"
-            >
-              Good food, good company.
-            </h2>
-            <p
-              data-laam-wipe
-              className="mx-auto mt-3 font-display text-2xl italic text-navy/70 sm:text-3xl"
-            >
-              Warm bread, happy table.
+            <p className="max-w-xs text-sm leading-relaxed text-laam-cream/65">
+              Six favourites, made fresh to order. No long list — just the good stuff.
             </p>
           </div>
 
-          <div data-laam-duo className="mt-12 overflow-x-hidden sm:mt-16">
-            <div data-laam-duo-pin className="duo-stage">
-              <div className="duo-layer">
-                <SafeImage
-                  src="/brand/hero.png"
-                  alt="LAAM fresh spread"
-                  sizes="(max-width: 1024px) 100vw, 960px"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-navy-deep/70 via-transparent to-transparent" />
-              </div>
-
-              <div
-                data-laam-duo-reveal
-                className="duo-layer flex flex-col items-center justify-center bg-navy p-8 text-center text-laam-cream"
+          <div className="mt-10 grid gap-4 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3">
+            {dishes.map((dish, index) => (
+              <article
+                key={dish.id}
+                data-reveal
+                data-product-id={dish.id}
+                style={delay(index * 80)}
+                className="menu-card group relative flex flex-col overflow-hidden rounded-[1.75rem] border border-laam-sand/25 bg-navy-deep/70 shadow-[0_28px_60px_-36px_rgba(4,8,18,0.95)] hover:border-laam-sand/60"
               >
-                <div className="relative h-40 w-40 overflow-hidden rounded-full border-4 border-laam-sand shadow-[0_24px_60px_-20px_rgba(6,10,22,0.9)] sm:h-52 sm:w-52">
-                  <Image
-                    src="/brand/logo/laam-logo.jpg"
-                    alt="LAAM Shawarma & Falafel"
-                    width={400}
-                    height={400}
-                    className="h-full w-full scale-[1.15] object-cover"
+                <Link
+                  href={`/${locale}/menu/${dish.slug}`}
+                  aria-label={dish.name}
+                  className="relative block aspect-[4/3] overflow-hidden bg-navy-light"
+                >
+                  <SafeImage
+                    src={dish.image}
+                    alt={dish.name}
+                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                    className="transition duration-700 group-hover:scale-105"
                   />
-                </div>
-                <p className="mt-6 font-poster text-3xl font-extrabold uppercase tracking-[0.06em] text-laam-sand sm:text-5xl">
-                  Made for sharing
-                </p>
-              </div>
+                  <span
+                    aria-hidden
+                    className="absolute start-4 top-3 font-poster text-5xl font-extrabold text-laam-cream/50 tabular-nums [text-shadow:0_2px_16px_rgba(6,10,22,0.55)]"
+                  >
+                    0{index + 1}
+                  </span>
+                  <span className="absolute end-4 top-4 rounded-full bg-laam-sand px-3 py-1 text-xs font-extrabold text-navy-deep tabular-nums shadow-[0_10px_24px_-12px_rgba(6,10,22,0.8)]">
+                    {formatMoney(dish.price)}
+                  </span>
+                </Link>
 
-              <span data-laam-duo-divider aria-hidden className="duo-divider" />
-            </div>
+                <div className="flex flex-1 flex-col p-5">
+                  <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-laam-sand">
+                    {dish.categoryName}
+                  </p>
+                  <h3 className="mt-1 font-poster text-3xl font-extrabold uppercase leading-none text-laam-cream">
+                    <Link href={`/${locale}/menu/${dish.slug}`} className="transition hover:text-laam-sand">
+                      {dish.name}
+                    </Link>
+                  </h3>
+                  {dish.desc ? (
+                    <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-laam-cream/65">{dish.desc}</p>
+                  ) : null}
+
+                  <div className="mt-5 flex items-center justify-between gap-3">
+                    <AddToCartButton
+                      product={{ id: dish.id, name: dish.name, price: dish.price, image: dish.image }}
+                      label={dict.common.addToCart}
+                      compact
+                    />
+                    <Link
+                      href={`/${locale}/menu/${dish.slug}`}
+                      className="text-xs font-bold uppercase tracking-[0.16em] text-laam-cream/70 transition hover:text-laam-sand"
+                    >
+                      {dict.common.details} →
+                    </Link>
+                  </div>
+                </div>
+              </article>
+            ))}
           </div>
 
-          <svg
-            aria-hidden
-            viewBox="0 0 600 60"
-            className="mx-auto mt-10 h-10 w-full max-w-md text-gold-dark"
-            fill="none"
-          >
-            <path
-              data-laam-draw
-              d="M20 46 Q 180 6, 300 32 T 580 22"
-              stroke="currentColor"
-              strokeWidth="4"
-              strokeLinecap="round"
-            />
-          </svg>
+          <div className="mt-12 flex flex-wrap items-center justify-center gap-3" data-reveal>
+            <Link
+              href={`/${locale}/order`}
+              className="inline-flex items-center gap-2 rounded-full bg-laam-sand px-7 py-3 font-poster text-lg font-extrabold uppercase tracking-[0.05em] text-navy-deep shadow-[0_14px_30px_-14px_rgba(6,10,22,0.8)] transition hover:-translate-y-0.5 hover:bg-laam-cream"
+            >
+              {dict.nav.orderNow}
+              <ArrowUpRight className="h-4 w-4" />
+            </Link>
+          </div>
         </div>
       </section>
 
-      {/* Scalloped Wave: Cream -> Deep Slate Navy */}
-      <EdgeWave top="#F4ECE0" bottom="#14223D" flip />
+      {/* =====================================================================
+          03 — STORY (#story)
+         ===================================================================== */}
+      <section id="story" className="relative isolate overflow-hidden bg-navy px-4 py-20 sm:px-8 sm:py-28">
+        <BrandDoodles variant="navy" />
+
+        <div className="relative mx-auto grid max-w-[84rem] items-center gap-12 lg:grid-cols-[1.05fr_0.95fr]">
+          <div data-reveal>
+            <p className="text-[11px] font-bold uppercase tracking-[0.28em] text-laam-sand">
+              {dict.home.buildKicker}
+            </p>
+            <h2 className="mt-3 font-poster text-5xl font-extrabold uppercase leading-[0.92] text-laam-cream sm:text-7xl">
+              Simple. Fresh. Rolled.
+            </h2>
+            <p className="mt-6 max-w-lg font-display text-xl leading-relaxed text-laam-cream/80 sm:text-2xl">
+              Warm stone-oven khubz, slow-roasted shawarma, and crispy golden falafel made fresh every
+              morning. Short menu, real spices, zero shortcuts.
+            </p>
+
+            <ol className="mt-8 max-w-md border-t border-laam-sand/20">
+              {storySteps.map((step, i) => (
+                <li
+                  key={step}
+                  className="flex items-center gap-4 border-b border-dashed border-laam-sand/20 py-3.5"
+                >
+                  <span className="min-w-8 font-poster text-lg font-extrabold text-laam-sand tabular-nums">
+                    0{i + 1}
+                  </span>
+                  <span className="text-base font-semibold text-laam-cream/90">{step}</span>
+                </li>
+              ))}
+            </ol>
+
+            <p className="mt-7 font-display text-2xl font-semibold italic text-laam-sand sm:text-3xl">
+              One wrap is never enough.
+            </p>
+          </div>
+
+          <div data-reveal style={delay(140)}>
+            <article className="stamp-card-outer">
+              <div className="stamp-card-frame">
+                <div className="relative aspect-[4/5] overflow-hidden rounded-2xl bg-sand">
+                  <SafeImage
+                    src="/brand/hero.png"
+                    alt="LAAM fresh spread"
+                    sizes="(max-width: 1024px) 100vw, 520px"
+                  />
+                  <div className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-navy-deep/70 to-transparent" />
+                </div>
+                <div className="mt-5 flex flex-wrap items-center justify-between gap-2">
+                  <p className="font-poster text-2xl font-extrabold uppercase tracking-[0.06em] text-navy">
+                    Fresh daily · Halal
+                  </p>
+                  <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-gold-dark">
+                    Plaine Verte · Port Louis
+                  </p>
+                </div>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <EdgeWave top="#1A2948" bottom="#14223D" />
 
       {/* =====================================================================
-          06 — VISIT & HOURS (#visit)
+          04 — VISIT & HOURS (#visit)
          ===================================================================== */}
-      <section id="visit" data-topas-bg="#14223D" data-topas-section className="relative isolate overflow-hidden bg-slate-navy text-laam-cream">
-        {/* Kinetic background text */}
-        <div
-          aria-hidden
-          data-topas-kinetic="right"
-          data-topas-amount="10"
-          className="pointer-events-none absolute inset-x-0 top-6 overflow-hidden"
-        >
-          <span className="block whitespace-nowrap font-poster text-[clamp(5rem,15vw,11rem)] font-extrabold uppercase leading-none text-laam-sand/[0.055] select-none">
+      <section id="visit" className="relative isolate overflow-hidden bg-slate-navy text-laam-cream">
+        <div aria-hidden className="hero-kinetic hero-kinetic--right top-6 -z-10">
+          <span className="text-[clamp(5rem,15vw,11rem)] font-extrabold tracking-[0.04em] text-laam-sand/[0.055]">
             VISIT&nbsp;US&nbsp;·&nbsp;VISIT&nbsp;US&nbsp;·&nbsp;VISIT&nbsp;US&nbsp;·&nbsp;VISIT&nbsp;US&nbsp;·
           </span>
         </div>
 
         <div className="relative mx-auto grid max-w-[84rem] items-center gap-12 px-4 py-20 sm:px-8 sm:py-28 lg:grid-cols-2">
-          <div className="relative z-10">
-            <p
-              data-topas-label
-              className="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.28em] text-laam-sand"
-            >
+          <div className="relative z-10" data-reveal>
+            <p className="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.28em] text-laam-sand">
               <MapPin className="h-4 w-4" />
               {dict.contact.addressTitle}
             </p>
-            <h2
-              data-laam-split
-              data-topas-slide="left"
-              className="mt-2 font-poster text-5xl font-extrabold uppercase leading-[0.92] text-laam-cream sm:text-7xl"
-            >
+            <h2 className="mt-2 font-poster text-5xl font-extrabold uppercase leading-[0.92] text-laam-cream sm:text-7xl">
               Find Us in Plaine Verte
             </h2>
             <p className="mt-4 text-base text-laam-cream/75">{dict.contact.addressValue}</p>
@@ -645,9 +392,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
                 href="https://www.google.com/maps?q=Plaine+Verte,+Port+Louis,+Mauritius"
                 target="_blank"
                 rel="noreferrer"
-                data-magnetic=""
-                data-cursor-label="Go!"
-                className="inline-flex items-center gap-2 rounded-full bg-laam-cream px-5 py-2.5 font-poster text-base font-extrabold uppercase tracking-[0.04em] text-navy transition hover:bg-laam-sand"
+                className="inline-flex items-center gap-2 rounded-full bg-laam-cream px-5 py-2.5 font-poster text-base font-extrabold uppercase tracking-[0.04em] text-navy transition hover:-translate-y-0.5 hover:bg-laam-sand"
               >
                 {dict.home.directions}
                 <ArrowUpRight className="h-4 w-4" />
@@ -656,7 +401,6 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
                 href={whatsAppHref}
                 target="_blank"
                 rel="noreferrer"
-                data-magnetic=""
                 className="inline-flex items-center gap-2 rounded-full border border-laam-sand/55 px-5 py-2.5 text-sm font-bold text-laam-cream transition hover:bg-laam-sand hover:text-navy-deep"
               >
                 <MessageCircle className="h-4 w-4" />
@@ -664,7 +408,6 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
               </a>
               <a
                 href={`tel:${(process.env.NEXT_PUBLIC_BUSINESS_PHONE?.trim() || "+23057862535").replace(/[^+0-9]/g, "")}`}
-                data-magnetic=""
                 className="inline-flex items-center gap-2 rounded-full border border-laam-sand/55 px-5 py-2.5 text-sm font-bold text-laam-cream transition hover:bg-laam-sand hover:text-navy-deep"
               >
                 <Phone className="h-4 w-4" />
@@ -673,7 +416,11 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
             </div>
           </div>
 
-          <div className="relative z-10 overflow-hidden rounded-[2rem] border-2 border-laam-sand/50 bg-navy shadow-[0_36px_80px_-28px_rgba(4,8,18,0.9)]" data-topas-iris>
+          <div
+            data-reveal
+            style={delay(140)}
+            className="relative z-10 overflow-hidden rounded-[2rem] border-2 border-laam-sand/50 bg-navy shadow-[0_36px_80px_-28px_rgba(4,8,18,0.9)]"
+          >
             <div className="relative min-h-[22rem] sm:min-h-[27rem]">
               <iframe
                 title={dict.contact.mapTitle}
@@ -687,7 +434,6 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         </div>
       </section>
 
-      {/* Scalloped Wave: Deep Slate Navy -> Shop Navy Footer */}
       <EdgeWave top="#14223D" bottom="#1A2948" flip />
     </div>
   );
