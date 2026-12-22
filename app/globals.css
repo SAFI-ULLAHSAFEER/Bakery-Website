@@ -243,6 +243,32 @@
     transform: translateX(140%);
   }
 
+  /* High-contrast navy CTA for cream cards (auth forms) */
+  .btn-cta {
+    position: relative;
+    overflow: hidden;
+    background-image: linear-gradient(135deg, #2a4272 0%, #1a2948 52%, #121d36 100%);
+    color: var(--color-laam-cream);
+    border: 1px solid rgba(216, 192, 160, 0.55);
+    box-shadow:
+      0 18px 34px -16px rgba(10, 16, 30, 0.78),
+      inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  }
+
+  .btn-cta::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(100deg, transparent 32%, rgba(216, 192, 160, 0.35) 50%, transparent 68%);
+    transform: translateX(-140%);
+    transition: transform 0.75s ease;
+    pointer-events: none;
+  }
+
+  .btn-cta:hover::after {
+    transform: translateX(140%);
+  }
+
   .arch-watermark {
     background-image: url("/brand/logo/babalyemen-arch.png");
     background-repeat: no-repeat;
@@ -3912,5 +3938,268 @@ footer a[href*="axcisltd"]:hover span {
   .card-spotlight {
     animation: none !important;
     transition: none !important;
+  }
+}
+
+/* ============================================================
+   LAAM 3D — bar-topas style motion layer
+   Pointer depth, scroll parallax, 3D tilt cards, magnetic CTAs,
+   hero letter flips, page-enter stage. Driven by SiteMotion3D.
+   ============================================================ */
+
+/* ── Scroll progress bar ── */
+.scroll-progress-3d {
+  position: fixed;
+  inset-inline: 0;
+  top: 0;
+  height: 3px;
+  z-index: 70;
+  pointer-events: none;
+  background: rgba(216, 192, 160, 0.08);
+}
+
+.scroll-progress-3d > span {
+  display: block;
+  height: 100%;
+  width: 100%;
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  background: linear-gradient(90deg, var(--color-laam-sand), var(--color-laam-cream));
+  box-shadow: 0 0 12px rgba(216, 192, 160, 0.65);
+  will-change: transform;
+}
+
+[dir="rtl"] .scroll-progress-3d > span {
+  transform-origin: 100% 50%;
+}
+
+/* ── Page-enter stage ── */
+@keyframes pageStage3d {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 28px, 0) rotateX(4deg);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.page-stage-3d {
+  animation: pageStage3d 0.7s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  transform-origin: 50% 0;
+}
+
+/* Fill-mode "backwards" so no transform lingers after entry —
+   a retained transform would break the fixed header/children. */
+.public-shell {
+  animation: pageReveal 0.6s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+/* ── Scroll reveal (translate-based so transform stays free for 3D) ── */
+[data-reveal] {
+  opacity: 0;
+  translate: 0 28px;
+  transform: none;
+  transition:
+    opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+    translate 0.85s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.3s ease,
+    box-shadow 0.5s ease;
+  transition-delay: var(--d, 0ms);
+}
+
+[data-reveal].is-in {
+  opacity: 1;
+  translate: 0 0;
+}
+
+[data-reveal="flip"] {
+  translate: 0 22px;
+  transform: perspective(1000px) rotateX(-58deg);
+  transform-origin: 50% 100%;
+}
+
+[data-reveal="flip"].is-in {
+  transform: perspective(1000px) rotateX(0deg);
+}
+
+[data-reveal="zoom"] {
+  translate: 0 8px;
+  transform: scale(0.84);
+}
+
+[data-reveal="zoom"].is-in {
+  transform: scale(1);
+}
+
+[data-reveal="left"] {
+  translate: -46px 0;
+}
+
+[data-reveal="right"] {
+  translate: 46px 0;
+}
+
+[data-reveal="left"].is-in,
+[data-reveal="right"].is-in {
+  translate: 0 0;
+}
+
+/* ── Pointer depth / scroll parallax layers ── */
+[data-depth],
+[data-parallax],
+[data-scroll-out] {
+  will-change: transform;
+}
+
+/* ── 3D tilt cards ── */
+[data-tilt3d] {
+  position: relative;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+[data-tilt3d].is-tilting {
+  z-index: 5;
+  transition:
+    box-shadow 0.35s ease,
+    border-color 0.3s ease,
+    opacity 0.3s ease !important;
+  transition-delay: 0ms !important;
+}
+
+[data-tilt3d]:not(.stamp-card-outer)::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+  background: radial-gradient(
+    16rem circle at var(--mx, 50%) var(--my, 50%),
+    rgba(255, 255, 255, 0.16),
+    transparent 62%
+  );
+}
+
+[data-tilt3d].is-tilting:not(.stamp-card-outer)::after {
+  opacity: 1;
+}
+
+.tilt-glare {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+  background: radial-gradient(
+    16rem circle at var(--mx, 50%) var(--my, 50%),
+    rgba(255, 255, 255, 0.45),
+    transparent 60%
+  );
+}
+
+.is-tilting > .tilt-glare {
+  opacity: 1;
+}
+
+/* ── Hero 3D title + letter flip entrance ── */
+@keyframes liteTitle3d {
+  0% {
+    opacity: 0;
+    scale: 0.9;
+  }
+  100% {
+    opacity: 1;
+    scale: 1;
+  }
+}
+
+@keyframes letterFlip3d {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 34%, -140px) rotateX(-82deg);
+  }
+  55% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) rotateX(0deg);
+  }
+}
+
+.hero-title {
+  display: flex;
+  justify-content: center;
+  animation: liteTitle3d 1s cubic-bezier(0.22, 1, 0.36, 1) both;
+  perspective: 900px;
+  transform-style: preserve-3d;
+}
+
+.hero-letter {
+  display: inline-block;
+  transform-origin: 50% 100%;
+  will-change: transform;
+  animation: letterFlip3d 0.95s cubic-bezier(0.18, 0.85, 0.25, 1) both;
+  animation-delay: calc(90ms + var(--i, 0) * 100ms);
+}
+
+/* ── Footer YALLA! wave + scroll parallax ── */
+.yalla-letter {
+  display: inline-block;
+  transition:
+    transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    color 0.3s ease;
+  transition-delay: calc(var(--i, 0) * 35ms);
+}
+
+.footer-yalla:hover .yalla-letter {
+  transform: translateY(-0.07em) rotate(-5deg) scale(1.03);
+  color: var(--color-laam-sand);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-reveal] {
+    opacity: 1 !important;
+    translate: none !important;
+    transform: none !important;
+    transition: none !important;
+  }
+
+  .page-stage-3d,
+  .hero-title,
+  .hero-letter,
+  .yalla-letter {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .hero-letter {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  [data-tilt3d],
+  [data-tilt3d]:hover,
+  [data-depth],
+  [data-parallax],
+  [data-scroll-out] {
+    transform: none !important;
+  }
+
+  [data-tilt3d]::after,
+  .tilt-glare {
+    display: none !important;
+  }
+
+  .scroll-progress-3d {
+    display: none;
   }
 }

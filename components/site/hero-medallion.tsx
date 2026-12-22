@@ -22,7 +22,7 @@ export function HeroMedallion() {
       type="button"
       onClick={spin}
       aria-label="Spin the LAAM emblem"
-      className="hero-medallion group relative -mt-[clamp(3.5rem,13vw,12.4rem)] flex h-[clamp(11rem,24vw,20rem)] w-[clamp(11rem,24vw,20rem)] cursor-pointer items-center justify-center overflow-hidden rounded-full border-4 border-laam-sand bg-navy shadow-[0_36px_80px_-24px_rgba(6,10,22,0.9)] transition-[box-shadow,border-color] duration-300 hover:border-laam-cream hover:shadow-[0_38px_90px_-20px_rgba(216,192,160,0.35)]"
+      className="hero-medallion group relative flex h-[clamp(11rem,24vw,20rem)] w-[clamp(11rem,24vw,20rem)] cursor-pointer items-center justify-center overflow-hidden rounded-full border-4 border-laam-sand bg-navy shadow-[0_36px_80px_-24px_rgba(6,10,22,0.9)] transition-[box-shadow,border-color] duration-300 hover:border-laam-cream hover:shadow-[0_38px_90px_-20px_rgba(216,192,160,0.35)]"
     >
       <Image
         src="/brand/logo/laam-logo.jpg"

@@ -20,6 +20,7 @@ import { BrandDoodles } from "@/components/site/brand-doodles";
 import { SpinBadge } from "@/components/site/spin-badge";
 import { HeroMedallion } from "@/components/site/hero-medallion";
 import { AddToCartButton } from "@/components/site/add-to-cart";
+import { FloatingIngredientsClient as FloatingIngredients } from "@/components/site/scene-clients";
 
 export const dynamic = "force-dynamic";
 
@@ -59,47 +60,78 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   const whatsAppHref = buildWhatsAppLink("Hello LAAM! I would like to place an order.");
 
   return (
-    <div id="top" className="overflow-x-clip bg-navy text-laam-cream">
+    <div id="top" data-laam-home className="overflow-x-clip bg-navy text-laam-cream">
 
       {/* =====================================================================
           01 — HERO
          ===================================================================== */}
-      <section className="relative isolate flex min-h-[100svh] flex-col justify-between overflow-hidden bg-navy px-4 pb-8 pt-24 sm:px-8 sm:pt-28">
+      <section
+        data-laam-hero
+        className="relative isolate flex min-h-[100svh] flex-col justify-between overflow-hidden bg-navy px-4 pb-8 pt-24 sm:px-8 sm:pt-28"
+      >
         {/* Radial glow */}
         <div
           aria-hidden
           className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_62%_55%_at_50%_46%,rgba(216,192,160,0.16),transparent_70%)]"
         />
 
+        {/* Floating food ingredients — click the hero to scatter them */}
+        <FloatingIngredients />
+
         {/* Drifting background words */}
-        <div aria-hidden className="hero-kinetic hero-kinetic--left top-1/2 -z-10 -translate-y-1/2">
+        <div aria-hidden className="hero-kinetic hero-kinetic--left top-1/2 -z-10 -translate-y-1/2" data-parallax="70">
           <span className="text-[clamp(10rem,42vw,36rem)] font-extrabold tracking-[-0.04em] text-laam-cream/[0.045]">
             SHAWARMA&nbsp;&nbsp;FALAFEL
           </span>
         </div>
-        <div aria-hidden className="hero-kinetic hero-kinetic--right bottom-[15%] -z-10">
+        <div aria-hidden className="hero-kinetic hero-kinetic--right bottom-[15%] -z-10" data-parallax="44">
           <span className="text-[clamp(6rem,22vw,18rem)] font-extrabold tracking-[0.08em] text-laam-sand/[0.055]">
             LAAM&nbsp;·&nbsp;LAAM&nbsp;·&nbsp;LAAM&nbsp;·&nbsp;LAAM&nbsp;·
           </span>
         </div>
 
         {/* Spinning circular badge */}
-        <div className="absolute end-6 top-20 z-30 hidden md:block" aria-hidden>
+        <div className="absolute end-6 top-20 z-30 hidden md:block" aria-hidden data-depth="46" data-depth-rot="-8">
           <SpinBadge text="LAAM · SHAWARMA & FALAFEL · PORT LOUIS ·" size={148} />
         </div>
 
         <div className="relative mx-auto my-auto flex w-full max-w-[84rem] flex-col items-center justify-center py-6 sm:py-10">
           <h1
             aria-label="LAAM"
+            data-depth="18"
+            data-depth-rot="7"
+            data-scroll-out="0.14"
             className="hero-title pointer-events-auto select-none text-center font-poster text-[clamp(7.5rem,28vw,23rem)] font-extrabold uppercase leading-[0.8] tracking-[-0.02em] text-laam-cream"
           >
-            LAAM
+            {["L", "A", "A", "M"].map((letter, index) => (
+              <span
+                key={index}
+                aria-hidden
+                className="hero-letter"
+                style={{ "--i": index } as CSSProperties}
+              >
+                {letter}
+              </span>
+            ))}
           </h1>
 
-          <HeroMedallion />
+          <div
+            className="relative z-10 mx-auto -mt-[clamp(3.5rem,13vw,12.4rem)] w-fit"
+            data-depth="28"
+            data-depth-rot="9"
+            data-scroll-out="0.26"
+          >
+            <HeroMedallion />
+          </div>
 
           {/* Orbiting dish medallions */}
-          <div aria-hidden className="hero-orbit-layer pointer-events-none absolute inset-0">
+          <div
+            aria-hidden
+            className="hero-orbit-layer pointer-events-none absolute inset-0"
+            data-depth="40"
+            data-depth-rot="5"
+            data-scroll-out="0.36"
+          >
             <div className="orbit-a absolute start-[4%] top-[12%] hidden h-24 w-24 overflow-hidden rounded-full border-2 border-laam-sand/85 bg-navy shadow-[0_20px_40px_-18px_rgba(6,10,22,0.9)] md:block lg:h-28 lg:w-28">
               <SafeImage src="/brand/products/chicken-shawarma.webp" alt="" sizes="112px" />
             </div>
@@ -133,6 +165,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
           <div className="lite-rise flex justify-start sm:justify-end" style={delay(300)}>
             <Link
               href={`/${locale}/menu`}
+              data-magnet="8"
               className="inline-flex items-center gap-2 rounded-full bg-laam-sand px-6 py-3 font-poster text-lg font-extrabold uppercase tracking-[0.05em] text-navy-deep shadow-[0_14px_30px_-14px_rgba(6,10,22,0.8)] transition hover:-translate-y-0.5 hover:bg-laam-cream"
             >
               {dict.nav.orderNow}
@@ -143,7 +176,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       </section>
 
       {/* Crossed marquee ribbons (pure CSS marquee) */}
-      <div className="laam-ribbon-wrap" dir="ltr">
+      <div className="laam-ribbon-wrap" dir="ltr" data-depth="12" data-depth-rot="1.1">
         <div className="laam-ribbon laam-ribbon-sand">
           <div className="laam-ribbon-track">
             {[0, 1].map((g) => (
@@ -191,7 +224,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
           02 — SHORT MENU (#menu)
          ===================================================================== */}
       <section id="menu" className="relative isolate overflow-hidden bg-navy px-4 py-20 sm:px-8 sm:py-28">
-        <div aria-hidden className="hero-kinetic hero-kinetic--left top-2 -z-10">
+        <div aria-hidden className="hero-kinetic hero-kinetic--left top-2 -z-10" data-parallax="80">
           <span className="text-[clamp(5rem,15vw,11rem)] font-extrabold tracking-[0.04em] text-laam-cream/[0.04]">
             SHORT&nbsp;MENU&nbsp;·&nbsp;SHORT&nbsp;MENU&nbsp;·&nbsp;SHORT&nbsp;MENU&nbsp;·
           </span>
@@ -199,7 +232,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         <BrandDoodles variant="navy" />
 
         <div className="relative mx-auto max-w-[84rem]">
-          <div className="flex flex-wrap items-end justify-between gap-4" data-reveal>
+          <div className="flex flex-wrap items-end justify-between gap-4" data-reveal="flip">
             <div>
               <p className="text-[11px] font-bold uppercase tracking-[0.28em] text-laam-sand">6 favorites</p>
               <h2 className="mt-2 font-poster text-5xl font-extrabold uppercase leading-[0.9] text-laam-cream sm:text-7xl">
@@ -217,6 +250,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
                 key={dish.id}
                 data-reveal
                 data-product-id={dish.id}
+                data-tilt3d="7"
                 style={delay(index * 80)}
                 className="menu-card group relative flex flex-col overflow-hidden rounded-[1.75rem] border border-laam-sand/25 bg-navy-deep/70 shadow-[0_28px_60px_-36px_rgba(4,8,18,0.95)] hover:border-laam-sand/60"
               >
@@ -276,6 +310,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
           <div className="mt-12 flex flex-wrap items-center justify-center gap-3" data-reveal>
             <Link
               href={`/${locale}/order`}
+              data-magnet="8"
               className="inline-flex items-center gap-2 rounded-full bg-laam-sand px-7 py-3 font-poster text-lg font-extrabold uppercase tracking-[0.05em] text-navy-deep shadow-[0_14px_30px_-14px_rgba(6,10,22,0.8)] transition hover:-translate-y-0.5 hover:bg-laam-cream"
             >
               {dict.nav.orderNow}
@@ -292,7 +327,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         <BrandDoodles variant="navy" />
 
         <div className="relative mx-auto grid max-w-[84rem] items-center gap-12 lg:grid-cols-[1.05fr_0.95fr]">
-          <div data-reveal>
+          <div data-reveal="left" data-depth="6">
             <p className="text-[11px] font-bold uppercase tracking-[0.28em] text-laam-sand">
               {dict.home.buildKicker}
             </p>
@@ -323,8 +358,8 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
             </p>
           </div>
 
-          <div data-reveal style={delay(140)}>
-            <article className="stamp-card-outer">
+          <div data-reveal style={delay(140)} data-depth="9">
+            <article className="stamp-card-outer" data-tilt3d="7">
               <div className="stamp-card-frame">
                 <div className="relative aspect-[4/5] overflow-hidden rounded-2xl bg-sand">
                   <SafeImage
@@ -343,6 +378,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
                   </p>
                 </div>
               </div>
+              <span aria-hidden className="tilt-glare" />
             </article>
           </div>
         </div>
@@ -354,14 +390,14 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
           04 — VISIT & HOURS (#visit)
          ===================================================================== */}
       <section id="visit" className="relative isolate overflow-hidden bg-slate-navy text-laam-cream">
-        <div aria-hidden className="hero-kinetic hero-kinetic--right top-6 -z-10">
+        <div aria-hidden className="hero-kinetic hero-kinetic--right top-6 -z-10" data-parallax="80">
           <span className="text-[clamp(5rem,15vw,11rem)] font-extrabold tracking-[0.04em] text-laam-sand/[0.055]">
             VISIT&nbsp;US&nbsp;·&nbsp;VISIT&nbsp;US&nbsp;·&nbsp;VISIT&nbsp;US&nbsp;·&nbsp;VISIT&nbsp;US&nbsp;·
           </span>
         </div>
 
         <div className="relative mx-auto grid max-w-[84rem] items-center gap-12 px-4 py-20 sm:px-8 sm:py-28 lg:grid-cols-2">
-          <div className="relative z-10" data-reveal>
+          <div className="relative z-10" data-reveal="left">
             <p className="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.28em] text-laam-sand">
               <MapPin className="h-4 w-4" />
               {dict.contact.addressTitle}
@@ -392,6 +428,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
                 href="https://www.google.com/maps?q=Plaine+Verte,+Port+Louis,+Mauritius"
                 target="_blank"
                 rel="noreferrer"
+                data-magnet="6"
                 className="inline-flex items-center gap-2 rounded-full bg-laam-cream px-5 py-2.5 font-poster text-base font-extrabold uppercase tracking-[0.04em] text-navy transition hover:-translate-y-0.5 hover:bg-laam-sand"
               >
                 {dict.home.directions}
@@ -417,7 +454,8 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
           </div>
 
           <div
-            data-reveal
+            data-reveal="right"
+            data-tilt3d="5"
             style={delay(140)}
             className="relative z-10 overflow-hidden rounded-[2rem] border-2 border-laam-sand/50 bg-navy shadow-[0_36px_80px_-28px_rgba(4,8,18,0.9)]"
           >

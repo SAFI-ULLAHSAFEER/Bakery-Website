@@ -20,11 +20,21 @@ export function Reveal() {
       return;
     }
 
+    const timers: number[] = [];
+    const show = (el: HTMLElement) => {
+      el.classList.add("is-in");
+      if (el.style.getPropertyValue("--d")) {
+        timers.push(
+          window.setTimeout(() => el.style.setProperty("--d", "0ms"), 1500),
+        );
+      }
+    };
+
     const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
           if (!entry.isIntersecting) continue;
-          entry.target.classList.add("is-in");
+          show(entry.target as HTMLElement);
           observer.unobserve(entry.target);
         }
       },
@@ -32,7 +42,10 @@ export function Reveal() {
     );
 
     elements.forEach((el) => observer.observe(el));
-    return () => observer.disconnect();
+    return () => {
+      observer.disconnect();
+      timers.forEach((id) => window.clearTimeout(id));
+    };
   }, [pathname]);
 
   return null;

@@ -59,6 +59,7 @@ export default async function MenuPage({ params }: { params: Promise<{ locale: s
             <p className="max-w-xl text-base text-laam-cream/70">{dict.menu.subtitle}</p>
             <Link
               href={`/${locale}/order`}
+              data-magnet="7"
               className="inline-flex items-center gap-2 rounded-full bg-laam-sand px-5 py-2.5 font-poster text-base font-extrabold uppercase tracking-[0.04em] text-navy-deep transition hover:-translate-y-0.5 hover:bg-laam-cream"
             >
               {dict.nav.orderNow}

@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
@@ -88,6 +89,8 @@ export default async function ProductPage({
       <div className="mt-6 grid items-center gap-10 lg:grid-cols-2">
         <div
           data-product-id={product.id}
+          data-reveal
+          data-tilt3d="5"
           className="group relative aspect-square overflow-hidden rounded-[2rem] border border-laam-sand/30 bg-navy-light shadow-[0_36px_80px_-32px_rgba(4,8,18,0.95)]"
         >
           <SafeImage
@@ -105,7 +108,7 @@ export default async function ProductPage({
           ) : null}
         </div>
 
-        <div>
+        <div data-reveal style={{ "--d": "120ms" } as CSSProperties}>
           <p className="text-[11px] font-bold uppercase tracking-[0.28em] text-laam-sand">{categoryName}</p>
           <h1 className="mt-3 font-poster text-5xl font-extrabold uppercase leading-[0.92] text-laam-cream sm:text-6xl">
             {name}

@@ -40,6 +40,7 @@ export default async function ContactPage({ params }: { params: Promise<{ locale
               <div
                 key={item.label}
                 data-reveal
+                data-tilt3d="6"
                 style={{ "--d": `${index * 70}ms` } as CSSProperties}
                 className="flex gap-4 rounded-[1.5rem] border border-laam-sand/25 bg-navy-deep/70 p-5 transition-colors hover:border-laam-sand/60"
               >
@@ -53,7 +54,7 @@ export default async function ContactPage({ params }: { params: Promise<{ locale
               </div>
             ))}
 
-            <div data-reveal className="rounded-[1.5rem] bg-laam-sand p-6 text-navy">
+            <div data-reveal data-tilt3d="6" className="rounded-[1.5rem] bg-laam-sand p-6 text-navy">
               <p className="text-sm font-bold">{dict.contact.messageTitle}</p>
               <p className="mt-2 text-xs leading-relaxed text-navy/70">{dict.contact.messageText}</p>
               <a href={whatsapp} target="_blank" rel="noreferrer" className={buttonClass("primary", "md", "mt-4")}>
@@ -63,7 +64,8 @@ export default async function ContactPage({ params }: { params: Promise<{ locale
           </div>
 
           <div
-            data-reveal
+            data-reveal="right"
+            data-tilt3d="4"
             className="relative isolate min-h-[420px] overflow-hidden rounded-[2rem] border border-laam-sand/30 bg-navy-light shadow-[0_36px_80px_-32px_rgba(4,8,18,0.95)]"
           >
             <iframe

@@ -22,14 +22,14 @@ export default async function LoginPage({
   const dict = getDictionary(locale);
 
   return (
-    <div className="lite-rise rounded-[2rem] bg-laam-cream p-7 text-navy shadow-[0_36px_80px_-32px_rgba(4,8,18,0.95)] sm:p-10">
+    <div className="lite-rise rounded-[2rem] bg-laam-cream p-6 text-navy shadow-[0_36px_80px_-32px_rgba(4,8,18,0.95)] sm:p-10">
       <p className="eyebrow">LAAM</p>
       <h1 className="mt-3 font-poster text-3xl font-extrabold uppercase leading-[0.95] tracking-[0.02em] text-navy">{dict.auth.loginTitle}</h1>
       <p className="mt-2 text-sm text-navy/70">{dict.auth.loginSubtitle}</p>
-      <div className="mt-7">
+      <div className="mt-5 sm:mt-7">
         <LoginForm locale={locale} dict={dict.auth} next={next} />
       </div>
-      <p className="mt-6 text-center text-sm text-navy/65">
+      <p className="mt-5 text-center text-sm text-navy/65">
         {dict.auth.needAccount}{" "}
         <Link
           href={`/${locale}/register${next ? `?next=${encodeURIComponent(next)}` : ""}`}

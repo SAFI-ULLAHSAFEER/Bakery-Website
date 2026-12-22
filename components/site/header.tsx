@@ -112,6 +112,7 @@ export function SiteHeader({
           )}
 
           <Link
+            data-magnet="5"
             href={`/${locale}/menu`}
             className="inline-flex h-10 items-center gap-1.5 rounded-full border-2 border-laam-sand/85 bg-laam-cream px-3.5 font-poster text-[15px] font-extrabold uppercase tracking-[0.06em] text-navy shadow-[0_14px_30px_-14px_rgba(8,12,24,0.65)] transition hover:-translate-y-0.5 hover:bg-laam-sand sm:h-11 sm:px-5 sm:text-[16px]"
           >

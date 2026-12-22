@@ -51,7 +51,10 @@ export default async function LoyaltyPage({ params }: { params: Promise<{ locale
         </div>
 
         <div data-reveal>
-          <div className="relative overflow-hidden rounded-[2rem] bg-laam-cream p-7 text-navy shadow-[0_36px_80px_-32px_rgba(4,8,18,0.95)]">
+          <div
+            data-tilt3d="6"
+            className="relative overflow-hidden rounded-[2rem] bg-laam-cream p-7 text-navy shadow-[0_36px_80px_-32px_rgba(4,8,18,0.95)]"
+          >
             <div className="flex items-center justify-between">
               <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-navy/60">{dict.portal.title}</p>
               <span className="rounded-full bg-navy px-3 py-1 text-[11px] font-bold text-laam-sand">{settings.stampsRequired} / {settings.stampsRequired}</span>
@@ -80,6 +83,7 @@ export default async function LoyaltyPage({ params }: { params: Promise<{ locale
             <div
               key={perk.title}
               data-reveal
+              data-tilt3d="6"
               style={delay(index * 90)}
               className="rounded-[1.5rem] border border-laam-sand/25 bg-navy-deep/70 p-7 transition-colors hover:border-laam-sand/60"
             >

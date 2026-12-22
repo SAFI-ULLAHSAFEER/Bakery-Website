@@ -39,12 +39,10 @@ export function LoginForm({ locale, dict, next }: { locale: string; dict: Dictio
           </button>
         </div>
       </Field>
-      <p className="text-xs text-navy/60">
-        Forgot your password? Visit the counter or message us on WhatsApp and our team will reset it for you.
-      </p>
-      <SubmitButton pending={pending} size="lg" className="w-full">
+      <SubmitButton pending={pending} variant="cta" size="lg" className="w-full">
         {dict.submit}
       </SubmitButton>
+      <p className="text-center text-xs leading-relaxed text-navy/60">{dict.forgotPassword}</p>
     </form>
   );
 }

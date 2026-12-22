@@ -49,6 +49,7 @@ export function ProductCard({
     <article
       data-product-id={product.id}
       data-reveal={reveal ? "" : undefined}
+      data-tilt3d="7"
       style={style}
       className="menu-card group relative flex flex-col overflow-hidden rounded-[1.75rem] border border-laam-sand/25 bg-navy-deep/70 shadow-[0_28px_60px_-36px_rgba(4,8,18,0.95)] hover:border-laam-sand/60"
     >

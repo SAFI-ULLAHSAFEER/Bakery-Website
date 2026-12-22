@@ -5,6 +5,13 @@ import { getDictionary, isLocale } from "@/lib/i18n";
 import { SiteHeader } from "@/components/site/header";
 import { SiteFooter } from "@/components/site/footer";
 import { Reveal } from "@/components/site/reveal";
+import { SiteMotion3D } from "@/components/site/site-motion-3d";
+import { PageStage } from "@/components/site/page-stage";
+import {
+  SiteIntroClient,
+  PageCurtainClient,
+  CustomCursorClient,
+} from "@/components/site/layout-clients";
 
 export default async function PublicLayout({
   children,
@@ -21,8 +28,25 @@ export default async function PublicLayout({
   return (
     <div className="public-shell flex min-h-dvh flex-col">
       <Reveal />
+      <SiteMotion3D />
+      <CustomCursorClient />
+      <SiteIntroClient
+        steps={[
+          dict.home.buildStep1,
+          dict.home.buildStep2,
+          dict.home.buildStep3,
+          dict.home.buildStep4,
+          dict.home.buildStep5,
+          dict.home.buildStep6,
+        ]}
+        readyLabel={dict.home.buildReady}
+        skipLabel={dict.intro.skip}
+      />
+      <PageCurtainClient />
       <SiteHeader locale={locale} dict={dict} customerName={customer?.name ?? null} />
-      <main id="main-content" className="flex-1">{children}</main>
+      <main id="main-content" className="flex-1">
+        <PageStage>{children}</PageStage>
+      </main>
       <SiteFooter locale={locale} dict={dict} />
     </div>
   );

@@ -4,6 +4,8 @@ import { notFound } from "next/navigation";
 import { Logo } from "@/components/site/logo";
 import { LanguageSwitcher } from "@/components/site/language-switcher";
 import { isLocale } from "@/lib/i18n";
+import { SiteMotion3D } from "@/components/site/site-motion-3d";
+import { PageStage } from "@/components/site/page-stage";
 
 export default async function AuthLayout({
   children,
@@ -17,6 +19,7 @@ export default async function AuthLayout({
 
   return (
     <div className="flex min-h-dvh flex-col bg-navy text-laam-cream">
+      <SiteMotion3D />
       <header className="border-b border-laam-sand/15 bg-navy/85 backdrop-blur">
         <div className="container-page flex h-[72px] items-center justify-between">
           <Logo href={`/${locale}`} light />
@@ -28,8 +31,10 @@ export default async function AuthLayout({
           </div>
         </div>
       </header>
-      <main id="main-content" className="flex flex-1 items-center justify-center px-4 py-10">
-        <div className="w-full max-w-lg">{children}</div>
+      <main id="main-content" className="flex flex-1 items-center justify-center px-4 py-6 sm:py-10">
+        <div className="w-full max-w-lg">
+          <PageStage>{children}</PageStage>
+        </div>
       </main>
     </div>
   );

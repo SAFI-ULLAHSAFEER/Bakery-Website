@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight, MessageCircle, MapPin, Phone } from "lucide-react";
@@ -19,8 +20,10 @@ export function SiteFooter({ locale, dict }: { locale: Locale; dict: Dictionary 
         {/* CTA card */}
         <div className="flex flex-col items-start justify-between gap-8 lg:flex-row lg:items-end">
           <Link
+            data-tilt3d="6"
+            data-magnet="6"
             href={`/${locale}/menu`}
-            className="group inline-flex max-w-md flex-col rounded-[2rem] bg-laam-cream px-7 py-6 text-navy shadow-[0_28px_60px_-24px_rgba(8,12,24,0.85)] transition hover:-translate-y-1 hover:bg-laam-sand sm:px-9 sm:py-7"
+            className="group inline-flex max-w-md flex-col rounded-[2rem] bg-laam-cream px-7 py-6 text-navy shadow-[0_28px_60px_-24px_rgba(8,12,24,0.85)] transition hover:bg-laam-sand sm:px-9 sm:py-7"
           >
             <span className="text-sm font-medium text-navy/70">
               {locale === "fr" ? "Commandez maintenant." : locale === "ar" ? "اطلب الآن." : "Order fresh today."}
@@ -41,9 +44,19 @@ export function SiteFooter({ locale, dict }: { locale: Locale; dict: Dictionary 
           <p
             aria-label="YALLA!"
             data-reveal
-            className="font-poster text-[clamp(5.2rem,22vw,18rem)] font-extrabold uppercase leading-[0.82] tracking-[-0.025em] text-laam-cream"
+            data-parallax="40"
+            className="footer-yalla font-poster text-[clamp(5.2rem,22vw,18rem)] font-extrabold uppercase leading-[0.82] tracking-[-0.025em] text-laam-cream"
           >
-            YALLA!
+            {["Y", "A", "L", "L", "A", "!"].map((letter, index) => (
+              <span
+                key={index}
+                aria-hidden
+                className="yalla-letter"
+                style={{ "--i": index } as CSSProperties}
+              >
+                {letter}
+              </span>
+            ))}
           </p>
         </div>
 

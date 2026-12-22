@@ -37,6 +37,7 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
         </div>
         <div
           data-reveal
+          data-tilt3d="5"
           className="relative aspect-[4/5] overflow-hidden rounded-[2rem] border border-laam-sand/30 bg-navy-light shadow-[0_36px_80px_-32px_rgba(4,8,18,0.95)]"
         >
           <SafeImage src="/brand/bakery.png" alt="Fresh bread at LAAM" priority sizes="(max-width: 1024px) 100vw, 50vw" />
@@ -56,6 +57,7 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
             <div
               key={value.text}
               data-reveal
+              data-tilt3d="6"
               style={delay(index * 90)}
               className="rounded-[1.5rem] border border-laam-sand/25 bg-navy-deep/70 p-6 transition-colors hover:border-laam-sand/60"
             >
@@ -69,7 +71,7 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
       </section>
 
       <section className="container-page pb-20">
-        <div data-reveal className="grid gap-4 overflow-hidden rounded-[2rem] border border-laam-sand/25 bg-navy-deep/70 p-3 sm:grid-cols-3">
+        <div data-reveal data-tilt3d="3" className="grid gap-4 overflow-hidden rounded-[2rem] border border-laam-sand/25 bg-navy-deep/70 p-3 sm:grid-cols-3">
           {["/brand/shawarma.png", "/brand/pastries.png", "/brand/drinks.png"].map((src) => (
             <div key={src} className="group relative aspect-square overflow-hidden rounded-2xl bg-navy-light">
               <SafeImage src={src} alt="LAAM food" className="transition duration-700 group-hover:scale-105" />

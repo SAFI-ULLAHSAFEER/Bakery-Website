@@ -7,6 +7,7 @@ const base =
 
 const variants = {
   primary: "btn-gold hover:-translate-y-0.5 hover:brightness-[1.03]",
+  cta: "btn-cta hover:-translate-y-0.5 hover:brightness-[1.15]",
   secondary: "bg-brown text-cream hover:bg-brown-deep hover:-translate-y-0.5",
   outline: "border border-gold/45 bg-white/60 text-ink hover:border-gold hover:bg-white",
   gold: "bg-saffron text-ink hover:brightness-105 hover:-translate-y-0.5",
@@ -30,7 +31,7 @@ export function Button({
   className,
   ...props
 }: ComponentProps<"button"> & { variant?: keyof typeof variants; size?: keyof typeof sizes }) {
-  return <button data-magnetic="" className={buttonClass(variant, size, className)} {...props} />;
+  return <button data-magnet="5" className={buttonClass(variant, size, className)} {...props} />;
 }
 
 export function ButtonLink({
@@ -41,7 +42,7 @@ export function ButtonLink({
   ...props
 }: ComponentProps<typeof Link> & { variant?: keyof typeof variants; size?: keyof typeof sizes; children: ReactNode }) {
   return (
-    <Link data-magnetic="" className={buttonClass(variant, size, className)} {...props}>
+    <Link data-magnet="5" className={buttonClass(variant, size, className)} {...props}>
       {children}
     </Link>
   );

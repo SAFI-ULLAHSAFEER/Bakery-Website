@@ -70,8 +70,9 @@ export default async function OffersPage({ params }: { params: Promise<{ locale:
                 <div
                   key={coupon.id}
                   data-reveal
+                  data-tilt3d="8"
                   style={delay(index * 80)}
-                  className="relative h-full overflow-hidden rounded-[1.5rem] border border-laam-sand/25 bg-laam-cream p-6 text-navy shadow-[0_24px_50px_-30px_rgba(4,8,18,0.9)] transition-transform duration-200 hover:-translate-y-1"
+                  className="relative h-full overflow-hidden rounded-[1.5rem] border border-laam-sand/25 bg-laam-cream p-6 text-navy shadow-[0_24px_50px_-30px_rgba(4,8,18,0.9)]"
                 >
                   <span className="absolute -end-10 -top-10 h-28 w-28 rounded-full bg-navy/10" />
                   <span className="relative inline-flex items-center gap-1.5 rounded-full bg-navy px-3 py-1 text-[11px] font-extrabold uppercase tracking-wider text-laam-sand">
@@ -115,6 +116,7 @@ export default async function OffersPage({ params }: { params: Promise<{ locale:
               <div
                 key={rule.id}
                 data-reveal
+                data-tilt3d="6"
                 style={delay(index * 70)}
                 className="flex gap-4 rounded-[1.5rem] border border-laam-sand/25 bg-navy-deep/70 p-5 transition-colors hover:border-laam-sand/60"
               >
