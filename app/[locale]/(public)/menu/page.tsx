@@ -82,6 +82,8 @@ export default async function MenuPage({ params }: { params: Promise<{ locale: s
               categoryName={product.categoryName}
               index={index}
               reveal
+              priority={index < 3}
+              headingLevel={2}
             />
           ))}
         </div>

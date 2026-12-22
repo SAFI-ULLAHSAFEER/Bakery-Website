@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
 import { ShawarmaStack } from "@/components/site/shawarma-assembly";
 
@@ -19,6 +20,8 @@ export function SiteIntro({
   skipLabel: string;
 }) {
   const rootRef = useRef<HTMLDivElement>(null);
+  const pathname = usePathname();
+  const isHome = /^\/(en|fr|ar)\/?$/.test(pathname ?? "");
 
   useEffect(() => {
     const root = rootRef.current;
@@ -170,8 +173,8 @@ export function SiteIntro({
         tl.to(stage, { scale: 1.04, duration: 0.16, ease: "power2.out" }, endAt)
           .to(stage, { scale: 1, duration: 0.28, ease: "back.out(2)" }, endAt + 0.16);
       }
-      if (content) tl.to(content, { y: -16, autoAlpha: 0, duration: 0.35, ease: "power2.in" }, endAt + 0.42);
-      tl.to(panels, { yPercent: -101, duration: 0.82, stagger: 0.05, ease: "expo.inOut" }, endAt + 0.54);
+      if (content) tl.to(content, { autoAlpha: 0, duration: 0.35, ease: "power2.in" }, endAt + 0.42);
+      tl.to(panels, { autoAlpha: 0, duration: 0.55, stagger: 0.03, ease: "power1.inOut" }, endAt + 0.54);
 
       timeline = tl;
       safety = window.setTimeout(finish, 6500);
@@ -190,6 +193,8 @@ export function SiteIntro({
       }
     };
   }, [steps, readyLabel]);
+
+  if (!isHome) return null;
 
   return (
     <div ref={rootRef} className="site-intro">

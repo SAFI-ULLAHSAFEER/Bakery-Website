@@ -54,7 +54,7 @@ export function SiteHeader({
         {/* ── Left: rounded logo badge ── */}
         <Link
           href={`/${locale}`}
-          aria-label="LAAM Shawarma & Falafel — Home"
+          aria-label="LAAM Shawarma & Falafel"
           className="pointer-events-auto inline-flex items-center gap-2 rounded-full border-2 border-laam-sand/85 bg-laam-cream px-2.5 py-1.5 shadow-[0_14px_30px_-14px_rgba(8,12,24,0.65)] transition hover:-translate-y-0.5 hover:bg-laam-sand sm:px-3.5"
         >
           <span className="relative h-8 w-8 shrink-0 overflow-hidden rounded-full bg-navy sm:h-9 sm:w-9">

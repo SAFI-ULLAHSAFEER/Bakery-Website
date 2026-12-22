@@ -44,7 +44,8 @@ export function SafeImage({
       alt={alt}
       fill
       sizes={sizes}
-      priority={priority}
+      loading={priority ? "eager" : "lazy"}
+      fetchPriority={priority ? "high" : undefined}
       onError={() => setFailed(true)}
       className={cn("object-cover", className)}
     />

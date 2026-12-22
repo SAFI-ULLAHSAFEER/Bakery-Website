@@ -31,6 +31,8 @@ export function ProductCard({
   categoryName,
   index,
   reveal = false,
+  priority = false,
+  headingLevel = 3,
 }: {
   product: ProductCardData;
   locale: string;
@@ -40,8 +42,11 @@ export function ProductCard({
   categoryName?: string;
   index?: number;
   reveal?: boolean;
+  priority?: boolean;
+  headingLevel?: 2 | 3;
 }) {
   const name = locale === "fr" ? product.nameFr : locale === "ar" ? product.nameAr : product.nameEn;
+  const Heading = headingLevel === 2 ? "h2" : "h3";
   const style =
     typeof index === "number" && reveal ? ({ "--d": `${index * 80}ms` } as CSSProperties) : undefined;
 
@@ -55,13 +60,13 @@ export function ProductCard({
     >
       <Link
         href={`/${locale}/menu/${product.slug}`}
-        aria-label={name}
         className="relative block aspect-[4/3] overflow-hidden bg-navy-light"
       >
         <SafeImage
           src={product.image}
           alt={name}
           sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+          priority={priority}
           className="transition duration-700 group-hover:scale-105"
         />
         {product.isFeatured ? (
@@ -79,11 +84,11 @@ export function ProductCard({
         <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-laam-sand">
           {categoryName ?? "LAAM"}
         </p>
-        <h3 className="mt-1 font-poster text-2xl font-extrabold uppercase leading-none text-laam-cream sm:text-3xl">
+        <Heading className="mt-1 font-poster text-2xl font-extrabold uppercase leading-none text-laam-cream sm:text-3xl">
           <Link href={`/${locale}/menu/${product.slug}`} className="transition hover:text-laam-sand">
             {name}
           </Link>
-        </h3>
+        </Heading>
         <div className="mt-5 flex items-center justify-between gap-3">
           <AddToCartButton
             product={{ id: product.id, name, price: Number(product.price), image: product.image }}

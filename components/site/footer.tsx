@@ -42,11 +42,11 @@ export function SiteFooter({ locale, dict }: { locale: Locale; dict: Dictionary 
         {/* Giant "YALLA!" poster sign-off */}
         <div className="mt-14 select-none overflow-hidden sm:mt-16">
           <p
-            aria-label="YALLA!"
             data-laam-yalla
             data-parallax="40"
             className="footer-yalla font-poster text-[clamp(5.2rem,22vw,18rem)] font-extrabold uppercase leading-[0.82] tracking-[-0.025em] text-laam-cream"
           >
+            <span className="sr-only">YALLA!</span>
             {["Y", "A", "L", "L", "A", "!"].map((letter, index) => (
               <span
                 key={index}
