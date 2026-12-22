@@ -6,6 +6,7 @@ import { SiteHeader } from "@/components/site/header";
 import { SiteFooter } from "@/components/site/footer";
 import { Reveal } from "@/components/site/reveal";
 import { SiteMotion3D } from "@/components/site/site-motion-3d";
+import { ClickBurst } from "@/components/site/click-burst";
 import { PageStage } from "@/components/site/page-stage";
 import {
   SiteIntroClient,
@@ -29,6 +30,7 @@ export default async function PublicLayout({
     <div className="public-shell flex min-h-dvh flex-col">
       <Reveal />
       <SiteMotion3D />
+      <ClickBurst />
       <CustomCursorClient />
       <SiteIntroClient
         steps={[
