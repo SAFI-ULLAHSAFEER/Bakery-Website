@@ -18,11 +18,6 @@ export const EditorialMotionClient = dynamic(
   { ssr: false }
 );
 
-export const TopasMotionClient = dynamic(
-  () => import("@/components/site/topas-motion").then(m => ({ default: m.TopasMotion })),
-  { ssr: false }
-);
-
 export const PageSignaturesClient = dynamic(
   () => import("@/components/site/page-signatures").then(m => ({ default: m.PageSignatures })),
   { ssr: false }

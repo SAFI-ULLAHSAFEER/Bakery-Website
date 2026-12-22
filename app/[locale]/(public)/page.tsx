@@ -22,7 +22,7 @@ import { HeroMedallion } from "@/components/site/hero-medallion";
 import { AddToCartButton } from "@/components/site/add-to-cart";
 import { OpenStatus } from "@/components/site/open-status";
 import { ShawarmaStack } from "@/components/site/shawarma-assembly";
-import { TopasHomeMotion } from "@/components/site/topas-home-motion";
+import { HomeMotion } from "@/components/site/home-motion";
 import { FloatingIngredientsClient as FloatingIngredients } from "@/components/site/scene-clients";
 
 export const dynamic = "force-dynamic";
@@ -628,7 +628,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
 
       <EdgeWave top="#14223D" bottom="#1A2948" flip />
 
-      <TopasHomeMotion />
+      <HomeMotion />
     </div>
   );
 }

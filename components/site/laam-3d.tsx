@@ -303,7 +303,7 @@ export function HeroScene3D({ className }: { className?: string }) {
       centerStack.scale.setScalar(1.08);
       heroGroup.add(centerStack);
 
-      // Orbiting 3D ingredients (Bar Topas signature)
+      // Orbiting 3D ingredients (orbiting signature)
       type OrbitData = { mesh: THREE_NS.Object3D; r: number; angle: number; y: number; speed: number; tilt: number };
       const orbits: OrbitData[] = [];
       const items: [THREE_NS.Object3D, number, number, number, number][] = [

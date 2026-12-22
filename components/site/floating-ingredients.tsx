@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * FloatingIngredients — bar-topas.ch style floating food items
+ * FloatingIngredients — animated floating food items
  *
  * Renders SVG/emoji ingredient tokens scattered around the hero at random
  * positions. On mount, GSAP animates each one with:

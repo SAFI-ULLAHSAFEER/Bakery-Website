@@ -1842,7 +1842,7 @@ html.intro-lock body {
 
 
 /* ==========================================================================
-   LAAM â€” Bar Topas-inspired animated poster system
+   LAAM â€” animated poster system
    Exact shop navy: #1A2948 | Warm sand/gold: #D8C0A0 | Cream: #F4ECE0
    ========================================================================== */
 
@@ -1865,7 +1865,7 @@ html.intro-lock body {
   margin-top: 0;
 }
 
-/* Minimal fixed 3-slot top bar (Bar Topas layout) */
+/* Minimal fixed 3-slot top bar  */
 .topbar-logo-oval {
   transform: rotate(-8deg);
   transition:
@@ -2296,17 +2296,17 @@ html.laam-marquee-gsap .laam-names-track {
 }
 
 /* =====================================================================
-   BAR-TOPAS.CH SIGNATURE ANIMATION SYSTEM
+   SIGNATURE ANIMATION SYSTEM
    ===================================================================== */
 
 /* ── Skew sections ───────────────────────────────────────────────────── */
-[data-topas-skew] {
+[data-rm-skew] {
   will-change: transform;
   transform-origin: center center;
 }
 
 /* ── Kinetic drifting BG text ─────────────────────────────────────────── */
-[data-topas-kinetic] {
+[data-rm-kinetic] {
   will-change: transform;
   user-select: none;
   pointer-events: none;
@@ -2324,18 +2324,18 @@ header.header-scrolled nav {
   border-color: rgba(216, 192, 160, 0.55) !important;
 }
 
-/* ── Topas tilt cards ─────────────────────────────────────────────────── */
-[data-topas-tilt] {
+/* ── RM tilt cards ─────────────────────────────────────────────────── */
+[data-rm-tilt] {
   transform:
     perspective(900px)
-    rotateX(var(--topas-rx, 0deg))
-    rotateY(var(--topas-ry, 0deg));
+    rotateX(var(--rm-rx, 0deg))
+    rotateY(var(--rm-ry, 0deg));
   transition: box-shadow 0.3s ease;
   will-change: transform;
 }
 
 /* ── Grain / noise overlay ────────────────────────────────────────────── */
-.topas-grain {
+.rm-grain {
   position: absolute;
   inset: 0;
   pointer-events: none;
@@ -2347,13 +2347,13 @@ header.header-scrolled nav {
 }
 
 /* ── Count-up numbers ─────────────────────────────────────────────────── */
-[data-topas-count] {
+[data-rm-count] {
   font-variant-numeric: tabular-nums;
   display: inline-block;
 }
 
-/* ── Topas floating label ─────────────────────────────────────────────── */
-[data-topas-label] {
+/* ── RM floating label ─────────────────────────────────────────────── */
+[data-rm-label] {
   display: inline-block;
   font-size: 9px;
   font-weight: 700;
@@ -2362,32 +2362,32 @@ header.header-scrolled nav {
 }
 
 /* ── Section slide entrance ───────────────────────────────────────────── */
-[data-topas-section] {
+[data-rm-section] {
   will-change: transform, opacity;
 }
 
-/* ── Topas horizontal slide ───────────────────────────────────────────── */
-[data-topas-slide] {
+/* ── RM horizontal slide ───────────────────────────────────────────── */
+[data-rm-slide] {
   will-change: transform, opacity;
 }
 
-/* ── Topas scale reveal ───────────────────────────────────────────────── */
-[data-topas-scale] {
+/* ── RM scale reveal ───────────────────────────────────────────────── */
+[data-rm-scale] {
   will-change: transform, opacity;
 }
 
-/* ── Topas iris clip-path reveal ──────────────────────────────────────── */
-[data-topas-iris] {
+/* ── RM iris clip-path reveal ──────────────────────────────────────── */
+[data-rm-iris] {
   will-change: clip-path;
 }
 
-/* ── Topas stagger cards ──────────────────────────────────────────────── */
-[data-topas-cards] > * {
+/* ── RM stagger cards ──────────────────────────────────────────────── */
+[data-rm-cards] > * {
   will-change: transform, opacity;
 }
 
 /* ── Large tilted section number badge ───────────────────────────────── */
-.topas-num-badge {
+.rm-num-badge {
   font-family: var(--font-poster);
   font-weight: 900;
   line-height: 0.82;
@@ -2399,7 +2399,7 @@ header.header-scrolled nav {
 }
 
 /* ── Smooth section entrance line ────────────────────────────────────── */
-.topas-line-reveal {
+.rm-line-reveal {
   display: block;
   height: 1px;
   background: linear-gradient(90deg, transparent, var(--color-laam-sand), transparent);
@@ -2407,13 +2407,13 @@ header.header-scrolled nav {
   transform-origin: left;
 }
 
-.topas-line-reveal.revealed {
+.rm-line-reveal.revealed {
   transform: scaleX(1);
   transition: transform 1.1s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* ── Topas scroll indicator text rotation ────────────────────────────── */
-.topas-scroll-hint {
+/* ── RM scroll indicator text rotation ────────────────────────────── */
+.rm-scroll-hint {
   writing-mode: vertical-lr;
   font-size: 9px;
   font-weight: 700;
@@ -2421,10 +2421,10 @@ header.header-scrolled nav {
   text-transform: uppercase;
   color: var(--color-laam-sand);
   opacity: 0.65;
-  animation: topas-scroll-hint-pulse 2.4s ease-in-out infinite;
+  animation: rm-scroll-hint-pulse 2.4s ease-in-out infinite;
 }
 
-@keyframes topas-scroll-hint-pulse {
+@keyframes rm-scroll-hint-pulse {
   0%, 100% { opacity: 0.4; transform: translateY(0); }
   50% { opacity: 0.75; transform: translateY(6px); }
 }
@@ -2492,7 +2492,7 @@ header.header-scrolled nav {
   will-change: transform;
 }
 
-/* ── Topas stamp-card outline type ────────────────────────────────────── */
+/* ── RM stamp-card outline type ────────────────────────────────────── */
 .laam-outline {
   color: transparent;
   -webkit-text-stroke: 1px rgba(216, 192, 160, 0.28);
@@ -2558,8 +2558,8 @@ header.header-scrolled nav {
     inset 0 0 0 1px rgba(255, 255, 255, 0.85);
 }
 
-/* ── Topas stamp badge ornament ───────────────────────────────────────── */
-.topas-stamp-badge {
+/* ── RM stamp badge ornament ───────────────────────────────────────── */
+.rm-stamp-badge {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -2574,20 +2574,20 @@ header.header-scrolled nav {
 
 /* ── Reduced motion safety ────────────────────────────────────────────── */
 @media (prefers-reduced-motion: reduce) {
-  [data-topas-skew],
-  [data-topas-kinetic],
-  [data-topas-section],
-  [data-topas-slide],
-  [data-topas-scale],
-  [data-topas-iris],
-  [data-topas-cards] > *,
-  [data-topas-label] {
+  [data-rm-skew],
+  [data-rm-kinetic],
+  [data-rm-section],
+  [data-rm-slide],
+  [data-rm-scale],
+  [data-rm-iris],
+  [data-rm-cards] > *,
+  [data-rm-label] {
     transform: none !important;
     opacity: 1 !important;
     clip-path: none !important;
   }
 
-  .topas-scroll-hint {
+  .rm-scroll-hint {
     animation: none;
   }
 
@@ -2597,10 +2597,10 @@ header.header-scrolled nav {
 }
 
 /* ============================================================
-   BAR-TOPAS.CH SIGNATURE ANIMATIONS
+   SIGNATURE ANIMATIONS
    ============================================================ */
 
-/* ── Scroll Indicator (bar-topas.ch style) ── */
+/* ── Scroll Indicator (style) ── */
 .scroll-indicator-line {
   position: relative;
   width: 1.5px;
@@ -2663,16 +2663,16 @@ header.header-scrolled nav {
   }
 }
 
-/* ── Kinetic text layers (set by GSAP via data-topas-kinetic) ── */
-[data-topas-kinetic] {
+/* ── Kinetic text layers (set by GSAP via data-rm-kinetic) ── */
+[data-rm-kinetic] {
   will-change: transform;
 }
 
-/* ── Topas tilt cards ── */
-[data-topas-tilt] {
-  --topas-rx: 0deg;
-  --topas-ry: 0deg;
-  transform: perspective(900px) rotateX(var(--topas-rx)) rotateY(var(--topas-ry));
+/* ── RM tilt cards ── */
+[data-rm-tilt] {
+  --rm-rx: 0deg;
+  --rm-ry: 0deg;
+  transform: perspective(900px) rotateX(var(--rm-rx)) rotateY(var(--rm-ry));
   will-change: transform;
   transition: transform 0.08s linear;
 }
@@ -2682,7 +2682,7 @@ header.header-scrolled nav {
   will-change: transform;
 }
 
-/* ── Topas header scrolled state ── */
+/* ── RM header scrolled state ── */
 header.header-scrolled {
   backdrop-filter: blur(16px) saturate(1.4);
   background-color: rgba(26, 41, 72, 0.88);
@@ -2691,17 +2691,17 @@ header.header-scrolled {
 }
 
 /* ── Section slide-up entrance ── */
-[data-topas-section] {
+[data-rm-section] {
   will-change: transform, opacity;
 }
 
-/* ── Topas scale reveal ── */
-[data-topas-scale] {
+/* ── RM scale reveal ── */
+[data-rm-scale] {
   will-change: transform, opacity;
 }
 
-/* ── Topas iris clip-path ── */
-[data-topas-iris] {
+/* ── RM iris clip-path ── */
+[data-rm-iris] {
   will-change: clip-path;
 }
 
@@ -3070,7 +3070,7 @@ canvas.bg-live-canvas {
 }
 
 /* ── Kinetic text layers: subtle opacity animation ── */
-[data-topas-kinetic] {
+[data-rm-kinetic] {
   animation: kineticFade 8s ease-in-out infinite alternate;
 }
 
@@ -3164,7 +3164,7 @@ footer .laam-rain-canvas {
   [data-laam-orbit],
   .laam-ribbon-sand,
   .laam-ribbon-cream,
-  [data-topas-kinetic],
+  [data-rm-kinetic],
   .public-shell,
   .laam-build-progress-fill::after {
     animation: none !important;
@@ -3942,7 +3942,7 @@ footer a[href*="axcisltd"]:hover span {
 }
 
 /* ============================================================
-   LAAM 3D — bar-topas style motion layer
+   LAAM 3D — style motion layer
    Pointer depth, scroll parallax, 3D tilt cards, magnetic CTAs,
    hero letter flips, page-enter stage. Driven by SiteMotion3D.
    ============================================================ */
@@ -4205,7 +4205,7 @@ footer a[href*="axcisltd"]:hover span {
 }
 
 /* ============================================================
-   TOPAS-STYLE HOME MOTION (GSAP) — gates + pinned build/gallery
+   HOME MOTION (GSAP) — gates + pinned build/gallery
    ============================================================ */
 
 /* GSAP takes over the hero CSS entrance once it is initialised */

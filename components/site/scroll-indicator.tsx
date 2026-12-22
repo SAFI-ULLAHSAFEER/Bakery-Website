@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * ScrollIndicator — animated bar-topas.ch style scroll prompt
+ * ScrollIndicator — animated scroll prompt
  * Shows a pulsing dot on a vertical line with text, fades out after first scroll
  */
 

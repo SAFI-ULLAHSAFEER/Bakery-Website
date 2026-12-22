@@ -4,7 +4,7 @@ import { useEffect } from "react";
 import { onLenis } from "@/lib/lenis-store";
 
 /**
- * TopasHomeMotion — full signature scroll/motion layer for the LAAM homepage:
+ * HomeMotion — full signature scroll/motion layer for the LAAM homepage:
  *  - hero letter drop-in after the intro + jelly hover on letters
  *  - hero scroll scrub (letters drift/fade, medallion sinks, cue fades)
  *  - GSAP-driven marquee ribbons with scroll-velocity boost, direction flip + skew
@@ -14,7 +14,7 @@ import { onLenis } from "@/lib/lenis-store";
  *  - pinned horizontal menu gallery with card scrub + image counter-parallax
  *  - stamp-card scrub, hours stagger, rotating disc scrub, footer YALLA letters
  */
-export function TopasHomeMotion() {
+export function HomeMotion() {
   useEffect(() => {
     const root = document.documentElement;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;

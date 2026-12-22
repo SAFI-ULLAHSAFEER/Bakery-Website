@@ -6,7 +6,7 @@
  * Runs a persistent canvas across the whole document:
  *   1. Animated gradient orbs (soft glowing blobs that float and breathe)
  *   2. Animated noise grain texture that shifts
- *   3. Floating geometric rings / outlines (like bar-topas.ch vibe)
+ *   3. Floating geometric rings / outlines (floating geometric vibe)
  *   4. Scroll-driven ambient color shift
  *   5. Subtle vignette that pulses
  *

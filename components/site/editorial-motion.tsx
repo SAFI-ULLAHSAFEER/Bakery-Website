@@ -293,7 +293,7 @@ export function EditorialMotion() {
         });
       });
 
-      /* ---------------- scroll-velocity marquees (bar-topas style) ---------------- */
+      /* ---------------- scroll-velocity marquees (scroll-velocity style) ---------------- */
       const marqueeTweens: ReturnType<typeof gsap.to>[] = [];
       document.querySelectorAll<HTMLElement>(".marquee-track").forEach((track) => {
         const kids = Array.from(track.children).filter((child): child is HTMLElement => child instanceof HTMLElement);

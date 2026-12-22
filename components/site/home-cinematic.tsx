@@ -168,7 +168,7 @@ export function HomeCinematic() {
 
           attachJelly(bigTitle, ".ed-char", "#D8C0A0");
 
-          // Playful interactive tap/click impulse on the hero centerpiece (like Bar Topas 3D click)
+          // Playful interactive tap/click impulse on the hero centerpiece (3D click impulse)
           if (heroLogo) {
             heroLogo.addEventListener(
               "click",
@@ -637,7 +637,7 @@ export function HomeCinematic() {
             }
           }
 
-          // 3. Pinned Duo Split Wipe (Bar Topas Amigos signature)
+          // 3. Pinned Duo Split Wipe
           const duo = q("[data-laam-duo]");
           if (duo) {
             const duoPin = q("[data-laam-duo-pin]", duo);

@@ -1,5 +1,5 @@
 /**
- * SpinBadge — bar-topas.ch style rotating circular text badge
+ * SpinBadge — rotating circular text badge
  * SVG-based circular text that continuously rotates
  */
 
