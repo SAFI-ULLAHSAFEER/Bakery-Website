@@ -13,6 +13,7 @@ import {
   SiteIntroClient,
   PageCurtainClient,
   CustomCursorClient,
+  BgScene3DClient,
 } from "@/components/site/layout-clients";
 
 export default async function PublicLayout({
@@ -32,6 +33,7 @@ export default async function PublicLayout({
       <Reveal />
       <SmoothScrollClient />
       <SiteMotion3D />
+      <BgScene3DClient />
       <ClickBurst />
       <CustomCursorClient />
       <SiteIntroClient

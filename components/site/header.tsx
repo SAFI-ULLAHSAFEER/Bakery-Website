@@ -10,6 +10,7 @@ import type { Dictionary, Locale } from "@/lib/i18n";
 export function SiteHeader({
   locale,
   dict,
+  customerName,
 }: {
   locale: Locale;
   dict: Dictionary;
@@ -111,6 +112,30 @@ export function SiteHeader({
             </Link>
           )}
 
+          {customerName ? (
+            <Link
+              href={`/${locale}/loyalty`}
+              className="hidden h-10 items-center rounded-full border border-laam-sand/55 bg-navy/85 px-4 font-poster text-[13px] font-bold uppercase tracking-[0.08em] text-laam-cream/90 backdrop-blur-md transition hover:bg-laam-sand/20 hover:text-laam-cream sm:h-11 lg:inline-flex"
+            >
+              {dict.nav.account}
+            </Link>
+          ) : (
+            <>
+              <Link
+                href={`/${locale}/login`}
+                className="hidden h-10 items-center rounded-full border border-laam-sand/55 bg-navy/85 px-4 font-poster text-[13px] font-bold uppercase tracking-[0.08em] text-laam-cream/90 backdrop-blur-md transition hover:bg-laam-sand/20 hover:text-laam-cream sm:h-11 lg:inline-flex"
+              >
+                {dict.nav.signIn}
+              </Link>
+              <Link
+                href={`/${locale}/register`}
+                className="hidden h-10 items-center rounded-full border-2 border-laam-sand bg-laam-sand px-4 font-poster text-[13px] font-extrabold uppercase tracking-[0.06em] text-navy shadow-[0_14px_30px_-14px_rgba(8,12,24,0.65)] transition hover:bg-laam-cream sm:h-11 lg:inline-flex"
+              >
+                {dict.nav.join}
+              </Link>
+            </>
+          )}
+
           <Link
             data-magnet="5"
             href={`/${locale}/menu`}
@@ -163,6 +188,32 @@ export function SiteHeader({
                   </Link>
                 ))}
                 <div className="my-1 border-t border-laam-sand/20" />
+                {customerName ? (
+                  <Link
+                    href={`/${locale}/loyalty`}
+                    onClick={() => setMenuOpen(false)}
+                    className="rounded-xl border border-laam-sand/40 px-4 py-3 text-center font-poster text-[15px] font-bold uppercase tracking-[0.06em] text-laam-cream/90 transition hover:bg-laam-sand/15"
+                  >
+                    {dict.nav.account}
+                  </Link>
+                ) : (
+                  <div className="grid grid-cols-2 gap-1.5">
+                    <Link
+                      href={`/${locale}/login`}
+                      onClick={() => setMenuOpen(false)}
+                      className="rounded-xl border border-laam-sand/40 px-3 py-3 text-center font-poster text-[14px] font-bold uppercase tracking-[0.06em] text-laam-cream/90 transition hover:bg-laam-sand/15"
+                    >
+                      {dict.nav.signIn}
+                    </Link>
+                    <Link
+                      href={`/${locale}/register`}
+                      onClick={() => setMenuOpen(false)}
+                      className="rounded-xl bg-laam-sand px-3 py-3 text-center font-poster text-[14px] font-extrabold uppercase tracking-[0.06em] text-navy transition hover:bg-laam-cream"
+                    >
+                      {dict.nav.join}
+                    </Link>
+                  </div>
+                )}
                 <Link
                   href={`/${locale}/order`}
                   onClick={() => setMenuOpen(false)}

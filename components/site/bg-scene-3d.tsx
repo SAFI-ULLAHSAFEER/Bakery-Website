@@ -1,25 +1,22 @@
 "use client";
 
 /**
- * BgScene3D — site-wide 3D floating food animation (footer rain style)
+ * BgScene3D — site-wide 3D food rain (LAAM wraps, falafel, gold stars).
  *
- * Exactly replicates the footer YALLA! tumbling objects but runs
- * as a fixed background layer behind every page. 
+ * Runs as a fixed canvas above page backgrounds and below the header,
+ * tumbling gently down the viewport on every public page.
  *
  * Key tuning:
- *  - z-index 0  → always behind page content (z-index ≥ 10)
- *  - opacity 1  → full brightness, objects are vivid
- *  - Objects sized, spaced, lit identically to the footer rain
+ *  - z-index 20  → over page content, under fixed header (z-50)
+ *  - pointer-events: none → never blocks clicks or scrolling
  *  - Slow drift speed so it doesn't distract from reading
- *  - Mouse repels objects (smooth, responsive)
- *  - Tab-hidden pausing to save battery
+ *  - Mouse repels objects (smooth, responsive), click fires a blast
+ *  - Fewer objects on mobile, pauses when tab hidden, respects reduced motion
  */
 
 import { useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
 import type * as THREE_TYPES from "three";
-
-const COUNT = 22;
 
 function makeWrapTexture(THREE: typeof THREE_TYPES) {
   const c = document.createElement("canvas");
@@ -98,7 +95,9 @@ export function BgScene3D() {
         const rng = Math.random.bind(Math);
         const rngS = () => rng() - 0.5;
 
-        for (let i = 0; i < COUNT; i++) {
+        const count = window.innerWidth < 768 ? 12 : 22;
+
+        for (let i = 0; i < count; i++) {
           let mesh: THREE_TYPES.Object3D;
           if (i % 3 === 0) {
             mesh = new THREE.Mesh(wrapGeo, wrapMat);
@@ -226,7 +225,6 @@ export function BgScene3D() {
       window.cancelAnimationFrame(raf);
       cleanup();
     };
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pathname]);
 
   return (
@@ -239,7 +237,8 @@ export function BgScene3D() {
         width: "100vw",
         height: "100vh",
         pointerEvents: "none",
-        zIndex: 0,         // strictly behind all page content
+        zIndex: 20,
+        opacity: 0.78,
         display: "block",
       }}
     />
