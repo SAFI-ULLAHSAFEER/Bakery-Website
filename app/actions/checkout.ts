@@ -4,7 +4,7 @@ import { headers } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { getCurrentCustomer } from "@/lib/auth/session";
-import { createOnlineOrder } from "@/lib/services/orders";
+import { createOnlineOrder, quoteOrder, type OrderQuote } from "@/lib/services/orders";
 import { normalizeMobile } from "@/lib/mobile";
 import { rateLimit, requestIp, tooManyMessage } from "@/lib/rate-limit";
 import { isLocale } from "@/lib/i18n";
@@ -42,6 +42,30 @@ async function requestBaseUrl() {
   if (!host) return undefined;
   const proto = h.get("x-forwarded-proto") ?? (host.startsWith("localhost") || host.startsWith("127.") ? "http" : "https");
   return `${proto}://${host}`;
+}
+
+export async function quoteOrderAction(input: {
+  items: { productId: string; quantity: number }[];
+  couponCode?: string;
+  rewardId?: string;
+  deliveryFee?: number;
+}): Promise<OrderQuote | null> {
+  const customer = await getCurrentCustomer();
+  const items = (input.items ?? [])
+    .filter((item) => typeof item.productId === "string" && Number(item.quantity) > 0)
+    .map((item) => ({ productId: item.productId, quantity: Math.min(Math.trunc(Number(item.quantity)), 30) }));
+  if (!items.length) return null;
+  try {
+    return await quoteOrder({
+      items,
+      couponCode: input.couponCode?.trim() || null,
+      rewardId: input.rewardId || null,
+      customerId: customer?.id ?? null,
+      deliveryFee: Math.max(0, Number(input.deliveryFee) || 0),
+    });
+  } catch {
+    return null;
+  }
 }
 
 export async function placeOrderAction(_prev: CheckoutState, formData: FormData): Promise<CheckoutState> {

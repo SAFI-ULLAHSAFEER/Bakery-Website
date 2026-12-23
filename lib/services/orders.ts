@@ -58,6 +58,73 @@ async function priceItems(items: CartItemInput[]): Promise<PricedItem[]> {
   });
 }
 
+export type OrderQuote = {
+  subtotal: number;
+  couponDiscount: number;
+  rewardDiscount: number;
+  discountTotal: number;
+  deliveryFee: number;
+  total: number;
+  couponError: string | null;
+  rewardError: string | null;
+};
+
+export async function quoteOrder(input: {
+  items: CartItemInput[];
+  couponCode?: string | null;
+  rewardId?: string | null;
+  customerId?: string | null;
+  deliveryFee?: number;
+}): Promise<OrderQuote> {
+  const priced = await priceItems(input.items);
+  const subtotal = round2(priced.reduce((sum, item) => sum + item.lineTotal, 0));
+  const deliveryFee = round2(input.deliveryFee ?? 0);
+
+  return prisma.$transaction(async (tx) => {
+    let couponDiscount = 0;
+    let couponError: string | null = null;
+    if (input.couponCode?.trim()) {
+      try {
+        const evaluated = await evaluateCoupon(tx, {
+          code: input.couponCode,
+          subtotal,
+          customerId: input.customerId,
+        });
+        couponDiscount = evaluated.discount;
+      } catch (error) {
+        couponError = error instanceof Error ? error.message : "Coupon code is not valid.";
+      }
+    }
+
+    let rewardDiscount = 0;
+    let rewardError: string | null = null;
+    if (input.rewardId) {
+      if (!input.customerId) {
+        rewardError = "Select a customer before applying a loyalty reward.";
+      } else {
+        try {
+          const preview = await discountForReward(tx, input.rewardId, input.customerId, subtotal - couponDiscount);
+          rewardDiscount = preview.discount;
+        } catch (error) {
+          rewardError = error instanceof Error ? error.message : "This reward cannot be applied.";
+        }
+      }
+    }
+
+    const discountTotal = round2(couponDiscount + rewardDiscount);
+    return {
+      subtotal,
+      couponDiscount,
+      rewardDiscount,
+      discountTotal,
+      deliveryFee,
+      total: round2(Math.max(0, subtotal - discountTotal) + deliveryFee),
+      couponError,
+      rewardError,
+    };
+  });
+}
+
 async function evaluateCoupon(
   tx: Prisma.TransactionClient,
   input: { code: string; subtotal: number; customerId?: string | null }

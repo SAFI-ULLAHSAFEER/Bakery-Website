@@ -5,7 +5,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { useActionState } from "react";
 import { Minus, Plus, ShoppingBag, Trash2 } from "lucide-react";
-import { placeOrderAction, type CheckoutState } from "@/app/actions/checkout";
+import { placeOrderAction, quoteOrderAction, type CheckoutState } from "@/app/actions/checkout";
+import type { OrderQuote } from "@/lib/services/orders";
 import { cartTotal, clearCart, readCart, removeFromCart, setQuantity, type CartItem, CART_EVENT } from "@/lib/cart-client";
 import { scrollToTop } from "@/lib/lenis-store";
 import { saveTrackedOrder } from "@/lib/tracking-client";
@@ -152,6 +153,9 @@ export function OrderClient({
   const [scheduleTime, setScheduleTime] = useState("18:00");
   const [state, formAction, pending] = useActionState<CheckoutState, FormData>(placeOrderAction, {});
   const [idempotencyKey] = useState(() => (typeof crypto !== "undefined" ? crypto.randomUUID() : String(Date.now())));
+  const [couponCode, setCouponCode] = useState("");
+  const [rewardId, setRewardId] = useState("");
+  const [quote, setQuote] = useState<(OrderQuote & { key: string }) | null>(null);
   const ticketRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -175,6 +179,28 @@ export function OrderClient({
 
   const subtotal = useMemo(() => cartTotal(items), [items]);
   const deliveryFee = channel === "DELIVERY" ? 50 : 0;
+  const cartKey = items.map((item) => `${item.id}x${item.quantity}`).join(",");
+  const quoteKey = `${cartKey}|${couponCode.trim().toUpperCase()}|${rewardId}|${channel}`;
+  const activeQuote = quote && quote.key === quoteKey ? quote : null;
+
+  useEffect(() => {
+    if (!items.length) return;
+    let active = true;
+    const timer = window.setTimeout(async () => {
+      const result = await quoteOrderAction({
+        items: items.map((item) => ({ productId: item.id, quantity: item.quantity })),
+        couponCode: couponCode.trim() || undefined,
+        rewardId: rewardId || undefined,
+        deliveryFee,
+      });
+      if (active) setQuote(result ? { ...result, key: quoteKey } : null);
+    }, 250);
+    return () => {
+      active = false;
+      window.clearTimeout(timer);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [cartKey, couponCode, rewardId, channel]);
 
   if (state.outcome?.paymentUrl) {
     return (
@@ -422,20 +448,36 @@ export function OrderClient({
           </Field>
 
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field label={dict.coupon} htmlFor="coupon">
-              <Input id="coupon" name="coupon" placeholder="WELCOME10" />
-            </Field>
-            {customer && rewards.length ? (
-              <Field label={dict.rewardSelect} htmlFor="rewardId">
-                <Select id="rewardId" name="rewardId" defaultValue="">
-                  <option value="">—</option>
-                  {rewards.map((reward) => (
-                    <option key={reward.id} value={reward.id}>
-                      {reward.name} ({reward.code})
-                    </option>
-                  ))}
-                </Select>
+            <div>
+              <Field label={dict.coupon} htmlFor="coupon">
+                <Input
+                  id="coupon"
+                  name="coupon"
+                  placeholder="WELCOME10"
+                  value={couponCode}
+                  onChange={(event) => setCouponCode(event.target.value)}
+                />
               </Field>
+              {activeQuote?.couponError ? (
+                <p className="mt-1 text-[11px] font-semibold text-pomegranate">{activeQuote.couponError}</p>
+              ) : null}
+            </div>
+            {customer && rewards.length ? (
+              <div>
+                <Field label={dict.rewardSelect} htmlFor="rewardId">
+                  <Select id="rewardId" name="rewardId" value={rewardId} onChange={(event) => setRewardId(event.target.value)}>
+                    <option value="">—</option>
+                    {rewards.map((reward) => (
+                      <option key={reward.id} value={reward.id}>
+                        {reward.name} ({reward.code})
+                      </option>
+                    ))}
+                  </Select>
+                </Field>
+                {activeQuote?.rewardError ? (
+                  <p className="mt-1 text-[11px] font-semibold text-pomegranate">{activeQuote.rewardError}</p>
+                ) : null}
+              </div>
             ) : null}
           </div>
 
@@ -451,6 +493,12 @@ export function OrderClient({
               <span>{dict.subtotal}</span>
               <span>{formatMoney(subtotal)}</span>
             </div>
+            {activeQuote && activeQuote.discountTotal > 0 ? (
+              <div className="flex justify-between font-semibold text-pomegranate">
+                <span>{dict.discount}</span>
+                <span>-{formatMoney(activeQuote.discountTotal)}</span>
+              </div>
+            ) : null}
             {deliveryFee ? (
               <div className="flex justify-between text-navy/65">
                 <span>{dict.deliveryFee}</span>
@@ -459,7 +507,7 @@ export function OrderClient({
             ) : null}
             <div className="flex justify-between pt-2 text-base font-bold">
               <span>{dict.total}</span>
-              <span>{formatMoney(subtotal + deliveryFee)}</span>
+              <span>{formatMoney(activeQuote ? activeQuote.total : subtotal + deliveryFee)}</span>
             </div>
             <p className="text-[11px] text-navy/60">{dict.couponNote}</p>
           </div>
