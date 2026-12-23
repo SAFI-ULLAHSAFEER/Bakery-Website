@@ -129,7 +129,7 @@ export async function registerAction(_prev: AuthState, formData: FormData): Prom
     }
 
     const welcomeRule = await tx.rewardRule.findUnique({ where: { key: "WELCOME_10" } });
-    if (welcomeRule) {
+    if (welcomeRule?.isActive) {
       await tx.reward.create({
         data: {
           customerId: created.id,

@@ -79,7 +79,8 @@ export async function awardForOrder(
 
   let stampsBalance = customer.stampsBalance;
   let stampRewardCode: string | null = null;
-  if (stampsBalance >= settings.stampsRequired) {
+  const stampRule = await tx.rewardRule.findUnique({ where: { key: "STAMP_10" } });
+  if (stampRule?.isActive && stampsBalance >= settings.stampsRequired) {
     stampsBalance -= settings.stampsRequired;
     await tx.customer.update({ where: { id: input.customerId }, data: { stampsBalance } });
     await tx.stampLedger.create({
@@ -93,38 +94,41 @@ export async function awardForOrder(
         staffId: input.staffId ?? null,
       },
     });
-    const rule = await tx.rewardRule.findUnique({ where: { key: "STAMP_10" } });
-    if (rule) {
-      const reward = await tx.reward.create({
-        data: {
-          customerId: input.customerId,
-          ruleId: rule.id,
-          code: rewardCode("R"),
-          sourceOrderId: input.orderId,
-          periodKey: input.orderId,
-          expiresAt: new Date(Date.now() + rule.validityDays * 24 * 60 * 60 * 1000),
-        },
-      });
-      stampRewardCode = reward.code;
-    }
+    const reward = await tx.reward.create({
+      data: {
+        customerId: input.customerId,
+        ruleId: stampRule.id,
+        code: rewardCode("R"),
+        sourceOrderId: input.orderId,
+        periodKey: input.orderId,
+        expiresAt: new Date(Date.now() + stampRule.validityDays * 24 * 60 * 60 * 1000),
+      },
+    });
+    stampRewardCode = reward.code;
   }
 
   let welcomeRewardCode: string | null = null;
-  if (customer.totalVisits === 1) {
-    const rule = await tx.rewardRule.findUnique({ where: { key: "WELCOME_10" } });
-    if (rule) {
+  const welcomeRule = await tx.rewardRule.findUnique({ where: { key: "WELCOME_10" } });
+  if (welcomeRule?.isActive) {
+    const existingWelcome = await tx.reward.findFirst({
+      where: { customerId: input.customerId, ruleId: welcomeRule.id },
+      select: { id: true },
+    });
+    if (!existingWelcome) {
       const reward = await tx.reward.create({
         data: {
           customerId: input.customerId,
-          ruleId: rule.id,
+          ruleId: welcomeRule.id,
           code: rewardCode("W"),
-          periodKey: `welcome-${input.orderId}`,
-          expiresAt: new Date(Date.now() + rule.validityDays * 24 * 60 * 60 * 1000),
+          periodKey: `welcome-${input.customerId}`,
+          expiresAt: new Date(Date.now() + welcomeRule.validityDays * 24 * 60 * 60 * 1000),
         },
       });
       welcomeRewardCode = reward.code;
     }
+  }
 
+  if (customer.totalVisits === 1) {
     if (settings.referralPoints > 0) {
       const referral = await tx.referral.findUnique({ where: { refereeId: input.customerId } });
       if (referral && referral.status === "PENDING") {
@@ -303,7 +307,7 @@ export async function issueBirthdayRewards() {
   const year = now.getFullYear();
   let issued = 0;
   const rule = await prisma.rewardRule.findUnique({ where: { key: "BIRTHDAY_15" } });
-  if (!rule) return 0;
+  if (!rule || !rule.isActive) return 0;
 
   for (const customer of customers) {
     if (!customer.birthDate) continue;
