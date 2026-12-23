@@ -500,7 +500,6 @@ model Campaign {
   lastRunOn   String?
   sentAt      DateTime?
   sentCount   Int                @default(0)
-  showOnSite  Boolean            @default(false)
   createdById String?
   createdBy   StaffUser?         @relation(fields: [createdById], references: [id])
   createdAt   DateTime           @default(now())

@@ -7,7 +7,7 @@ import { can } from "@/lib/auth/rbac";
 import { formatDateTime } from "@/lib/dates";
 import { StatusBadge } from "@/components/ui/badge";
 import { Field, Input, Select, Textarea } from "@/components/ui/field";
-import { deleteCampaignAction, saveCampaignAction, sendCampaignAction, toggleCampaignPopupAction } from "@/app/actions/admin";
+import { deleteCampaignAction, saveCampaignAction, sendCampaignAction } from "@/app/actions/admin";
 import { ActionForm } from "@/components/admin/action-form";
 
 export const dynamic = "force-dynamic";
@@ -69,11 +69,6 @@ export default async function AdminCampaignsPage({
                   </p>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
-                  {campaign.showOnSite ? (
-                    <span className="rounded-full bg-laam-sand/25 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.12em] text-ink/70">
-                      Website popup
-                    </span>
-                  ) : null}
                   <StatusBadge status={campaign.status} />
                 </div>
               </div>
@@ -97,15 +92,6 @@ export default async function AdminCampaignsPage({
                       Edit
                     </Link>
                   ) : null}
-                  <ActionForm
-                    action={toggleCampaignPopupAction}
-                    submitLabel={campaign.showOnSite ? "Popup off" : "Popup on"}
-                    size="sm"
-                    variant="outline"
-                    className="w-auto"
-                  >
-                    <input type="hidden" name="campaignId" value={campaign.id} />
-                  </ActionForm>
                   <ActionForm
                     action={deleteCampaignAction}
                     submitLabel="Delete"
@@ -184,13 +170,6 @@ export default async function AdminCampaignsPage({
               <Input id="scheduledAt" name="scheduledAt" type="datetime-local" defaultValue={toLocalInput(editing?.scheduledAt ?? null)} />
             </Field>
           </div>
-          <label className="flex items-start gap-2 rounded-xl border border-ink/10 bg-cream/50 px-3 py-2.5 text-xs text-ink/75">
-            <input type="checkbox" name="showOnSite" defaultChecked={editing?.showOnSite ?? false} className="mt-0.5" />
-            <span>
-              <span className="block font-semibold text-ink">Show as popup on website</span>
-              Visitors on the public site see this message as a popup until they dismiss it.
-            </span>
-          </label>
         </div>
       </ActionForm>
     </div>

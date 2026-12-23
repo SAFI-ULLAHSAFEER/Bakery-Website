@@ -108,9 +108,8 @@ export async function saveCampaignAction(_prev: AdminState, formData: FormData):
   }
 
   const status: CampaignStatus = recurrence === "WEEKLY" || scheduledAt ? "SCHEDULED" : "DRAFT";
-  const showOnSite = formData.get("showOnSite") === "on";
   const campaignId = field(formData, "campaignId");
-  const data = { name, channel, templateKey: "custom", message, audience, recurrence, scheduledAt, status, showOnSite };
+  const data = { name, channel, templateKey: "custom", message, audience, recurrence, scheduledAt, status };
 
   if (campaignId) {
     const existing = await prisma.campaign.findUnique({ where: { id: campaignId } });
@@ -138,17 +137,6 @@ export async function deleteCampaignAction(_prev: AdminState, formData: FormData
   await prisma.campaign.delete({ where: { id: campaignId } });
   revalidatePath("/admin/campaigns");
   return { success: `Campaign "${existing.name}" deleted.` };
-}
-
-export async function toggleCampaignPopupAction(_prev: AdminState, formData: FormData): Promise<AdminState> {
-  const { staff, error } = await requirePermission("campaigns.manage");
-  if (!staff) return { error: error ?? "Not permitted." };
-  const campaignId = field(formData, "campaignId");
-  const existing = await prisma.campaign.findUnique({ where: { id: campaignId } });
-  if (!existing) return { error: "Campaign not found." };
-  await prisma.campaign.update({ where: { id: campaignId }, data: { showOnSite: !existing.showOnSite } });
-  revalidatePath("/admin/campaigns");
-  return { success: existing.showOnSite ? "Website popup turned off." : "Website popup turned on." };
 }
 
 export async function sendCampaignAction(_prev: AdminState, formData: FormData): Promise<AdminState> {
