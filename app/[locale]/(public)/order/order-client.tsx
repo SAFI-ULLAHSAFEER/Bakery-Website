@@ -19,6 +19,26 @@ import { StepGuide } from "@/components/ui/steps";
 import { cn } from "@/lib/utils";
 
 type RewardOption = { id: string; name: string; code: string };
+type LastDetails = { name: string; mobile: string; email: string; channel: "PICKUP" | "DELIVERY"; address: string };
+const LAST_DETAILS_KEY = "laam:last-order-details";
+
+function readLastDetails(): LastDetails | null {
+  try {
+    const raw = window.localStorage.getItem(LAST_DETAILS_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Partial<LastDetails>;
+    if (!parsed.name || !parsed.mobile) return null;
+    return {
+      name: parsed.name,
+      mobile: parsed.mobile,
+      email: parsed.email ?? "",
+      channel: parsed.channel === "DELIVERY" ? "DELIVERY" : "PICKUP",
+      address: parsed.address ?? "",
+    };
+  } catch {
+    return null;
+  }
+}
 
 /** Individual basket row */
 function BasketSlip({
@@ -140,6 +160,7 @@ export function OrderClient({
     collection: string; signIn: string; loyaltyLabel: string; stampShort: string; pointsShort: string;
     decrease: string; increase: string; remove: string; addressPlaceholder: string;
     notesPlaceholder: string; couponNote: string; track: string; previousOrder: string; redirecting: string; continueToPayment: string;
+    sameDetailsQuestion: string; yesSameDetails: string; noNewDetails: string;
   };
   customer: { id: string; name: string; mobile: string; stampsBalance: number; pointsBalance: number } | null;
   rewards: RewardOption[];
@@ -157,6 +178,46 @@ export function OrderClient({
   const [rewardId, setRewardId] = useState("");
   const [quote, setQuote] = useState<(OrderQuote & { key: string }) | null>(null);
   const ticketRef = useRef<HTMLDivElement>(null);
+  const [lastDetails, setLastDetails] = useState<LastDetails | null>(null);
+  const [detailsChoice, setDetailsChoice] = useState<"same" | "new" | null>(null);
+  const [name, setName] = useState("");
+  const [mobile, setMobile] = useState("");
+  const [email, setEmail] = useState("");
+  const [address, setAddress] = useState("");
+  const pendingDetails = useRef<LastDetails | null>(null);
+
+  useEffect(() => {
+    const sync = () => setLastDetails(readLastDetails());
+    sync();
+  }, []);
+
+  const applyLastDetails = () => {
+    if (!lastDetails) return;
+    if (!customer) {
+      setName(lastDetails.name);
+      setMobile(lastDetails.mobile);
+      setEmail(lastDetails.email);
+    }
+    setChannel(lastDetails.channel);
+    setAddress(lastDetails.address);
+    setDetailsChoice("same");
+  };
+
+  const rememberDetails = (form: HTMLFormElement) => {
+    const fd = new FormData(form);
+    const nextName = customer?.name ?? String(fd.get("name") ?? "").trim();
+    const nextMobile = customer?.mobile ?? String(fd.get("mobile") ?? "").trim();
+    const nextChannel = fd.get("channel") === "DELIVERY" ? "DELIVERY" : "PICKUP";
+    const nextAddress = String(fd.get("address") ?? "").trim();
+    if (!nextName || !nextMobile) return;
+    pendingDetails.current = {
+      name: nextName,
+      mobile: nextMobile,
+      email: String(fd.get("email") ?? "").trim(),
+      channel: nextChannel,
+      address: nextChannel === "DELIVERY" ? nextAddress : "",
+    };
+  };
 
   useEffect(() => {
     const sync = () => setItems(readCart());
@@ -171,6 +232,14 @@ export function OrderClient({
 
   useEffect(() => {
     if (!state.outcome) return;
+    if (pendingDetails.current) {
+      try {
+        window.localStorage.setItem(LAST_DETAILS_KEY, JSON.stringify(pendingDetails.current));
+      } catch {
+        // storage unavailable — details just won't be remembered
+      }
+      pendingDetails.current = null;
+    }
     clearCart();
     saveTrackedOrder({ orderNo: state.outcome.orderNo, trackPath: state.outcome.trackPath });
     scrollToTop();
@@ -346,6 +415,7 @@ export function OrderClient({
         {/* ── RIGHT: checkout form ── */}
         <form
           action={formAction}
+          onSubmit={(event) => rememberDetails(event.currentTarget)}
           className="space-y-4 rounded-[2rem] bg-laam-cream p-6 text-navy shadow-[0_36px_80px_-32px_rgba(4,8,18,0.95)]"
         >
           <h2 className="font-poster text-2xl font-extrabold uppercase tracking-[0.02em]">{dict.checkout}</h2>
@@ -355,6 +425,32 @@ export function OrderClient({
           <input type="hidden" name="items" value={JSON.stringify(items.map((i) => ({ productId: i.id, quantity: i.quantity })))} />
           <FormMessage error={state.error} />
 
+          {lastDetails && detailsChoice === null ? (
+            <div className="rounded-xl border border-pomegranate/25 bg-pomegranate/5 p-3">
+              <p className="text-sm font-semibold">{dict.sameDetailsQuestion}</p>
+              <p className="mt-1 text-xs text-navy/65">
+                {lastDetails.name} · {lastDetails.mobile}
+                {lastDetails.channel === "DELIVERY" && lastDetails.address ? ` · ${lastDetails.address}` : ""}
+              </p>
+              <div className="mt-2.5 flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  onClick={applyLastDetails}
+                  className="rounded-full bg-pomegranate px-4 py-2 text-xs font-semibold text-white transition hover:opacity-90"
+                >
+                  {dict.yesSameDetails}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setDetailsChoice("new")}
+                  className="rounded-full border border-navy/15 bg-white px-4 py-2 text-xs font-semibold text-navy/70 transition hover:bg-sand"
+                >
+                  {dict.noNewDetails}
+                </button>
+              </div>
+            </div>
+          ) : null}
+
           {customer ? (
             <p className="rounded-xl bg-olive/10 px-3 py-2 text-xs text-olive">
               {customer.name} · {customer.mobile} · {customer.stampsBalance} {dict.stampShort} · {customer.pointsBalance} {dict.pointsShort}
@@ -362,13 +458,13 @@ export function OrderClient({
           ) : (
             <>
               <Field label={dict.yourName} htmlFor="name">
-                <Input id="name" name="name" required />
+                <Input id="name" name="name" required value={name} onChange={(event) => setName(event.target.value)} />
               </Field>
               <Field label={dict.yourMobile} htmlFor="mobile">
-                <Input id="mobile" name="mobile" type="tel" placeholder="5712 3456" required />
+                <Input id="mobile" name="mobile" type="tel" placeholder="5712 3456" required value={mobile} onChange={(event) => setMobile(event.target.value)} />
               </Field>
               <Field label={dict.yourEmail} htmlFor="email">
-                <Input id="email" name="email" type="email" autoComplete="email" placeholder="you@example.com" />
+                <Input id="email" name="email" type="email" autoComplete="email" placeholder="you@example.com" value={email} onChange={(event) => setEmail(event.target.value)} />
               </Field>
               <p className="-mt-2 text-xs text-navy/65">{dict.emailHint}</p>
               <p className="text-xs text-navy/65">
@@ -408,7 +504,7 @@ export function OrderClient({
 
           {channel === "DELIVERY" ? (
             <Field label={dict.address} htmlFor="address">
-              <Textarea id="address" name="address" required placeholder={dict.addressPlaceholder} />
+              <Textarea id="address" name="address" required placeholder={dict.addressPlaceholder} value={address} onChange={(event) => setAddress(event.target.value)} />
             </Field>
           ) : null}
 
