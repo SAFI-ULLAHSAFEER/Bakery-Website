@@ -5414,3 +5414,192 @@ html[dir="rtl"] .laam-wa-close {
     animation: none;
   }
 }
+
+/* ============================================================
+   AUTH / LOGIN EXPERIENCE
+   ============================================================ */
+.auth-aurora {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.auth-aurora-blob {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(90px);
+  opacity: 0.55;
+  will-change: transform;
+}
+
+.auth-aurora-blob--gold {
+  left: -8vw;
+  top: -12vw;
+  width: 46vw;
+  height: 46vw;
+  min-width: 320px;
+  min-height: 320px;
+  background: radial-gradient(circle, rgba(243, 166, 63, 0.55), rgba(243, 166, 63, 0) 68%);
+  animation: authAuroraDrift 17s ease-in-out infinite alternate;
+}
+
+.auth-aurora-blob--ember {
+  right: -10vw;
+  bottom: -12vw;
+  width: 38vw;
+  height: 38vw;
+  min-width: 280px;
+  min-height: 280px;
+  background: radial-gradient(circle, rgba(227, 59, 46, 0.42), rgba(227, 59, 46, 0) 68%);
+  animation: authAuroraDrift 21s ease-in-out infinite alternate-reverse;
+}
+
+.auth-aurora-blob--blue {
+  right: 16vw;
+  top: 6vh;
+  width: 34vw;
+  height: 34vw;
+  min-width: 260px;
+  min-height: 260px;
+  background: radial-gradient(circle, rgba(80, 120, 200, 0.36), rgba(80, 120, 200, 0) 70%);
+  animation: authAuroraDrift 25s ease-in-out infinite alternate;
+}
+
+.auth-aurora-grid {
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(rgba(216, 192, 160, 0.2) 1px, transparent 1px);
+  background-size: 32px 32px;
+  opacity: 0.45;
+  -webkit-mask-image: radial-gradient(ellipse 72% 62% at 50% 45%, #000 10%, transparent 76%);
+  mask-image: radial-gradient(ellipse 72% 62% at 50% 45%, #000 10%, transparent 76%);
+}
+
+@keyframes authAuroraDrift {
+  from {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    transform: translate3d(4vw, 3vh, 0) scale(1.12);
+  }
+}
+
+.auth-seal {
+  overflow: visible;
+}
+
+.auth-seal::before {
+  content: "";
+  position: absolute;
+  inset: 6px;
+  border-radius: 9999px;
+  border: 1px solid rgba(216, 192, 160, 0.28);
+}
+
+.auth-seal-glow {
+  position: absolute;
+  inset: -6px;
+  border-radius: 9999px;
+  background: radial-gradient(circle, rgba(243, 166, 63, 0.42), rgba(243, 166, 63, 0) 70%);
+  animation: authSealPulse 3.2s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes authSealPulse {
+  0%, 100% {
+    opacity: 0.45;
+    transform: scale(0.94);
+  }
+  50% {
+    opacity: 0.9;
+    transform: scale(1.12);
+  }
+}
+
+.auth-stamp-strip {
+  position: relative;
+  overflow: hidden;
+}
+
+.auth-stamp-strip::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 30%, rgba(243, 166, 63, 0.22) 50%, transparent 70%);
+  transform: translateX(-120%);
+  animation: authStripShine 5.5s ease-in-out 1.2s infinite;
+  pointer-events: none;
+}
+
+@keyframes authStripShine {
+  0%, 55% {
+    transform: translateX(-120%);
+  }
+  100% {
+    transform: translateX(120%);
+  }
+}
+
+.auth-mini-stamp {
+  display: inline-flex;
+  height: 20px;
+  width: 20px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+}
+
+.auth-mini-stamp--filled {
+  background: linear-gradient(145deg, #f8cf82, #d8c0a0);
+  box-shadow:
+    0 3px 8px -2px rgba(243, 166, 63, 0.65),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.4);
+  animation: authStampPop 0.58s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(var(--stamp-delay, 0ms) + 280ms);
+}
+
+.auth-mini-stamp--empty {
+  border: 1.5px dashed rgba(18, 29, 54, 0.26);
+  background: rgba(18, 29, 54, 0.035);
+  animation: authStampIn 0.5s ease both;
+  animation-delay: calc(var(--stamp-delay, 0ms) + 280ms);
+}
+
+@keyframes authStampPop {
+  0% {
+    opacity: 0;
+    transform: scale(0.3) rotate(-18deg);
+  }
+  65% {
+    opacity: 1;
+    transform: scale(1.18) rotate(4deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+@keyframes authStampIn {
+  from {
+    opacity: 0;
+    transform: scale(0.55);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auth-aurora-blob,
+  .auth-seal-glow,
+  .auth-stamp-strip::after,
+  .auth-mini-stamp--filled,
+  .auth-mini-stamp--empty {
+    animation: none;
+  }
+}

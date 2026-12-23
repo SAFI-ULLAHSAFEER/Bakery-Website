@@ -48,6 +48,11 @@ export const BgScene3DClient = dynamic(
   { ssr: false }
 );
 
+export const AuthScene3DClient = dynamic(
+  () => import("@/components/site/auth-scene-3d").then(m => ({ default: m.AuthScene3D })),
+  { ssr: false }
+);
+
 export const RichMotionClient = dynamic(
   () => import("@/components/site/rich-motion").then(m => ({ default: m.RichMotion })),
   { ssr: false }

@@ -223,6 +223,7 @@ const en = {
   auth: {
     loginTitle: "Welcome back",
     loginSubtitle: "Sign in to see your stamps, points and rewards.",
+    loginStampHint: "10 stamps = a free reward. Collect yours with every visit.",
     registerTitle: "Join the loyalty club",
     registerSubtitle: "It takes 30 seconds and your welcome discount is waiting.",
     registerEyebrow: "The loyalty club",
@@ -643,6 +644,7 @@ const fr: Dictionary = {
   },
   auth: {
     loginTitle: "Bon retour", loginSubtitle: "Connectez-vous pour voir vos tampons, points et récompenses.",
+    loginStampHint: "10 tampons = une récompense offerte. Cumulez-les à chaque visite.",
     registerTitle: "Rejoindre le club", registerSubtitle: "30 secondes suffisent, votre réduction de bienvenue vous attend.",
     registerEyebrow: "Le club fidélité", orEmail: "ou e-mail",
     passwordHint: "Au moins 10 caractères, avec une lettre et un chiffre",
@@ -974,6 +976,7 @@ const ar: Dictionary = {
   },
   auth: {
     loginTitle: "مرحبًا بعودتك", loginSubtitle: "سجّل الدخول لرؤية الأختام والنقاط والمكافآت.",
+    loginStampHint: "١٠ أختام = مكافأة مجانية. اجمعها مع كل زيارة.",
     registerTitle: "انضم إلى نادي الولاء", registerSubtitle: "٣٠ ثانية فقط وخصم الترحيب بانتظارك.",
     registerEyebrow: "نادي الولاء", orEmail: "أو البريد الإلكتروني",
     passwordHint: "١٠ أحرف على الأقل، مع حرف ورقم",
