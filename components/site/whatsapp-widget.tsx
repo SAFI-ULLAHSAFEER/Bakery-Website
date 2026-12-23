@@ -149,7 +149,7 @@ export function WhatsAppWidget({ locale }: { locale: string }) {
     return () => window.clearTimeout(timer);
   }, [open]);
 
-  const href = `https://wa.me/${whatsappDigits()}?text=${encodeURIComponent(copy.message)}`;
+  const href = `https://web.whatsapp.com/send?phone=${whatsappDigits()}&text=${encodeURIComponent(copy.message)}`;
 
   return (
     <div className={open ? "laam-wa is-open" : "laam-wa"}>
