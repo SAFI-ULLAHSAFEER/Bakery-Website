@@ -8,6 +8,7 @@ import { Reveal } from "@/components/site/reveal";
 import { SiteMotion3D } from "@/components/site/site-motion-3d";
 import { ClickBurst } from "@/components/site/click-burst";
 import { PageStage } from "@/components/site/page-stage";
+import { WhatsAppWidget } from "@/components/site/whatsapp-widget";
 import {
   SmoothScrollClient,
   SiteIntroClient,
@@ -54,6 +55,7 @@ export default async function PublicLayout({
         <PageStage>{children}</PageStage>
       </main>
       <SiteFooter locale={locale} dict={dict} />
+      <WhatsAppWidget locale={locale} />
     </div>
   );
 }
