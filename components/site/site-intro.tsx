@@ -22,8 +22,10 @@ export function SiteIntro({
   const rootRef = useRef<HTMLDivElement>(null);
   const pathname = usePathname();
   const isHome = /^\/(en|fr|ar)\/?$/.test(pathname ?? "");
+  const stepsKey = steps.join("|");
 
   useEffect(() => {
+    if (!isHome) return;
     const root = rootRef.current;
     if (!root) return;
 
@@ -187,12 +189,17 @@ export function SiteIntro({
       if (!finished) {
         timeline?.kill();
         finished = true;
+        // Mark as seen so navigating away mid-intro never replays a stuck overlay on return
+        try {
+          sessionStorage.setItem(INTRO_KEY, "1");
+        } catch {}
         html.classList.remove("intro-lock");
         html.style.removeProperty("--intro-sbw");
         delete html.dataset.intro;
       }
     };
-  }, [steps, readyLabel]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isHome, pathname, readyLabel, skipLabel, stepsKey]);
 
   if (!isHome) return null;
 
