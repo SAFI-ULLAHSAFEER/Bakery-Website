@@ -7,9 +7,13 @@ export type RateLimitResult = { ok: true } | { ok: false; retryAfter: number };
 
 export async function requestIp() {
   const store = await headers();
-  const forwarded = store.get("x-forwarded-for")?.split(",")[0]?.trim();
-  const ip = forwarded || store.get("x-real-ip") || "unknown";
-  return ip.slice(0, 64);
+  const realIp = store.get("x-real-ip")?.trim();
+  if (realIp) return realIp.slice(0, 64);
+  const vercel = store.get("x-vercel-forwarded-for")?.split(",")[0]?.trim();
+  if (vercel) return vercel.slice(0, 64);
+  const forwarded = store.get("x-forwarded-for")?.split(",");
+  const ip = (forwarded?.[forwarded.length - 1]?.trim() || "unknown").slice(0, 64);
+  return ip;
 }
 
 export async function rateLimit(key: string, options: RateLimitOptions): Promise<RateLimitResult> {

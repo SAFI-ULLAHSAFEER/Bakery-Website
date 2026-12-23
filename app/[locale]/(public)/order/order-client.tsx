@@ -7,6 +7,7 @@ import { useActionState } from "react";
 import { Minus, Plus, ShoppingBag, Trash2 } from "lucide-react";
 import { placeOrderAction, type CheckoutState } from "@/app/actions/checkout";
 import { cartTotal, clearCart, readCart, removeFromCart, setQuantity, type CartItem, CART_EVENT } from "@/lib/cart-client";
+import { scrollToTop } from "@/lib/lenis-store";
 import { formatMoney } from "@/lib/money";
 import { buttonClass } from "@/components/ui/button";
 import { SubmitButton } from "@/components/ui/submit-button";
@@ -165,6 +166,7 @@ export function OrderClient({
   useEffect(() => {
     if (!state.outcome) return;
     clearCart();
+    scrollToTop();
     if (state.outcome.paymentUrl) window.location.assign(state.outcome.paymentUrl);
   }, [state.outcome]);
 

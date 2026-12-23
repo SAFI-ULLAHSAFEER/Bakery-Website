@@ -31,7 +31,7 @@ export default async function PortalLayout({
   ];
 
   return (
-    <div className="min-h-dvh bg-grain">
+    <div className="min-h-dvh bg-cream bg-grain text-ink">
       <header className="sticky top-0 z-40 border-b border-ink/5 bg-cream/85 backdrop-blur-xl">
         <div className="container-page flex h-[72px] items-center justify-between gap-3">
           <Logo href={`/${locale}`} />

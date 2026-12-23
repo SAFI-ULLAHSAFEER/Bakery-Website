@@ -5,6 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { getCurrentStaff } from "@/lib/auth/session";
 import { can } from "@/lib/auth/rbac";
 import { visibleBranchIds } from "@/lib/auth/scope";
+import { notifyOrderFulfillment } from "@/lib/services/order-notify";
 import type { FulfillmentStatus } from "@prisma/client";
 
 const NEXT_STATUS: Partial<Record<FulfillmentStatus, FulfillmentStatus>> = {
@@ -54,6 +55,12 @@ export async function advanceKitchenAction(formData: FormData): Promise<void> {
       },
     })
     .catch(() => undefined);
+
+  if (next === "READY" || next === "COLLECTED") {
+    await notifyOrderFulfillment({ orderId: order.id, status: next }).catch((error) => {
+      console.error("Order fulfillment notification failed", error);
+    });
+  }
 
   revalidatePath("/staff/kitchen");
 }

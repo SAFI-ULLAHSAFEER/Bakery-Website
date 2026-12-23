@@ -264,6 +264,50 @@ export function notificationEmail(event: string, payload: Record<string, unknown
     };
   }
 
+  if (event === "account.password_reset") {
+    const name = String(payload.name ?? "").trim();
+    const firstName = name.split(" ")[0] || (locale === "fr" ? "ami" : locale === "ar" ? "صديقنا" : "friend");
+    const resetUrl = typeof payload.resetUrl === "string" && payload.resetUrl ? payload.resetUrl : `${base}/${locale}/forgot-password`;
+    const copy = {
+      en: {
+        subject: "Reset your LAAM password",
+        title: "Reset your password",
+        hi: `Hi ${firstName},`,
+        intro: "We received a request to reset the password for your LAAM loyalty account. Tap the button below to choose a new password. This link is valid for 30 minutes and can only be used once.",
+        cta: "Reset my password",
+        note: "If you did not request a password reset, you can safely ignore this email — your password will stay the same.",
+      },
+      fr: {
+        subject: "Réinitialisez votre mot de passe LAAM",
+        title: "Réinitialiser votre mot de passe",
+        hi: `Bonjour ${firstName},`,
+        intro: "Nous avons reçu une demande de réinitialisation du mot de passe de votre compte fidélité LAAM. Cliquez sur le bouton ci-dessous pour choisir un nouveau mot de passe. Ce lien est valable 30 minutes et ne peut être utilisé qu'une seule fois.",
+        cta: "Réinitialiser mon mot de passe",
+        note: "Si vous n'êtes pas à l'origine de cette demande, ignorez cet e-mail — votre mot de passe restera inchangé.",
+      },
+      ar: {
+        subject: "إعادة تعيين كلمة المرور لحسابك في لام",
+        title: "إعادة تعيين كلمة المرور",
+        hi: `مرحباً ${firstName}،`,
+        intro: "تلقينا طلبًا لإعادة تعيين كلمة المرور لحساب الولاء الخاص بك في لام. اضغط على الزر أدناه لاختيار كلمة مرور جديدة. الرابط صالح لمدة ٣٠ دقيقة ويمكن استخدامه مرة واحدة فقط.",
+        cta: "إعادة تعيين كلمة المرور",
+        note: "إذا لم تطلب إعادة تعيين كلمة المرور، يمكنك تجاهل هذا البريد — ستبقى كلمة المرور كما هي.",
+      },
+    }[locale as "en" | "fr" | "ar"];
+    return {
+      subject: copy.subject,
+      text: [copy.hi, copy.intro, `${copy.cta}: ${resetUrl}`, copy.note].join("\n"),
+      html: emailShell(
+        copy.title,
+        `${paragraph(copy.hi)}
+         ${paragraph(copy.intro)}
+         ${button(resetUrl, copy.cta)}
+         <p style="margin:16px 0 0;font-size:13px;color:${BRAND.muted};">${escapeHtml(copy.note)}</p>`,
+        { dir: locale === "ar" ? "rtl" : undefined, footerNote: "This email was sent automatically from the LAAM website." },
+      ),
+    };
+  }
+
   if (event === "staff.welcome") {
     const name = String(payload.name ?? "").trim();
     const firstName = name.split(" ")[0] || "there";
@@ -357,6 +401,108 @@ export function notificationEmail(event: string, payload: Record<string, unknown
          ${payload.pointsBalance != null ? detailRow("Points balance", String(payload.pointsBalance)) : ""}
          ${button(trackUrl, "Track my order")}
          <p style="margin:16px 0 0;font-size:13px;color:${BRAND.muted};">Show your loyalty QR at the counter on your next visit to collect your stamps.</p>`,
+      ),
+    };
+  }
+
+  if (event === "order.ready" || event === "order.collected") {
+    const ready = event === "order.ready";
+    const orderNo = String(payload.orderNo ?? "");
+    const name = typeof payload.name === "string" ? payload.name.trim() : "";
+    const firstName =
+      (typeof payload.firstName === "string" ? payload.firstName.trim() : "") || name.split(" ")[0] || "";
+    const items = Array.isArray(payload.items)
+      ? payload.items
+          .filter((item): item is { name: string; quantity: number } => {
+            return Boolean(item) && typeof item === "object" && typeof (item as { name?: unknown }).name === "string";
+          })
+          .slice(0, 20)
+          .map((item) => `${Math.max(1, Math.trunc(Number(item.quantity) || 1))} × ${item.name}`)
+      : [];
+    const trackPath =
+      typeof payload.trackPath === "string" && payload.trackPath.startsWith("/")
+        ? payload.trackPath
+        : `/${locale}/portal/orders`;
+    const trackUrl = `${base}${trackPath}`;
+    const ctaUrl = ready ? trackUrl : `${base}/${locale}/menu`;
+    const copy = ready
+      ? {
+          en: {
+            subject: `Your LAAM order ${orderNo} is ready`,
+            title: "Your order is ready!",
+            hi: firstName ? `Hi ${firstName},` : "Hello,",
+            intro: "Good news — your LAAM order is freshly prepared and ready for pickup at the counter. Please show your order number when collecting.",
+            cta: "Track my order",
+            note: "Please collect your order while it is hot and fresh.",
+          },
+          fr: {
+            subject: `Votre commande LAAM ${orderNo} est prête`,
+            title: "Votre commande est prête !",
+            hi: firstName ? `Bonjour ${firstName},` : "Bonjour,",
+            intro: "Bonne nouvelle — votre commande LAAM est fraîchement préparée et prête à être récupérée au comptoir. Merci de présenter votre numéro de commande au comptoir.",
+            cta: "Suivre ma commande",
+            note: "Merci de récupérer votre commande pendant qu'elle est encore chaude et fraîche.",
+          },
+          ar: {
+            subject: `طلبك من لام ${orderNo} جاهز`,
+            title: "طلبك جاهز!",
+            hi: firstName ? `مرحباً ${firstName}،` : "مرحباً،",
+            intro: "خبر سار — طلبك من لام جاهز طازجاً للاستلام من الكاشير. يُرجى إظهار رقم الطلب عند الاستلام.",
+            cta: "تتبّع طلبي",
+            note: "يُرجى استلام طلبك وهو ساخن وطازج.",
+          },
+        }
+      : {
+          en: {
+            subject: `Thank you for collecting your LAAM order ${orderNo}`,
+            title: "Thank you for your order!",
+            hi: firstName ? `Hi ${firstName},` : "Hello,",
+            intro: "Thank you for collecting your LAAM order. We hope you enjoyed every bite — we would love to serve you again soon!",
+            cta: "Order again",
+            note: "We look forward to welcoming you back to LAAM.",
+          },
+          fr: {
+            subject: `Merci d'avoir récupéré votre commande LAAM ${orderNo}`,
+            title: "Merci pour votre commande !",
+            hi: firstName ? `Bonjour ${firstName},` : "Bonjour,",
+            intro: "Merci d'avoir récupéré votre commande LAAM. Nous espérons que vous vous êtes régalé — au plaisir de vous servir à nouveau très bientôt !",
+            cta: "Commander à nouveau",
+            note: "Au plaisir de vous accueillir à nouveau chez LAAM.",
+          },
+          ar: {
+            subject: `شكراً لاستلام طلبك من لام ${orderNo}`,
+            title: "شكراً لطلبك!",
+            hi: firstName ? `مرحباً ${firstName}،` : "مرحباً،",
+            intro: "شكراً لاستلام طلبك من لام. نتمنى أنك استمتعت بكل لقمة — يسعدنا أن نخدمك مرة أخرى قريباً!",
+            cta: "اطلب مرة أخرى",
+            note: "نتطلع إلى الترحيب بك مجدداً في لام.",
+          },
+        };
+    const c = copy[locale as "en" | "fr" | "ar"];
+    const itemsHtml = items.length
+      ? `<p style="margin:18px 0 6px;font-size:12px;color:${BRAND.muted};text-transform:uppercase;letter-spacing:1.5px;">${ready ? "Your order" : "Order summary"}</p>${listItems(items)}`
+      : "";
+    return {
+      subject: c.subject,
+      text: [
+        c.hi,
+        c.intro,
+        `Order number: ${orderNo}`,
+        ...items.map((item) => `- ${item}`),
+        `${c.cta}: ${ctaUrl}`,
+        c.note,
+      ]
+        .filter(Boolean)
+        .join("\n"),
+      html: emailShell(
+        c.title,
+        `${paragraph(c.hi)}
+         ${paragraph(c.intro)}
+         ${detailRow("Order number", orderNo)}
+         ${itemsHtml}
+         ${button(ctaUrl, c.cta)}
+         <p style="margin:16px 0 0;font-size:13px;color:${BRAND.muted};">${escapeHtml(c.note)}</p>`,
+        { dir: locale === "ar" ? "rtl" : undefined, footerNote: ready ? "This email was sent automatically from the LAAM website." : "Thank you for choosing LAAM Shawarma & Falafel." },
       ),
     };
   }

@@ -25,6 +25,10 @@ export async function updateProfileAction(_prev: ProfileState, formData: FormDat
   const mobileRaw = field(formData, "mobile");
 
   if (name.length < 2) return { error: "Name is required." };
+  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { error: "Enter a valid email address." };
+  if (birthDateRaw && !/^\d{4}-\d{2}-\d{2}$/.test(birthDateRaw)) return { error: "Enter a valid date of birth." };
+  const birthDate = birthDateRaw ? new Date(`${birthDateRaw}T12:00:00`) : null;
+  if (birthDate && Number.isNaN(birthDate.getTime())) return { error: "Enter a valid date of birth." };
   const mobile = normalizeMobile(mobileRaw);
   if (!mobile) return { error: "Enter a valid Mauritian mobile number." };
 
@@ -40,7 +44,7 @@ export async function updateProfileAction(_prev: ProfileState, formData: FormDat
       email: email || null,
       mobile,
       locale: ["en", "fr", "ar"].includes(locale) ? locale : customer.locale,
-      birthDate: birthDateRaw ? new Date(`${birthDateRaw}T12:00:00`) : null,
+      birthDate,
     },
   });
 

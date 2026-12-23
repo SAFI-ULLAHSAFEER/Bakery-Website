@@ -1,12 +1,13 @@
 "use client";
 
-import { useActionState } from "react";
+import { useEffect, useActionState } from "react";
 import { Gift } from "lucide-react";
 import { claimOrderAction, type ClaimState } from "@/app/actions/claim";
 import { ButtonLink } from "@/components/ui/button";
 import { FormMessage } from "@/components/ui/field";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { fill, type Dictionary } from "@/lib/i18n";
+import { scrollToTop } from "@/lib/lenis-store";
 
 export function ClaimForm({
   locale,
@@ -20,6 +21,10 @@ export function ClaimForm({
   dict: Dictionary["claim"];
 }) {
   const [state, formAction, pending] = useActionState<ClaimState, FormData>(claimOrderAction, {});
+
+  useEffect(() => {
+    if (state.success) scrollToTop();
+  }, [state.success]);
 
   if (state.success) {
     return (

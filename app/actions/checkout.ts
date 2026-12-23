@@ -35,6 +35,8 @@ function field(fd: FormData, key: string) {
 }
 
 async function requestBaseUrl() {
+  const configured = process.env.APP_URL?.trim();
+  if (configured) return configured.replace(/\/$/, "");
   const h = await headers();
   const host = h.get("x-forwarded-host") ?? h.get("host");
   if (!host) return undefined;

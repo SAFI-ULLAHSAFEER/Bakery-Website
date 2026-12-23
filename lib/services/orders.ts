@@ -157,6 +157,7 @@ async function persistOrder(input: {
     let couponDiscount = 0;
     let couponId: string | null = null;
     let couponCode: string | null = null;
+    let maxUsesPerCustomer: number | null = null;
     if (input.couponCode?.trim()) {
       const evaluated = await evaluateCoupon(tx, {
         code: input.couponCode,
@@ -166,6 +167,7 @@ async function persistOrder(input: {
       couponDiscount = evaluated.discount;
       couponId = evaluated.coupon.id;
       couponCode = evaluated.coupon.code;
+      maxUsesPerCustomer = evaluated.coupon.maxUsesPerCustomer;
     }
 
     let rewardDiscount = 0;
@@ -185,6 +187,7 @@ async function persistOrder(input: {
     if (input.deliveryAddress) notesParts.push(`Deliver to: ${input.deliveryAddress}`);
     if (input.customerNameSnapshot) notesParts.push(`Customer: ${input.customerNameSnapshot}`);
     if (input.customerMobileSnapshot) notesParts.push(`Mobile: ${input.customerMobileSnapshot}`);
+    if (!input.customerId && input.customerEmail?.trim()) notesParts.push(`Email: ${input.customerEmail.trim()}`);
 
     const order = await tx.order.create({
       data: {
@@ -231,6 +234,10 @@ async function persistOrder(input: {
       await tx.couponUsage.create({
         data: { couponId, customerId: input.customerId ?? null, orderId: order.id },
       });
+      if (maxUsesPerCustomer !== null && input.customerId) {
+        const used = await tx.couponUsage.count({ where: { couponId, customerId: input.customerId } });
+        if (used > maxUsesPerCustomer) throw new Error("You have already used this coupon.");
+      }
       const updated = await tx.coupon.update({
         where: { id: couponId },
         data: { usedCount: { increment: 1 } },

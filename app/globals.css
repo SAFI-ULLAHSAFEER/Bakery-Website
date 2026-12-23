@@ -3552,8 +3552,8 @@ button[class*="group"]:active {
   background-color: inherit;
 }
 
-/* body bg must match so any small gaps are invisible */
-body {
+/* body bg must match so any small gaps are invisible (public storefront only) */
+.public-shell {
   background-color: var(--color-navy);
 }
 
@@ -3579,8 +3579,9 @@ body {
   background-color: var(--color-navy);
 }
 
-/* Make sure body bg matches — no flash of different color */
-html, body {
+/* Make sure public page canvas matches — no flash of different color */
+html:has(.public-shell),
+html:has(.public-shell) body {
   background-color: var(--color-navy);
 }
 

@@ -11,7 +11,7 @@ export default async function StaffLoginPage() {
   if (staff) redirect(staff.role === "OWNER" ? "/admin" : "/staff/pos");
 
   return (
-    <div className="flex min-h-dvh items-center justify-center bg-grain px-4 py-10">
+    <div className="flex min-h-dvh items-center justify-center bg-cream bg-grain px-4 py-10 text-ink">
       <div className="w-full max-w-md">
         <div className="mb-6 flex items-center justify-between">
           <Logo href="/staff/login" />

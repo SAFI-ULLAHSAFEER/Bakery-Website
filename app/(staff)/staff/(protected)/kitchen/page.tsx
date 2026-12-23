@@ -102,7 +102,7 @@ export default async function KitchenPage() {
                       const displayNotes = order.notes
                         ? order.notes
                             .split("\n")
-                            .filter((line) => !/^(Customer|Mobile):\s/.test(line.trim()))
+                            .filter((line) => !/^(Customer|Mobile|Email):\s/.test(line.trim()))
                             .join("\n")
                             .trim()
                         : "";

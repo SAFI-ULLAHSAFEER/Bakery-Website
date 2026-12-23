@@ -155,6 +155,9 @@ export async function saveStaffAction(_prev: AdminState, formData: FormData): Pr
   const password = field(formData, "password");
   const roleRaw = field(formData, "role");
   const role = (roleRaw === "OWNER" ? "OWNER" : roleRaw === "CHEF" ? "CHEF" : "STAFF") as Role;
+  if (role === "OWNER" && staff.role !== "OWNER") {
+    return { error: "Only the owner can create another owner account." };
+  }
   const defaultPermissions =
     role === "OWNER"
       ? ["all"]
@@ -164,6 +167,9 @@ export async function saveStaffAction(_prev: AdminState, formData: FormData): Pr
   const branchId = field(formData, "branchId");
   if (!name || !email || !isStrongPassword(password)) {
     return { error: `Name and email are required. ${WEAK_PASSWORD_MESSAGE}` };
+  }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    return { error: "Enter a valid email address." };
   }
   try {
     const created = await prisma.staffUser.create({
@@ -207,6 +213,7 @@ export async function toggleStaffActiveAction(formData: FormData): Promise<void>
   if (id === staff.id) return;
   const target = await prisma.staffUser.findUnique({ where: { id } });
   if (!target) return;
+  if (target.role === "OWNER" && staff.role !== "OWNER") return;
   await prisma.staffUser.update({
     where: { id },
     data: { isActive: !target.isActive, sessionVersion: { increment: 1 } },

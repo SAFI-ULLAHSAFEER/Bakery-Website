@@ -32,6 +32,44 @@ function validEmail(value: string | null | undefined) {
   return email && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? email : null;
 }
 
+export async function notifyOrderFulfillment(input: {
+  orderId: string;
+  status: "READY" | "COLLECTED";
+}) {
+  const order = await prisma.order.findUnique({
+    where: { id: input.orderId },
+    include: {
+      customer: true,
+      items: { select: { nameSnapshot: true, quantity: true }, orderBy: { id: "asc" } },
+    },
+  });
+  if (!order || order.status !== "PAID") return;
+
+  const guestEmail = order.notes?.match(/^Email:\s*(.+)$/m)?.[1]?.trim() ?? null;
+  const email = order.customer?.email ?? validEmail(guestEmail);
+  if (!email) return;
+
+  const name = order.customer?.name ?? order.notes?.match(/^Customer:\s*(.+)$/m)?.[1]?.trim() ?? "";
+  const firstName = name.split(" ")[0] || "";
+  const locale = order.customer?.locale ?? "en";
+
+  await queueNotification({
+    customerId: order.customerId,
+    recipient: email,
+    channel: "EMAIL",
+    event: input.status === "READY" ? "order.ready" : "order.collected",
+    payload: {
+      name,
+      firstName,
+      locale,
+      orderNo: order.orderNo,
+      channel: order.channel,
+      items: order.items.map((item) => ({ name: item.nameSnapshot, quantity: item.quantity })),
+      trackPath: buildOrderTrackPath(order.id, locale),
+    },
+  });
+}
+
 export async function notifyOrder(input: OrderNotifyInput) {
   const customer = input.customerId
     ? await prisma.customer.findUnique({ where: { id: input.customerId }, include: { consents: true } })

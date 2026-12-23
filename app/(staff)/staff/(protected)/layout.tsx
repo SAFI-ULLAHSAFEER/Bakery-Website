@@ -14,7 +14,7 @@ export default async function ProtectedStaffLayout({ children }: { children: Rea
   if (!staff) redirect("/staff/login");
 
   return (
-    <div className="min-h-dvh bg-grain">
+    <div className="min-h-dvh bg-cream bg-grain text-ink">
       <header className="border-b border-ink/10 bg-ink text-cream">
         <div className="container-page flex h-16 items-center justify-between gap-3">
           <div className="flex items-center gap-5">

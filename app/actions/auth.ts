@@ -1,5 +1,6 @@
 "use server";
 
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import bcrypt from "bcryptjs";
@@ -9,6 +10,8 @@ import {
   createStaffSession,
   destroyCustomerSession,
   destroyStaffSession,
+  readCustomerSession,
+  readStaffSession,
 } from "@/lib/auth/session";
 import { publicId, referralCode } from "@/lib/services/ids";
 import { getLoyaltySettings } from "@/lib/settings";
@@ -18,8 +21,13 @@ import { queueNotification } from "@/lib/providers";
 import { rateLimit, requestIp, tooManyMessage } from "@/lib/rate-limit";
 import { isStrongPassword, WEAK_PASSWORD_MESSAGE } from "@/lib/auth/password";
 import { verifyTotp } from "@/lib/auth/totp";
+import {
+  makePasswordResetToken,
+  passwordHashFingerprint,
+  verifyPasswordResetToken,
+} from "@/lib/services/password-reset";
 
-export type AuthState = { error?: string };
+export type AuthState = { error?: string; success?: string };
 
 function field(fd: FormData, key: string) {
   const value = fd.get(key);
@@ -73,6 +81,9 @@ export async function registerAction(_prev: AuthState, formData: FormData): Prom
     ? await prisma.customer.findUnique({ where: { referralCode: referral } })
     : null;
 
+  const birthDate =
+    birthDateRaw && /^\d{4}-\d{2}-\d{2}$/.test(birthDateRaw) ? new Date(`${birthDateRaw}T12:00:00`) : null;
+  const safeBirthDate = birthDate && !Number.isNaN(birthDate.getTime()) ? birthDate : null;
   const customer = await prisma.$transaction(async (tx) => {
     const created = await tx.customer.create({
       data: {
@@ -82,7 +93,7 @@ export async function registerAction(_prev: AuthState, formData: FormData): Prom
         email: email || null,
         passwordHash,
         locale,
-        birthDate: birthDateRaw ? new Date(`${birthDateRaw}T12:00:00`) : null,
+        birthDate: safeBirthDate,
         referralCode: referralCode(),
         referredById: referredBy && referredBy.mobile !== mobile ? referredBy.id : null,
         homeBranchId: (await tx.branch.findFirst({ where: { isActive: true }, orderBy: { code: "asc" } }))?.id,
@@ -154,6 +165,12 @@ export async function loginAction(_prev: AuthState, formData: FormData): Promise
   if (!identifier || !password) return { error: "Enter your mobile/email and password." };
 
   const ip = await requestIp();
+  const ipLimit = await rateLimit(`login:customer:ip:${ip}`, {
+    limit: 30,
+    windowMs: 15 * 60 * 1000,
+    lockMs: 15 * 60 * 1000,
+  });
+  if (!ipLimit.ok) return { error: tooManyMessage(ipLimit.retryAfter) };
   const limit = await rateLimit(`login:customer:${identifier.toLowerCase()}:${ip}`, {
     limit: 5,
     windowMs: 15 * 60 * 1000,
@@ -179,7 +196,110 @@ export async function loginAction(_prev: AuthState, formData: FormData): Promise
   redirect(safeNext(field(formData, "next"), locale) ?? `/${locale}/portal`);
 }
 
+async function requestOrigin() {
+  const configured = process.env.APP_URL?.trim();
+  if (configured) return configured.replace(/\/$/, "");
+  const h = await headers();
+  const host = h.get("x-forwarded-host") ?? h.get("host");
+  if (!host) return "";
+  const proto = h.get("x-forwarded-proto") ?? (host.startsWith("localhost") || host.startsWith("127.") ? "http" : "https");
+  return `${proto}://${host}`;
+}
+
+export async function requestPasswordResetAction(_prev: AuthState, formData: FormData): Promise<AuthState> {
+  const localeRaw = field(formData, "locale");
+  const locale = isLocale(localeRaw) ? localeRaw : "en";
+  const email = field(formData, "email").toLowerCase();
+  const generic = "If an account with that email exists, we've sent a password reset link. Check your inbox and spam folder.";
+
+  if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { error: "Enter a valid email address." };
+
+  const ip = await requestIp();
+  const ipLimit = await rateLimit(`pwreset:ip:${ip}`, { limit: 10, windowMs: 60 * 60 * 1000, lockMs: 60 * 60 * 1000 });
+  if (!ipLimit.ok) return { error: tooManyMessage(ipLimit.retryAfter) };
+  const emailLimit = await rateLimit(`pwreset:email:${email}`, { limit: 5, windowMs: 60 * 60 * 1000, lockMs: 60 * 60 * 1000 });
+  if (!emailLimit.ok) return { error: tooManyMessage(emailLimit.retryAfter) };
+
+  const customer = await prisma.customer.findFirst({ where: { email } });
+  if (customer && customer.isActive && !customer.deletedAt) {
+    const token = makePasswordResetToken(customer);
+    const origin = await requestOrigin();
+    const resetUrl = `${origin}/${locale}/reset-password?token=${encodeURIComponent(token)}`;
+    await queueNotification({
+      customerId: customer.id,
+      recipient: email,
+      channel: "EMAIL",
+      event: "account.password_reset",
+      payload: { name: customer.name, locale, resetUrl },
+    });
+  }
+
+  return { success: generic };
+}
+
+export async function resetPasswordAction(_prev: AuthState, formData: FormData): Promise<AuthState> {
+  const localeRaw = field(formData, "locale");
+  const locale = isLocale(localeRaw) ? localeRaw : "en";
+  const token = field(formData, "token");
+  const password = field(formData, "password");
+  const confirm = field(formData, "confirmPassword");
+
+  const ip = await requestIp();
+  const limit = await rateLimit(`pwreset:confirm:${ip}`, { limit: 20, windowMs: 15 * 60 * 1000, lockMs: 15 * 60 * 1000 });
+  if (!limit.ok) return { error: tooManyMessage(limit.retryAfter) };
+
+  const claim = token ? verifyPasswordResetToken(token) : null;
+  if (!claim) return { error: "This reset link is invalid or has expired. Please request a new one." };
+  if (!isStrongPassword(password)) return { error: WEAK_PASSWORD_MESSAGE };
+  if (password !== confirm) return { error: "New passwords do not match." };
+
+  const customer = await prisma.customer.findUnique({ where: { id: claim.customerId } });
+  if (
+    !customer ||
+    !customer.isActive ||
+    customer.deletedAt ||
+    passwordHashFingerprint(customer.passwordHash) !== claim.passwordFingerprint
+  ) {
+    return { error: "This reset link is invalid or has expired. Please request a new one." };
+  }
+
+  const updated = await prisma.customer.update({
+    where: { id: customer.id },
+    data: { passwordHash: await bcrypt.hash(password, 10), sessionVersion: { increment: 1 } },
+  });
+  await prisma.auditLog.create({
+    data: {
+      actorType: "CUSTOMER",
+      actorId: customer.id,
+      action: "auth.customer_password_reset",
+      entity: "Customer",
+      entityId: customer.id,
+    },
+  });
+  await createCustomerSession(updated);
+  redirect(`/${locale}/portal`);
+}
+
+async function revokeCustomerSessions() {
+  const session = await readCustomerSession();
+  if (session) {
+    await prisma.customer
+      .update({ where: { id: session.actorId }, data: { sessionVersion: { increment: 1 } } })
+      .catch(() => undefined);
+  }
+}
+
+async function revokeStaffSessions() {
+  const session = await readStaffSession();
+  if (session) {
+    await prisma.staffUser
+      .update({ where: { id: session.actorId }, data: { sessionVersion: { increment: 1 } } })
+      .catch(() => undefined);
+  }
+}
+
 export async function logoutCustomerAction() {
+  await revokeCustomerSessions();
   await destroyCustomerSession();
   redirect("/en");
 }
@@ -191,6 +311,12 @@ export async function staffLoginAction(_prev: AuthState, formData: FormData): Pr
   if (!email || !password) return { error: "Enter your email and password." };
 
   const ip = await requestIp();
+  const ipLimit = await rateLimit(`login:staff:ip:${ip}`, {
+    limit: 20,
+    windowMs: 15 * 60 * 1000,
+    lockMs: 15 * 60 * 1000,
+  });
+  if (!ipLimit.ok) return { error: tooManyMessage(ipLimit.retryAfter) };
   const limit = await rateLimit(`login:staff:${email}:${ip}`, {
     limit: 5,
     windowMs: 15 * 60 * 1000,
@@ -241,11 +367,14 @@ export async function staffLoginAction(_prev: AuthState, formData: FormData): Pr
 }
 
 export async function logoutStaffAction() {
+  await revokeStaffSessions();
   await destroyStaffSession();
   redirect("/staff/login");
 }
 
 export async function logoutEverywhereAction() {
+  await revokeCustomerSessions();
+  await revokeStaffSessions();
   await destroyCustomerSession();
   await destroyStaffSession();
   redirect("/en");

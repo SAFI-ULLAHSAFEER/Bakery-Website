@@ -182,7 +182,11 @@ export async function redeemReward(
   input: { rewardId: string; orderId: string; branchId: string; customerId: string; staffId?: string | null; subtotal: number }
 ) {
   const { reward, discount } = await discountForReward(tx, input.rewardId, input.customerId, input.subtotal);
-  await tx.reward.update({ where: { id: reward.id }, data: { status: "REDEEMED", redeemedAt: new Date() } });
+  const claimed = await tx.reward.updateMany({
+    where: { id: reward.id, status: "AVAILABLE" },
+    data: { status: "REDEEMED", redeemedAt: new Date() },
+  });
+  if (claimed.count === 0) throw new Error("This reward is no longer available.");
   await tx.redemption.create({
     data: {
       rewardId: reward.id,

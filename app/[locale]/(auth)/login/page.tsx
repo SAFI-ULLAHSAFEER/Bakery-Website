@@ -38,6 +38,11 @@ export default async function LoginPage({
           {dict.auth.createAccount}
         </Link>
       </p>
+      <p className="mt-3 text-center text-xs leading-relaxed text-navy/60">
+        <Link href={`/${locale}/forgot-password`} className="font-semibold text-pomegranate hover:underline">
+          {dict.auth.forgotPassword}
+        </Link>
+      </p>
       <p className="mt-2 text-center text-xs text-navy/60">
         {dict.auth.staffQuestion}{" "}
         <Link href="/staff/login" className="font-semibold text-navy/70 hover:text-navy">

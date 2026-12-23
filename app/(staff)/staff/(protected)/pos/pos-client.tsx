@@ -30,6 +30,7 @@ import { Field, FormMessage, Input, Select, Textarea } from "@/components/ui/fie
 import { Badge } from "@/components/ui/badge";
 import { StepGuide } from "@/components/ui/steps";
 import { cn } from "@/lib/utils";
+import { scrollToTop } from "@/lib/lenis-store";
 
 type Product = { id: string; name: string; price: number; image: string | null; category: string };
 type CartLine = { product: Product; quantity: number };
@@ -130,6 +131,7 @@ export function PosClient({
         setCustomer(null);
         setQuery("");
         setIdempotencyKey(crypto.randomUUID());
+        scrollToTop();
       }
     });
   }
