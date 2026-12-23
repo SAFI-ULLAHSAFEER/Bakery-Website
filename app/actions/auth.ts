@@ -45,7 +45,7 @@ const DUMMY_HASH = "$2b$10$eNo29dEOUByjoiZjS0I3Eu.NsYpmwvsNv.t6NB/.NHurL4jJVM7OW
 const registerSchema = z.object({
   name: z.string().min(2),
   password: z.string().refine(isStrongPassword, WEAK_PASSWORD_MESSAGE),
-  email: z.string().trim().email(),
+  email: z.union([z.literal(""), z.string().trim().email()]),
 });
 
 export async function registerAction(_prev: AuthState, formData: FormData): Promise<AuthState> {
@@ -66,7 +66,7 @@ export async function registerAction(_prev: AuthState, formData: FormData): Prom
 
   if (!mobile) return { error: "Enter a valid Mauritian mobile number (8 digits)." };
   if (!name || name.length < 2) return { error: "Enter your full name." };
-  if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { error: "Enter a valid email address." };
+  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { error: "Enter a valid email address." };
   if (!consentTerms) return { error: "Please accept the terms and privacy policy." };
 
   const parsed = registerSchema.safeParse({ name, password, email });
@@ -75,8 +75,8 @@ export async function registerAction(_prev: AuthState, formData: FormData): Prom
   }
 
   const existing = await prisma.customer.findFirst({
-    where: { OR: [{ mobile }, { email }] },
-    select: { mobile: true },
+    where: email ? { OR: [{ mobile }, { email }] } : { mobile },
+    select: { mobile: true, email: true },
   });
   if (existing) {
     return {

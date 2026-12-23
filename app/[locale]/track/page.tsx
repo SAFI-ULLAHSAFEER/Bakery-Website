@@ -8,6 +8,8 @@ import { formatMoney } from "@/lib/money";
 import { verifyOrderTrackToken } from "@/lib/services/tracking";
 import { TrackAutoRefresh } from "./track-auto-refresh";
 import { TrackRemember } from "@/components/site/track-remember";
+import { TrackStage } from "@/components/site/track-stage";
+import { WhatsAppWidget } from "@/components/site/whatsapp-widget";
 
 export const dynamic = "force-dynamic";
 
@@ -156,6 +158,41 @@ export default async function TrackPage({
             </span>
           </div>
 
+          {/* Animated kitchen / rider stage */}
+          <div className="mx-6 mb-5 sm:mx-8">
+            <TrackStage
+              status={
+                cancelled
+                  ? "CANCELLED"
+                  : current === "PREPARING"
+                    ? "PREPARING"
+                    : current === "READY"
+                      ? "READY"
+                      : current === "COLLECTED"
+                        ? "COLLECTED"
+                        : "PENDING"
+              }
+              channel={order.channel}
+              labels={{
+                title: dict.track.stageTitle,
+                kitchen: dict.track.stageKitchen,
+                counter: dict.track.stageCounter,
+                door: dict.track.stageDoor,
+                pending: dict.track.stagePending,
+                preparing: dict.track.stagePreparing,
+                ready: dict.track.stageReady,
+                collected: dict.track.stageCollected,
+                eta: dict.track.stageEta,
+                etaPending: dict.track.stageEtaPending,
+                etaPreparing: dict.track.stageEtaPreparing,
+                etaReady: dict.track.stageEtaReady,
+                etaCollected: dict.track.stageEtaCollected,
+                progress: dict.track.stageProgress,
+                delivery: dict.track.stageDelivery,
+              }}
+            />
+          </div>
+
           {/* Timeline */}
           <ol className="space-y-0 px-6 pb-2 sm:px-8">
             {steps.map((step, i) => {
@@ -260,6 +297,7 @@ export default async function TrackPage({
           {dict.track.refreshed}
         </p>
       </div>
+      <WhatsAppWidget locale={locale} />
     </section>
   );
 }

@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import { queueNotification } from "@/lib/providers";
 import { buildOrderTrackPath } from "@/lib/services/tracking";
+import { notifyStampHalfway } from "@/lib/services/loyalty";
 
 export type OrderAwardInfo = {
   pointsEarned: number;
@@ -8,6 +9,7 @@ export type OrderAwardInfo = {
   pointsBalance: number | null;
   stampRewardCode: string | null;
   welcomeRewardCode: string | null;
+  halfwayReached?: boolean;
 };
 
 export type OrderNotifyInput = {
@@ -135,5 +137,9 @@ export async function notifyOrder(input: OrderNotifyInput) {
         locale: customer.locale,
       },
     });
+  }
+
+  if (input.award.halfwayReached && input.award.stampsBalance !== null) {
+    await notifyStampHalfway(customer.id, input.award.stampsBalance);
   }
 }

@@ -1,7 +1,7 @@
 import crypto from "node:crypto";
 import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
-import { DEFAULT_LOYALTY_SETTINGS, type LoyaltySettings } from "@/lib/settings";
+import { DEFAULT_LOYALTY_SETTINGS, getLoyaltySettings, type LoyaltySettings } from "@/lib/settings";
 import { round2 } from "@/lib/money";
 import { queueNotification, type OutboxChannel } from "@/lib/providers";
 import { rewardCode } from "@/lib/services/ids";
@@ -16,6 +16,7 @@ export type AwardResult = {
   pointsBalance: number;
   stampRewardCode: string | null;
   welcomeRewardCode: string | null;
+  halfwayReached: boolean;
 };
 
 async function settingsFrom(tx: Tx): Promise<LoyaltySettings> {
@@ -41,6 +42,7 @@ export async function awardForOrder(
       pointsBalance: customer.pointsBalance,
       stampRewardCode: null,
       welcomeRewardCode: null,
+      halfwayReached: false,
     };
   }
 
@@ -107,27 +109,6 @@ export async function awardForOrder(
     stampRewardCode = reward.code;
   }
 
-  let welcomeRewardCode: string | null = null;
-  const welcomeRule = await tx.rewardRule.findUnique({ where: { key: "WELCOME_10" } });
-  if (welcomeRule?.isActive) {
-    const existingWelcome = await tx.reward.findFirst({
-      where: { customerId: input.customerId, ruleId: welcomeRule.id },
-      select: { id: true },
-    });
-    if (!existingWelcome) {
-      const reward = await tx.reward.create({
-        data: {
-          customerId: input.customerId,
-          ruleId: welcomeRule.id,
-          code: rewardCode("W"),
-          periodKey: `welcome-${input.customerId}`,
-          expiresAt: new Date(Date.now() + welcomeRule.validityDays * 24 * 60 * 60 * 1000),
-        },
-      });
-      welcomeRewardCode = reward.code;
-    }
-  }
-
   if (customer.totalVisits === 1) {
     if (settings.referralPoints > 0) {
       const referral = await tx.referral.findUnique({ where: { refereeId: input.customerId } });
@@ -154,6 +135,9 @@ export async function awardForOrder(
     }
   }
 
+  const halfway = Math.floor(settings.stampsRequired / 2);
+  const halfwayReached = halfway > 0 && stampsBalance === halfway;
+
   return {
     awarded: true,
     stampsEarned: 1,
@@ -161,8 +145,54 @@ export async function awardForOrder(
     stampsBalance,
     pointsBalance: customer.pointsBalance,
     stampRewardCode,
-    welcomeRewardCode,
+    welcomeRewardCode: null,
+    halfwayReached,
   };
+}
+
+export async function notifyStampHalfway(customerId: string, stampsBalance: number) {
+  const settings = await getLoyaltySettings();
+  const halfway = Math.floor(settings.stampsRequired / 2);
+  if (halfway <= 0 || stampsBalance !== halfway) return;
+
+  const customer = await prisma.customer.findUnique({
+    where: { id: customerId },
+    include: { consents: true },
+  });
+  if (!customer) return;
+
+  const firstName = customer.name.split(" ")[0] || "friend";
+  const remaining = Math.max(0, settings.stampsRequired - stampsBalance);
+  const payload = {
+    name: customer.name,
+    firstName,
+    locale: customer.locale,
+    stampsBalance,
+    stampsNeeded: remaining,
+    stampsRequired: settings.stampsRequired,
+  };
+  const whatsappConsent = customer.consents.some((consent) => consent.type === "MARKETING_WHATSAPP" && consent.granted);
+  if (whatsappConsent) {
+    await queueNotification({
+      customerId: customer.id,
+      recipient: customer.mobile,
+      channel: "WHATSAPP",
+      event: "loyalty.stamps_halfway",
+      payload: {
+        ...payload,
+        message: `${firstName}, you're halfway there! You have ${stampsBalance} stamps — ${remaining} more stamps needed to unlock your free reward. — LAAM`,
+      },
+    });
+  }
+  if (customer.email) {
+    await queueNotification({
+      customerId: customer.id,
+      recipient: customer.email,
+      channel: "EMAIL",
+      event: "loyalty.stamps_halfway",
+      payload,
+    });
+  }
 }
 
 export async function discountForReward(tx: Tx, rewardId: string, customerId: string, subtotal: number) {
@@ -170,6 +200,15 @@ export async function discountForReward(tx: Tx, rewardId: string, customerId: st
   if (!reward || reward.customerId !== customerId) throw new Error("Reward not found for this customer.");
   if (reward.status !== "AVAILABLE") throw new Error("This reward is no longer available.");
   if (reward.expiresAt.getTime() < Date.now()) throw new Error("This reward has expired.");
+  if (reward.rule.type === "WELCOME") {
+    const customer = await tx.customer.findUniqueOrThrow({
+      where: { id: customerId },
+      select: { totalVisits: true },
+    });
+    if (customer.totalVisits > 0) {
+      throw new Error("Welcome discount is only valid on your first order.");
+    }
+  }
 
   const config = (reward.rule.config ?? {}) as { discountPct?: number; freeProductSku?: string };
   let discount = 0;
@@ -302,12 +341,22 @@ export async function issueBirthdayRewards() {
   const now = new Date();
   const customers = await prisma.customer.findMany({
     where: { birthDate: { not: null }, isActive: true, deletedAt: null },
-    select: { id: true, birthDate: true },
+    select: {
+      id: true,
+      birthDate: true,
+      name: true,
+      email: true,
+      mobile: true,
+      locale: true,
+      stampsBalance: true,
+      consents: true,
+    },
   });
   const year = now.getFullYear();
   let issued = 0;
   const rule = await prisma.rewardRule.findUnique({ where: { key: "BIRTHDAY_15" } });
   if (!rule || !rule.isActive) return 0;
+  const settings = await getLoyaltySettings();
 
   for (const customer of customers) {
     if (!customer.birthDate) continue;
@@ -315,16 +364,52 @@ export async function issueBirthdayRewards() {
     const periodKey = `${year}-birthday`;
     const existing = await prisma.reward.findFirst({ where: { customerId: customer.id, ruleId: rule.id, periodKey } });
     if (existing) continue;
-    await prisma.reward.create({
+    const expiresAt = new Date(Date.now() + rule.validityDays * 24 * 60 * 60 * 1000);
+    const reward = await prisma.reward.create({
       data: {
         customerId: customer.id,
         ruleId: rule.id,
         code: rewardCode("B"),
         periodKey,
-        expiresAt: new Date(Date.now() + rule.validityDays * 24 * 60 * 60 * 1000),
+        expiresAt,
       },
     });
     issued++;
+
+    const firstName = customer.name.split(" ")[0] || "friend";
+    const remaining = Math.max(0, settings.stampsRequired - customer.stampsBalance);
+    const payload = {
+      name: customer.name,
+      firstName,
+      locale: customer.locale,
+      rewardCode: reward.code,
+      stampsBalance: customer.stampsBalance,
+      stampsNeeded: remaining,
+      stampsRequired: settings.stampsRequired,
+      expiresAt: expiresAt.toISOString(),
+    };
+    const whatsappConsent = customer.consents.some((consent) => consent.type === "MARKETING_WHATSAPP" && consent.granted);
+    if (whatsappConsent) {
+      await queueNotification({
+        customerId: customer.id,
+        recipient: customer.mobile,
+        channel: "WHATSAPP",
+        event: "loyalty.birthday",
+        payload: {
+          ...payload,
+          message: `Happy birthday, ${firstName}! Join us for your birthday treat — code ${reward.code}. You have ${customer.stampsBalance}/${settings.stampsRequired} stamps, ${remaining} more to complete your card. — LAAM`,
+        },
+      });
+    }
+    if (customer.email) {
+      await queueNotification({
+        customerId: customer.id,
+        recipient: customer.email,
+        channel: "EMAIL",
+        event: "loyalty.birthday",
+        payload,
+      });
+    }
   }
   return issued;
 }

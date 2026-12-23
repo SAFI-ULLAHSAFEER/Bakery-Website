@@ -553,6 +553,102 @@ export function notificationEmail(event: string, payload: Record<string, unknown
     };
   }
 
+  if (event === "loyalty.stamps_halfway") {
+    const firstName = String(payload.firstName ?? payload.name ?? "").split(" ")[0] || (locale === "fr" ? "ami" : locale === "ar" ? "صديقنا" : "friend");
+    const stampsBalance = Number(payload.stampsBalance ?? 0);
+    const stampsNeeded = Number(payload.stampsNeeded ?? 0);
+    const stampsRequired = Number(payload.stampsRequired ?? 10);
+    const portalUrl = `${base}/${locale}/portal`;
+    const copy = {
+      en: {
+        subject: `You're halfway there, ${firstName}!`,
+        title: "Halfway to your free reward",
+        hi: `Hi ${firstName},`,
+        intro: `You now have ${stampsBalance} stamps — just ${stampsNeeded} more stamps needed to complete your stamp card and unlock your free reward.`,
+        cta: "See my stamp card",
+        note: "Keep collecting — every visit brings you one stamp closer.",
+      },
+      fr: {
+        subject: `Vous êtes à mi-chemin, ${firstName} !`,
+        title: "À mi-chemin de votre récompense",
+        hi: `Bonjour ${firstName},`,
+        intro: `Vous avez maintenant ${stampsBalance} tampons — encore ${stampsNeeded} tampons pour compléter votre carte et débloquer votre récompense offerte.`,
+        cta: "Voir ma carte de fidélité",
+        note: "Continuez à collectionner — chaque visite vous rapproche d'un tampon.",
+      },
+      ar: {
+        subject: `أنت في منتصف الطريق، ${firstName}!`,
+        title: "في منتصف الطريق إلى مكافأتك",
+        hi: `مرحباً ${firstName}،`,
+        intro: `لديك الآن ${stampsBalance} أختام — باقي ${stampsNeeded} أختام فقط لإكمال بطاقتك والحصول على مكافأتك المجانية.`,
+        cta: "عرض بطاقة الولاء",
+        note: "واصل الجمع — كل زيارة تقربك ختمًا واحدًا.",
+      },
+    }[locale as "en" | "fr" | "ar"];
+    return {
+      subject: copy.subject,
+      text: [copy.hi, copy.intro, `${copy.cta}: ${portalUrl}`, copy.note].join("\n"),
+      html: emailShell(
+        copy.title,
+        `${paragraph(copy.hi)}
+         ${paragraph(copy.intro)}
+         ${detailRow("Stamps", `${stampsBalance} / ${stampsRequired}`)}
+         ${button(portalUrl, copy.cta)}
+         <p style="margin:16px 0 0;font-size:13px;color:${BRAND.muted};">${escapeHtml(copy.note)}</p>`,
+        { dir: locale === "ar" ? "rtl" : undefined, footerNote: "This email was sent automatically from the LAAM website." },
+      ),
+    };
+  }
+
+  if (event === "loyalty.birthday") {
+    const firstName = String(payload.firstName ?? payload.name ?? "").split(" ")[0] || (locale === "fr" ? "ami" : locale === "ar" ? "صديقنا" : "friend");
+    const rewardCode = typeof payload.rewardCode === "string" ? payload.rewardCode : "";
+    const stampsBalance = Number(payload.stampsBalance ?? 0);
+    const stampsNeeded = Number(payload.stampsNeeded ?? 0);
+    const stampsRequired = Number(payload.stampsRequired ?? 10);
+    const portalUrl = `${base}/${locale}/portal`;
+    const copy = {
+      en: {
+        subject: `Happy birthday, ${firstName} — join us for a treat!`,
+        title: "Join us for your birthday",
+        hi: `Happy birthday, ${firstName}!`,
+        intro: `Come celebrate with us — your birthday treat is ready${rewardCode ? ` with code ${rewardCode}` : ""}. You have ${stampsBalance}/${stampsRequired} stamps, just ${stampsNeeded} more to complete your stamp card and enjoy even more benefits.`,
+        cta: "Open my birthday treat",
+        note: "Your birthday reward is valid for a limited time — we would love to see you.",
+      },
+      fr: {
+        subject: `Joyeux anniversaire, ${firstName} — venez célébrer !`,
+        title: "Célébrez votre anniversaire chez nous",
+        hi: `Joyeux anniversaire, ${firstName} !`,
+        intro: `Venez célébrer avec nous — votre cadeau d'anniversaire est prêt${rewardCode ? ` avec le code ${rewardCode}` : ""}. Vous avez ${stampsBalance}/${stampsRequired} tampons, encore ${stampsNeeded} pour compléter votre carte et profiter de plus d'avantages.`,
+        cta: "Ouvrir mon cadeau d'anniversaire",
+        note: "Votre cadeau d'anniversaire est valable pour une durée limitée — au plaisir de vous voir.",
+      },
+      ar: {
+        subject: `عيد ميلاد سعيد، ${firstName} — شاركنا الاحتفال!`,
+        title: "احتفل معنا بعيد ميلادك",
+        hi: `عيد ميلاد سعيد، ${firstName}!`,
+        intro: `تعال واحتفل معنا — هدية عيد ميلادك جاهزة${rewardCode ? ` بالرمز ${rewardCode}` : ""}. لديك ${stampsBalance}/${stampsRequired} أختام، باقي ${stampsNeeded} فقط لإكمال بطاقتك والاستمتاع بمزايا أكثر.`,
+        cta: "افتح هدية عيد ميلادي",
+        note: "هدية عيد ميلادك صالحة لفترة محدودة — نتشرف بزيارتك.",
+      },
+    }[locale as "en" | "fr" | "ar"];
+    return {
+      subject: copy.subject,
+      text: [copy.hi, copy.intro, `${copy.cta}: ${portalUrl}`, copy.note].join("\n"),
+      html: emailShell(
+        copy.title,
+        `${paragraph(copy.hi)}
+         ${paragraph(copy.intro)}
+         ${rewardCode ? codeBox(rewardCode, "Birthday treat code") : ""}
+         ${detailRow("Stamp card", `${stampsBalance} / ${stampsRequired}`)}
+         ${button(portalUrl, copy.cta)}
+         <p style="margin:16px 0 0;font-size:13px;color:${BRAND.muted};">${escapeHtml(copy.note)}</p>`,
+        { dir: locale === "ar" ? "rtl" : undefined, footerNote: "This email was sent automatically from the LAAM website." },
+      ),
+    };
+  }
+
   if (event === "campaign.send") {
     const name = typeof payload.name === "string" && payload.name.trim() ? payload.name.trim() : "News from LAAM";
     const body = typeof payload.message === "string" ? payload.message : "";

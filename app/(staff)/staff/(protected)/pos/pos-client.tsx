@@ -25,6 +25,7 @@ import {
   type PosLookupState,
 } from "@/app/actions/pos";
 import { formatMoney } from "@/lib/money";
+import { SafeImage } from "@/components/site/safe-image";
 import { buttonClass } from "@/components/ui/button";
 import { Field, FormMessage, Input, Select, Textarea } from "@/components/ui/field";
 import { Badge } from "@/components/ui/badge";
@@ -325,11 +326,16 @@ export function PosClient({
                 key={product.id}
                 type="button"
                 onClick={() => addProduct(product)}
-                className="rounded-xl border border-ink/10 bg-white/70 p-3 text-start transition hover:border-saffron hover:shadow-md"
+                className="overflow-hidden rounded-xl border border-ink/10 bg-white/70 text-start transition hover:border-saffron hover:shadow-md"
               >
-                <p className="text-[9px] font-bold uppercase tracking-[0.16em] text-ink/60">{product.category}</p>
-                <p className="mt-1 line-clamp-2 text-sm font-semibold leading-tight">{product.name}</p>
-                <p className="mt-2 text-sm font-bold text-pomegranate">{formatMoney(product.price)}</p>
+                <span className="relative block aspect-[4/3] w-full overflow-hidden bg-cream">
+                  <SafeImage src={product.image} alt={product.name} sizes="(max-width: 640px) 50vw, 220px" className="transition-transform duration-300 hover:scale-105" />
+                </span>
+                <span className="block p-3">
+                  <span className="block text-[9px] font-bold uppercase tracking-[0.16em] text-ink/60">{product.category}</span>
+                  <span className="mt-1 line-clamp-2 block text-sm font-semibold leading-tight">{product.name}</span>
+                  <span className="mt-2 block text-sm font-bold text-pomegranate">{formatMoney(product.price)}</span>
+                </span>
               </button>
             ))}
           </div>
@@ -353,6 +359,9 @@ export function PosClient({
             {cart.length ? (
               cart.map((line) => (
                 <div key={line.product.id} className="flex items-center gap-2 rounded-xl bg-cream/70 p-2">
+                  <span className="relative block h-10 w-10 shrink-0 overflow-hidden rounded-lg bg-cream">
+                    <SafeImage src={line.product.image} alt={line.product.name} sizes="40px" fallbackLabel={line.product.name} />
+                  </span>
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-xs font-semibold">{line.product.name}</p>
                     <p className="text-[11px] text-ink/60">{formatMoney(line.product.price)}</p>

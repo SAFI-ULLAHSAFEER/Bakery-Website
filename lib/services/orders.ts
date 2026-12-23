@@ -336,6 +336,7 @@ async function persistOrder(input: {
       pointsBalance: 0,
       stampRewardCode: null as string | null,
       welcomeRewardCode: null as string | null,
+      halfwayReached: false,
     };
     if (paid && input.customerId) {
       award = await awardForOrder(tx, {
@@ -409,6 +410,7 @@ async function persistOrder(input: {
         pointsBalance: outcome.pointsBalance,
         stampRewardCode: outcome.stampRewardCode,
         welcomeRewardCode: outcome.welcomeRewardCode,
+        halfwayReached: result.award.halfwayReached,
       },
       guestName: input.customerNameSnapshot ?? null,
       guestEmail: input.customerEmail ?? null,

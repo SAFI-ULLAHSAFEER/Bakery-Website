@@ -6,6 +6,7 @@ import { getCurrentCustomer } from "@/lib/auth/session";
 import { getDictionary, isLocale } from "@/lib/i18n";
 import { Logo } from "@/components/site/logo";
 import { LanguageSwitcher } from "@/components/site/language-switcher";
+import { WhatsAppWidget } from "@/components/site/whatsapp-widget";
 import { logoutCustomerAction } from "@/app/actions/auth";
 import { buttonClass } from "@/components/ui/button";
 
@@ -71,6 +72,7 @@ export default async function PortalLayout({
         </aside>
         <main id="main-content" className="min-w-0">{children}</main>
       </div>
+      <WhatsAppWidget locale={locale} />
     </div>
   );
 }

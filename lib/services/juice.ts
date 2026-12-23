@@ -159,6 +159,7 @@ export async function finalizeJuicePayment(input: {
           pointsBalance: result.award.pointsBalance,
           stampRewardCode: result.award.stampRewardCode,
           welcomeRewardCode: result.award.welcomeRewardCode,
+          halfwayReached: result.award.halfwayReached,
         },
         channel: order.channel,
         items: order.items.map((item) => ({ name: item.nameSnapshot, quantity: item.quantity })),

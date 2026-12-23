@@ -33,8 +33,8 @@ export function RegisterForm({
         <Field label={dict.mobile} htmlFor="mobile" hint={dict.mobileHint}>
           <Input id="mobile" name="mobile" type="tel" autoComplete="tel" required placeholder="5712 3456" />
         </Field>
-        <Field label={dict.email} htmlFor="email">
-          <Input id="email" name="email" type="email" autoComplete="email" required placeholder="you@example.com" />
+        <Field label={dict.emailOptional} htmlFor="email">
+          <Input id="email" name="email" type="email" autoComplete="email" placeholder="you@example.com" />
         </Field>
       </div>
       <Field label={dict.password} htmlFor="password" hint={dict.passwordHint}>

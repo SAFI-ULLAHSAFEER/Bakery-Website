@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { ArrowRight, Gift, QrCode, Sparkles, Star, TrendingUp } from "lucide-react";
+import { ArrowRight, Cake, Gift, QrCode, Share2, Sparkles, Star, TrendingUp } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { getCurrentCustomer } from "@/lib/auth/session";
 import { getDictionary, fill, isLocale } from "@/lib/i18n";
@@ -40,6 +40,7 @@ export default async function PortalHomePage({ params }: { params: Promise<{ loc
   ]);
 
   const stampsToGo = Math.max(0, settings.stampsRequired - customer.stampsBalance);
+  const birthdayReward = rewards.find((reward) => reward.rule.type === "BIRTHDAY");
   const reasonLabels: Record<string, string> = {
     PURCHASE: dict.portal.reasonPurchase,
     STAMP_REDEEM: dict.portal.reasonReward,
@@ -74,6 +75,37 @@ export default async function PortalHomePage({ params }: { params: Promise<{ loc
           ))}
         </ol>
       </div>
+
+      {birthdayReward ? (
+        <div className="portal-birthday relative overflow-hidden rounded-[2rem] border border-saffron/50 bg-gradient-to-br from-saffron/25 via-cream to-pomegranate/10 p-6 sm:p-8">
+          <span aria-hidden className="portal-birthday-glow" />
+          <div className="relative flex flex-wrap items-start justify-between gap-4">
+            <div className="flex items-start gap-3">
+              <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-pomegranate text-cream shadow-lg">
+                <Cake className="h-6 w-6" />
+              </span>
+              <div>
+                <p className="font-display text-2xl font-semibold text-navy">
+                  {fill(dict.portal.birthdayTitle, { name: customer.name.split(" ")[0] })}
+                </p>
+                <p className="mt-1 max-w-lg text-sm text-navy/75">
+                  {fill(dict.portal.birthdayText, {
+                    pct: String(settings.birthdayDiscountPct),
+                    code: birthdayReward.code,
+                  })}
+                </p>
+              </div>
+            </div>
+            <Badge tone="gold">{birthdayReward.code}</Badge>
+          </div>
+          <div className="relative mt-6">
+            <StampRow stamps={customer.stampsBalance} total={settings.stampsRequired} size="md" />
+            <p className="mt-3 text-xs font-semibold text-navy/70">
+              {fill(dict.portal.birthdayStamps, { count: String(stampsToGo) })}
+            </p>
+          </div>
+        </div>
+      ) : null}
 
       <div className="grid gap-4 sm:grid-cols-3">
         <div className="rounded-2xl border border-ink/10 bg-white/70 p-5">
@@ -113,6 +145,27 @@ export default async function PortalHomePage({ params }: { params: Promise<{ loc
           <StampRow stamps={customer.stampsBalance} size="lg" />
         </div>
         <p className="mt-4 text-xs text-cream/70">{dict.loyalty.expiryNote}</p>
+      </div>
+
+      <div className="rounded-2xl border border-ink/10 bg-white/70 p-5">
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div className="flex items-start gap-3">
+            <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-olive/15 text-olive">
+              <Share2 className="h-5 w-5" />
+            </span>
+            <div>
+              <h2 className="font-display text-lg font-semibold">{dict.portal.referralTitle}</h2>
+              <p className="mt-1 max-w-md text-sm text-ink/65">
+                {fill(dict.portal.referralText, { points: String(settings.referralPoints) })}
+              </p>
+            </div>
+          </div>
+          <div className="rounded-2xl border border-dashed border-olive/40 bg-olive/5 px-4 py-3 text-center">
+            <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-olive">{dict.portal.referralCode}</p>
+            <p className="mt-1 font-mono text-lg font-bold tracking-wider text-ink">{customer.referralCode}</p>
+          </div>
+        </div>
+        <p className="mt-3 text-xs text-ink/55">{dict.portal.referralShare}</p>
       </div>
 
       <div className="grid gap-5 lg:grid-cols-2">

@@ -3,7 +3,7 @@
 import { prisma } from "@/lib/prisma";
 import { getCurrentCustomer } from "@/lib/auth/session";
 import { verifyOrderClaimToken } from "@/lib/services/claims";
-import { awardForOrder } from "@/lib/services/loyalty";
+import { awardForOrder, notifyStampHalfway } from "@/lib/services/loyalty";
 import { rateLimit, requestIp, tooManyMessage } from "@/lib/rate-limit";
 
 export type ClaimState = {
@@ -58,6 +58,10 @@ export async function claimOrderAction(_prev: ClaimState, formData: FormData): P
 
       return result;
     });
+
+    if (award.halfwayReached && award.stampsBalance !== null) {
+      await notifyStampHalfway(customer.id, award.stampsBalance);
+    }
 
     return {
       success: true,
