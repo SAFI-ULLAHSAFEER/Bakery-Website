@@ -139,29 +139,6 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
               <HeroMedallion />
             </div>
           </div>
-
-          {/* Orbiting dish medallions */}
-          <div
-            aria-hidden
-            data-orbit-layer
-            className="hero-orbit-layer pointer-events-none absolute inset-0"
-            data-depth="40"
-            data-depth-rot="5"
-            data-scroll-out="0.36"
-          >
-            <div className="orbit-a absolute start-[4%] top-[12%] hidden h-24 w-24 overflow-hidden rounded-full border-2 border-laam-sand/85 bg-navy shadow-[0_20px_40px_-18px_rgba(6,10,22,0.9)] md:block lg:h-28 lg:w-28">
-              <SafeImage src="/brand/products/chicken-shawarma.webp" alt="" sizes="112px" />
-            </div>
-            <div className="orbit-b absolute end-[5%] top-[18%] hidden h-20 w-20 overflow-hidden rounded-full border-2 border-laam-sand/85 bg-navy shadow-[0_20px_40px_-18px_rgba(6,10,22,0.9)] md:block lg:h-24 lg:w-24">
-              <SafeImage src="/brand/products/falafel-wrap.webp" alt="" sizes="96px" />
-            </div>
-            <div className="orbit-c absolute bottom-[10%] start-[10%] hidden h-20 w-20 overflow-hidden rounded-full border-2 border-laam-sand/80 bg-navy shadow-[0_20px_40px_-18px_rgba(6,10,22,0.9)] md:block lg:h-24 lg:w-24">
-              <SafeImage src="/brand/products/khubz-yemeni.webp" alt="" sizes="96px" />
-            </div>
-            <div className="orbit-d absolute bottom-[12%] end-[8%] hidden h-24 w-24 overflow-hidden rounded-full border-2 border-laam-sand/80 bg-navy shadow-[0_20px_40px_-18px_rgba(6,10,22,0.9)] md:block lg:h-28 lg:w-28">
-              <SafeImage src="/brand/products/karak-tea.webp" alt="" sizes="112px" />
-            </div>
-          </div>
         </div>
 
         {/* Bottom hero row */}
