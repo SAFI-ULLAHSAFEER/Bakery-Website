@@ -6,6 +6,7 @@ import { prisma } from "@/lib/prisma";
 import { getDictionary, isLocale, fill } from "@/lib/i18n";
 import { formatMoney } from "@/lib/money";
 import { FALLBACK_REWARD_RULES, getFallbackCoupons } from "@/lib/menu-fallback";
+import { WELCOME_VALIDITY_DAYS } from "@/lib/security/welcome";
 
 export const dynamic = "force-dynamic";
 
@@ -126,7 +127,7 @@ export default async function OffersPage({ params }: { params: Promise<{ locale:
                 <div>
                   <p className="text-sm font-semibold text-laam-cream">{ruleNameLabels[rule.key] ?? rule.name}</p>
                   <p className="mt-1 text-xs leading-relaxed text-laam-cream/65">
-                    {ruleTypeLabels[rule.type] ?? rule.type} · {fill(dict.offers.validDays, { count: rule.validityDays })}
+                    {ruleTypeLabels[rule.type] ?? rule.type} · {fill(dict.offers.validDays, { count: rule.type === "WELCOME" ? Math.min(rule.validityDays, WELCOME_VALIDITY_DAYS) : rule.validityDays })}
                   </p>
                 </div>
               </div>

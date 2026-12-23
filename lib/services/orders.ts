@@ -7,6 +7,9 @@ import { juiceLive, refundJuiceOrder } from "@/lib/providers/juice";
 import { startJuicePayment, cancelJuiceOrder } from "@/lib/services/juice";
 import { orderNo as makeOrderNo } from "@/lib/services/ids";
 import { round2 } from "@/lib/money";
+import { ONE_OFFER_MESSAGE, WELCOME_RULE_KEY, welcomeActiveCutoff, welcomeExpired } from "@/lib/security/welcome";
+
+const WELCOME_COUPON_CODE = "WELCOME10";
 
 export type CartItemInput = { productId: string; quantity: number };
 
@@ -81,9 +84,24 @@ export async function quoteOrder(input: {
   const deliveryFee = round2(input.deliveryFee ?? 0);
 
   return prisma.$transaction(async (tx) => {
+    const hasCoupon = Boolean(input.couponCode?.trim());
+    const hasReward = Boolean(input.rewardId);
+    if (hasCoupon && hasReward) {
+      return {
+        subtotal,
+        couponDiscount: 0,
+        rewardDiscount: 0,
+        discountTotal: 0,
+        deliveryFee,
+        total: round2(subtotal + deliveryFee),
+        couponError: ONE_OFFER_MESSAGE,
+        rewardError: ONE_OFFER_MESSAGE,
+      };
+    }
+
     let couponDiscount = 0;
     let couponError: string | null = null;
-    if (input.couponCode?.trim()) {
+    if (hasCoupon && input.couponCode?.trim()) {
       try {
         const evaluated = await evaluateCoupon(tx, {
           code: input.couponCode,
@@ -98,7 +116,7 @@ export async function quoteOrder(input: {
 
     let rewardDiscount = 0;
     let rewardError: string | null = null;
-    if (input.rewardId) {
+    if (hasReward && input.rewardId) {
       if (!input.customerId) {
         rewardError = "Select a customer before applying a loyalty reward.";
       } else {
@@ -127,22 +145,67 @@ export async function quoteOrder(input: {
 
 async function evaluateCoupon(
   tx: Prisma.TransactionClient,
-  input: { code: string; subtotal: number; customerId?: string | null }
+  input: { code: string; subtotal: number; customerId?: string | null; allowGuest?: boolean }
 ) {
   const code = input.code.trim().toUpperCase();
+  const isWelcome = code === WELCOME_COUPON_CODE;
+  if (!input.customerId && !input.allowGuest) throw new Error("Sign in to your account to use a coupon code.");
+  if (isWelcome && !input.customerId) throw new Error("Sign in to your account to use this welcome offer.");
+
   const coupon = await tx.coupon.findUnique({ where: { code } });
   if (!coupon || !coupon.isActive) throw new Error("Coupon code is not valid.");
   const now = new Date();
   if (coupon.validFrom > now || coupon.validTo < now) throw new Error("This coupon has expired.");
   if (input.subtotal < Number(coupon.minSpend)) throw new Error(`Minimum spend for this coupon is Rs ${Number(coupon.minSpend)}.`);
   if (coupon.maxUses !== null && coupon.usedCount >= coupon.maxUses) throw new Error("This coupon has reached its usage limit.");
-  if (coupon.maxUsesPerCustomer !== null && input.customerId) {
+
+  const perCustomer = coupon.maxUsesPerCustomer ?? 1;
+  if (input.customerId) {
     const used = await tx.couponUsage.count({ where: { couponId: coupon.id, customerId: input.customerId } });
-    if (used >= coupon.maxUsesPerCustomer) throw new Error("You have already used this coupon.");
+    if (used >= perCustomer) throw new Error("You have already used this coupon.");
   }
+
+  let welcomeRewardId: string | null = null;
+  if (isWelcome) {
+    if (!input.customerId) throw new Error("Sign in to your account to use this welcome offer.");
+    const customer = await tx.customer.findUnique({
+      where: { id: input.customerId },
+      select: { totalVisits: true },
+    });
+    if (!customer) throw new Error("Sign in to your account to use this welcome offer.");
+    if (customer.totalVisits > 0) throw new Error("Welcome discount is only valid on your first order.");
+    const prior = await tx.redemption.findFirst({
+      where: {
+        customerId: input.customerId,
+        revertedAt: null,
+        reward: { rule: { type: "WELCOME" } },
+      },
+      select: { id: true },
+    });
+    if (prior) throw new Error("Welcome discount can only be used once.");
+    const welcomeRule = await tx.rewardRule.findUnique({ where: { key: WELCOME_RULE_KEY } });
+    if (!welcomeRule?.isActive) throw new Error("This coupon code is not valid.");
+    const reward = await tx.reward.findFirst({
+      where: {
+        customerId: input.customerId,
+        ruleId: welcomeRule.id,
+        status: "AVAILABLE",
+        redeemedAt: null,
+        expiresAt: { gt: now },
+        issuedAt: { gte: welcomeActiveCutoff(now.getTime()) },
+      },
+      orderBy: { issuedAt: "asc" },
+      select: { id: true, issuedAt: true, expiresAt: true },
+    });
+    if (!reward || welcomeExpired(reward.issuedAt, reward.expiresAt, now.getTime())) {
+      throw new Error("Your welcome discount has expired or is not available.");
+    }
+    welcomeRewardId = reward.id;
+  }
+
   const discount =
     coupon.type === "PERCENT" ? round2((input.subtotal * Number(coupon.value)) / 100) : round2(Number(coupon.value));
-  return { coupon, discount: Math.min(discount, input.subtotal) };
+  return { coupon, discount: Math.min(discount, input.subtotal), perCustomer, welcomeRewardId };
 }
 
 async function persistOrder(input: {
@@ -208,6 +271,7 @@ async function persistOrder(input: {
     };
   }
 
+  if (input.couponCode?.trim() && input.rewardId) throw new Error(ONE_OFFER_MESSAGE);
   const priced = await priceItems(input.items);
   const subtotal = round2(priced.reduce((sum, item) => sum + item.lineTotal, 0));
   const deliveryFee = round2(input.deliveryFee ?? 0);
@@ -225,20 +289,25 @@ async function persistOrder(input: {
     let couponId: string | null = null;
     let couponCode: string | null = null;
     let maxUsesPerCustomer: number | null = null;
+    let welcomeRewardId: string | null = null;
     if (input.couponCode?.trim()) {
+      if (input.rewardId) throw new Error(ONE_OFFER_MESSAGE);
       const evaluated = await evaluateCoupon(tx, {
         code: input.couponCode,
         subtotal,
         customerId: input.customerId,
+        allowGuest: input.channel === "POS",
       });
       couponDiscount = evaluated.discount;
       couponId = evaluated.coupon.id;
       couponCode = evaluated.coupon.code;
-      maxUsesPerCustomer = evaluated.coupon.maxUsesPerCustomer;
+      maxUsesPerCustomer = evaluated.perCustomer;
+      welcomeRewardId = evaluated.welcomeRewardId;
     }
 
     let rewardDiscount = 0;
     if (input.rewardId) {
+      if (input.couponCode?.trim()) throw new Error(ONE_OFFER_MESSAGE);
       if (!input.customerId) throw new Error("Select a customer before applying a loyalty reward.");
       const preview = await discountForReward(tx, input.rewardId, input.customerId, subtotal - couponDiscount);
       rewardDiscount = preview.discount;
@@ -313,6 +382,32 @@ async function persistOrder(input: {
       if (updated.maxUses !== null && updated.usedCount > updated.maxUses) {
         throw new Error("This coupon has reached its usage limit.");
       }
+    }
+
+    if (welcomeRewardId && input.customerId) {
+      const now = new Date();
+      const claimed = await tx.reward.updateMany({
+        where: {
+          id: welcomeRewardId,
+          customerId: input.customerId,
+          status: "AVAILABLE",
+          redeemedAt: null,
+          expiresAt: { gt: now },
+          issuedAt: { gte: welcomeActiveCutoff(now.getTime()) },
+        },
+        data: { status: "REDEEMED", redeemedAt: now, sourceOrderId: order.id },
+      });
+      if (claimed.count === 0) throw new Error("Your welcome discount has expired or was already used.");
+      await tx.redemption.create({
+        data: {
+          rewardId: welcomeRewardId,
+          orderId: order.id,
+          branchId: input.branchId,
+          customerId: input.customerId,
+          staffId: input.staffId ?? null,
+          discountAmount: couponDiscount,
+        },
+      });
     }
 
     let redeemedRewardCode: string | null = null;

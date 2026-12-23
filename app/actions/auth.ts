@@ -14,11 +14,11 @@ import {
   readStaffSession,
 } from "@/lib/auth/session";
 import { publicId, referralCode } from "@/lib/services/ids";
-import { getLoyaltySettings } from "@/lib/settings";
 import { normalizeMobile } from "@/lib/mobile";
 import { isLocale } from "@/lib/i18n";
 import { queueNotification } from "@/lib/providers";
 import { rateLimit, requestIp, tooManyMessage } from "@/lib/rate-limit";
+import { issueWelcomeReward, readWelcomeSignals } from "@/lib/security/welcome-guard";
 import { isStrongPassword, WEAK_PASSWORD_MESSAGE } from "@/lib/auth/password";
 import { verifyTotp } from "@/lib/auth/totp";
 import {
@@ -64,6 +64,16 @@ export async function registerAction(_prev: AuthState, formData: FormData): Prom
   const limit = await rateLimit(`register:${ip}`, { limit: 20, windowMs: 60 * 60 * 1000, lockMs: 60 * 60 * 1000 });
   if (!limit.ok) return { error: tooManyMessage(limit.retryAfter) };
 
+  const deviceFp = field(formData, "deviceFp");
+  const signals = await readWelcomeSignals({ deviceFingerprint: deviceFp, ip });
+  const deviceKey = signals.fingerprintHash ?? signals.deviceHash ?? ip;
+  const deviceLimit = await rateLimit(`register:device:${deviceKey}`, {
+    limit: 3,
+    windowMs: 24 * 60 * 60 * 1000,
+    lockMs: 24 * 60 * 60 * 1000,
+  });
+  if (!deviceLimit.ok) return { error: tooManyMessage(deviceLimit.retryAfter) };
+
   if (!mobile) return { error: "Enter a valid Mauritian mobile number (8 digits)." };
   if (!name || name.length < 2) return { error: "Enter your full name." };
   if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { error: "Enter a valid email address." };
@@ -88,7 +98,6 @@ export async function registerAction(_prev: AuthState, formData: FormData): Prom
   }
 
   const passwordHash = await bcrypt.hash(password, 10);
-  const settings = await getLoyaltySettings();
   const referredBy = referral
     ? await prisma.customer.findUnique({ where: { referralCode: referral } })
     : null;
@@ -128,19 +137,6 @@ export async function registerAction(_prev: AuthState, formData: FormData): Prom
       });
     }
 
-    const welcomeRule = await tx.rewardRule.findUnique({ where: { key: "WELCOME_10" } });
-    if (welcomeRule?.isActive) {
-      await tx.reward.create({
-        data: {
-          customerId: created.id,
-          ruleId: welcomeRule.id,
-          code: `SBA-W-${crypto.randomUUID().slice(0, 6).toUpperCase()}`,
-          periodKey: `welcome-${created.id}`,
-          expiresAt: new Date(Date.now() + (welcomeRule.validityDays || settings.rewardValidityDays) * 24 * 60 * 60 * 1000),
-        },
-      });
-    }
-
     return created;
   }).catch((error) => {
     if (typeof error === "object" && error && "code" in error && (error as { code?: string }).code === "P2002") {
@@ -151,17 +147,14 @@ export async function registerAction(_prev: AuthState, formData: FormData): Prom
 
   if (!customer) return { error: "That email or mobile number is already registered. Please sign in." };
 
+  const welcome = await issueWelcomeReward(customer.id, signals);
   if (customer.email) {
-    const welcomeReward = await prisma.reward.findFirst({
-      where: { customerId: customer.id, periodKey: `welcome-${customer.id}` },
-      select: { code: true },
-    });
     await queueNotification({
       customerId: customer.id,
       recipient: customer.email,
       channel: "EMAIL",
       event: "account.welcome",
-      payload: { name: customer.name, locale, rewardCode: welcomeReward?.code ?? null },
+      payload: { name: customer.name, locale, rewardCode: welcome.code },
     });
   }
 

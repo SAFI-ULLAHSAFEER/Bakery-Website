@@ -5,6 +5,7 @@ import { DEFAULT_LOYALTY_SETTINGS, getLoyaltySettings, type LoyaltySettings } fr
 import { round2 } from "@/lib/money";
 import { queueNotification, type OutboxChannel } from "@/lib/providers";
 import { rewardCode } from "@/lib/services/ids";
+import { WELCOME_RULE_KEY, welcomeActiveCutoff, welcomeExpired } from "@/lib/security/welcome";
 
 type Tx = Prisma.TransactionClient;
 
@@ -110,6 +111,16 @@ export async function awardForOrder(
   }
 
   if (customer.totalVisits === 1) {
+    const welcomeRule = await tx.rewardRule.findUnique({ where: { key: WELCOME_RULE_KEY } });
+    if (welcomeRule) {
+      await tx.reward.updateMany({
+        where: { customerId: input.customerId, ruleId: welcomeRule.id, status: "AVAILABLE" },
+        data: { status: "EXPIRED" },
+      });
+    }
+  }
+
+  if (customer.totalVisits === 1) {
     if (settings.referralPoints > 0) {
       const referral = await tx.referral.findUnique({ where: { refereeId: input.customerId } });
       if (referral && referral.status === "PENDING") {
@@ -198,9 +209,10 @@ export async function notifyStampHalfway(customerId: string, stampsBalance: numb
 export async function discountForReward(tx: Tx, rewardId: string, customerId: string, subtotal: number) {
   const reward = await tx.reward.findUnique({ where: { id: rewardId }, include: { rule: true } });
   if (!reward || reward.customerId !== customerId) throw new Error("Reward not found for this customer.");
-  if (reward.status !== "AVAILABLE") throw new Error("This reward is no longer available.");
-  if (reward.expiresAt.getTime() < Date.now()) throw new Error("This reward has expired.");
+  if (reward.status !== "AVAILABLE" || reward.redeemedAt) throw new Error("This reward is no longer available.");
+  if (reward.expiresAt.getTime() <= Date.now()) throw new Error("This reward has expired.");
   if (reward.rule.type === "WELCOME") {
+    if (welcomeExpired(reward.issuedAt, reward.expiresAt)) throw new Error("This welcome reward has expired.");
     const customer = await tx.customer.findUniqueOrThrow({
       where: { id: customerId },
       select: { totalVisits: true },
@@ -208,6 +220,15 @@ export async function discountForReward(tx: Tx, rewardId: string, customerId: st
     if (customer.totalVisits > 0) {
       throw new Error("Welcome discount is only valid on your first order.");
     }
+    const usedWelcome = await tx.redemption.findFirst({
+      where: {
+        customerId,
+        revertedAt: null,
+        reward: { rule: { type: "WELCOME" } },
+      },
+      select: { id: true },
+    });
+    if (usedWelcome) throw new Error("Welcome discount can only be used once.");
   }
 
   const config = (reward.rule.config ?? {}) as { discountPct?: number; freeProductSku?: string };
@@ -226,9 +247,16 @@ export async function redeemReward(
 ) {
   const { reward, discount } = await discountForReward(tx, input.rewardId, input.customerId, input.subtotal);
   const claimed = await tx.reward.updateMany({
-    where: { id: reward.id, status: "AVAILABLE" },
-    data: { status: "REDEEMED", redeemedAt: new Date() },
+    where: {
+      id: reward.id,
+      customerId: input.customerId,
+      status: "AVAILABLE",
+      redeemedAt: null,
+      expiresAt: { gt: new Date() },
+    },
+    data: { status: "REDEEMED", redeemedAt: new Date(), sourceOrderId: input.orderId },
   });
+
   if (claimed.count === 0) throw new Error("This reward is no longer available.");
   await tx.redemption.create({
     data: {
@@ -292,11 +320,22 @@ export async function adjustLoyalty(input: {
 }
 
 export async function expireLapsedRewards() {
-  const result = await prisma.reward.updateMany({
-    where: { status: "AVAILABLE", expiresAt: { lt: new Date() } },
-    data: { status: "EXPIRED" },
-  });
-  return result.count;
+  const now = new Date();
+  const [lapsed, oldWelcome] = await Promise.all([
+    prisma.reward.updateMany({
+      where: { status: "AVAILABLE", expiresAt: { lt: now } },
+      data: { status: "EXPIRED" },
+    }),
+    prisma.reward.updateMany({
+      where: {
+        status: "AVAILABLE",
+        issuedAt: { lt: welcomeActiveCutoff(now.getTime()) },
+        rule: { type: "WELCOME" },
+      },
+      data: { status: "EXPIRED" },
+    }),
+  ]);
+  return lapsed.count + oldWelcome.count;
 }
 
 export async function expirePointsLots() {

@@ -259,7 +259,7 @@ export const FALLBACK_REWARD_RULES: FallbackRewardRule[] = [
     key: "WELCOME_10",
     name: "Welcome 10% Off",
     type: "WELCOME",
-    validityDays: 30,
+    validityDays: 7,
     isActive: true,
   },
   {

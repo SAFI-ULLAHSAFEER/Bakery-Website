@@ -21,7 +21,7 @@ export default async function AdminSettingsPage() {
     ["stampsRequired", "Stamps for free reward", "Reward issues automatically when the balance reaches this."],
     ["pointsPerVisit", "Points per visit", "Amount-independent points awarded per paid order."],
     ["rewardValidityDays", "Reward validity (days)", "Default 90 days."],
-    ["welcomeDiscountPct", "Welcome discount (%)", "Issued on the customer's first order."],
+    ["welcomeDiscountPct", "Welcome discount (%)", "Issued once at signup; valid 7 days and first order only."],
     ["birthdayDiscountPct", "Birthday discount (%)", "Issued by the daily birthday cron."],
     ["referralPoints", "Referral bonus points", "Awarded when a referred friend's first order is paid."],
     ["pointsExpiryDays", "Points expiry (days)", "Applied to new points lots."],

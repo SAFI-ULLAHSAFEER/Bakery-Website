@@ -1,10 +1,11 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useEffect, useState } from "react";
 import { ChevronDown } from "lucide-react";
 import { registerAction, type AuthState } from "@/app/actions/auth";
 import { Field, FormMessage, Input } from "@/components/ui/field";
 import { SubmitButton } from "@/components/ui/submit-button";
+import { getDeviceFingerprint } from "@/lib/device-fingerprint";
 import type { Dictionary } from "@/lib/i18n";
 
 export function RegisterForm({
@@ -20,10 +21,22 @@ export function RegisterForm({
 }) {
   const [state, formAction, pending] = useActionState<AuthState, FormData>(registerAction, {});
   const [password, setPassword] = useState("");
+  const [deviceFp, setDeviceFp] = useState("");
+
+  useEffect(() => {
+    let active = true;
+    getDeviceFingerprint().then((value) => {
+      if (active && value) setDeviceFp(value);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   return (
     <form action={formAction} className="space-y-3.5">
       <input type="hidden" name="locale" value={locale} />
+      <input type="hidden" name="deviceFp" value={deviceFp} />
       {next ? <input type="hidden" name="next" value={next} /> : null}
       <FormMessage error={state.error} />
       <Field label={dict.name} htmlFor="name">

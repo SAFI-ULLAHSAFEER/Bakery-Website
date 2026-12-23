@@ -10,6 +10,7 @@ import { buildOrderClaimPath } from "@/lib/services/claims";
 import { normalizeMobile } from "@/lib/mobile";
 import { round2 } from "@/lib/money";
 import type { PaymentProvider } from "@prisma/client";
+import { welcomeActiveCutoff } from "@/lib/security/welcome";
 
 export type PosCustomer = {
   id: string;
@@ -52,7 +53,11 @@ async function customerPayload(customerId: string): Promise<PosCustomer | null> 
     where: { id: customerId },
     include: {
       rewards: {
-        where: { status: "AVAILABLE", expiresAt: { gt: new Date() } },
+        where: {
+          status: "AVAILABLE",
+          expiresAt: { gt: new Date() },
+          OR: [{ rule: { type: { not: "WELCOME" } } }, { issuedAt: { gte: welcomeActiveCutoff() } }],
+        },
         include: { rule: true },
         orderBy: { expiresAt: "asc" },
       },

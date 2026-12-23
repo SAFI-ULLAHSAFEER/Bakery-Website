@@ -10,6 +10,7 @@ import { formatDate } from "@/lib/dates";
 import { StampRow } from "@/components/site/stamp-row";
 import { Badge } from "@/components/ui/badge";
 import { ButtonLink } from "@/components/ui/button";
+import { welcomeActiveCutoff } from "@/lib/security/welcome";
 
 export const dynamic = "force-dynamic";
 
@@ -23,7 +24,12 @@ export default async function PortalHomePage({ params }: { params: Promise<{ loc
 
   const [rewards, orders, recentStamps] = await Promise.all([
     prisma.reward.findMany({
-      where: { customerId: customer.id, status: "AVAILABLE", expiresAt: { gt: new Date() } },
+      where: {
+        customerId: customer.id,
+        status: "AVAILABLE",
+        expiresAt: { gt: new Date() },
+        OR: [{ rule: { type: { not: "WELCOME" } } }, { issuedAt: { gte: welcomeActiveCutoff() } }],
+      },
       include: { rule: true },
       orderBy: { expiresAt: "asc" },
     }),

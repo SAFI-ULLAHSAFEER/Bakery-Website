@@ -6,6 +6,7 @@ import { getCurrentCustomer } from "@/lib/auth/session";
 import { getDictionary, isLocale } from "@/lib/i18n";
 import { formatDate } from "@/lib/dates";
 import { Badge } from "@/components/ui/badge";
+import { welcomeExpired } from "@/lib/security/welcome";
 
 export const dynamic = "force-dynamic";
 
@@ -37,7 +38,10 @@ export default async function RewardsPage({ params }: { params: Promise<{ locale
       {rewards.length ? (
         <div className="grid gap-4 sm:grid-cols-2">
           {rewards.map((reward) => {
-            const expired = reward.status === "EXPIRED" || reward.expiresAt < new Date();
+            const expired =
+              reward.status === "EXPIRED" ||
+              reward.expiresAt < new Date() ||
+              (reward.rule.type === "WELCOME" && welcomeExpired(reward.issuedAt, reward.expiresAt));
             return (
               <div
                 key={reward.id}

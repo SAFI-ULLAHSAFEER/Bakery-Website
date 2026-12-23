@@ -16,7 +16,12 @@ export async function GET(request: Request) {
   const reminders = await sendExpiryReminders();
   const campaigns = await sendDueCampaigns();
   const staleJuiceOrders = await cancelStaleJuiceOrders();
-  await prisma.rateLimit.deleteMany({ where: { updatedAt: { lt: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000) } } });
+  await prisma.rateLimit.deleteMany({
+    where: {
+      updatedAt: { lt: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000) },
+      NOT: { key: { startsWith: "welcome:claim:" } },
+    },
+  });
   return NextResponse.json({
     ok: true,
     expiredRewards: rewards,

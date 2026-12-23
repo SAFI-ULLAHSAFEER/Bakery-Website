@@ -6,6 +6,7 @@ import { can } from "@/lib/auth/rbac";
 import { formatDate, formatDateTime } from "@/lib/dates";
 import { Badge, StatusBadge } from "@/components/ui/badge";
 import { toggleRewardRuleAction } from "@/app/actions/admin";
+import { WELCOME_VALIDITY_DAYS } from "@/lib/security/welcome";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Rewards · Admin" };
@@ -44,7 +45,9 @@ export default async function AdminRewardsPage() {
               </div>
               <Badge tone={rule.isActive ? "olive" : "outline"}>{rule.isActive ? "active" : "off"}</Badge>
             </div>
-            <p className="mt-2 text-xs text-ink/65">{rule.type.replaceAll("_", " ")} · valid {rule.validityDays} days</p>
+            <p className="mt-2 text-xs text-ink/65">
+              {rule.type.replaceAll("_", " ")} · valid {rule.type === "WELCOME" ? Math.min(rule.validityDays, WELCOME_VALIDITY_DAYS) : rule.validityDays} days
+            </p>
             <pre className="mt-2 overflow-x-auto rounded-lg bg-cream/70 p-2 text-[11px] leading-relaxed text-ink/60">
               {JSON.stringify(rule.config)}
             </pre>

@@ -228,7 +228,7 @@ async function main() {
   });
 
   const rules = {
-    welcome: await prisma.rewardRule.create({ data: { key: "WELCOME_10", name: "Welcome 10% Discount", type: RewardType.WELCOME, config: { discountPct: 10 }, validityDays: 90 } }),
+    welcome: await prisma.rewardRule.create({ data: { key: "WELCOME_10", name: "Welcome 10% Discount", type: RewardType.WELCOME, config: { discountPct: 10 }, validityDays: 7 } }),
     stamps: await prisma.rewardRule.create({ data: { key: "STAMP_10", name: "10 Stamps — Free Bread", type: RewardType.STAMP_CARD, config: { stampsRequired: 10, freeProductSku: "BRD-CLS" }, validityDays: 90 } }),
     birthday: await prisma.rewardRule.create({ data: { key: "BIRTHDAY_15", name: "Birthday 15% Treat", type: RewardType.BIRTHDAY, config: { discountPct: 15 }, validityDays: 30 } }),
     referral: await prisma.rewardRule.create({ data: { key: "REFERRAL_100", name: "Referral — 100 Points", type: RewardType.REFERRAL, config: { points: 100 }, validityDays: 90 } }),
@@ -484,7 +484,7 @@ async function main() {
   }
 
   const couponData = [
-    { code: "WELCOME10", type: CouponType.PERCENT, value: 10, minSpend: 150, maxUses: 500, validTo: future(120) },
+    { code: "WELCOME10", type: CouponType.PERCENT, value: 10, minSpend: 150, maxUses: 500, maxUsesPerCustomer: 1, validTo: future(120) },
     { code: "SHAWARMA50", type: CouponType.FIXED, value: 50, minSpend: 300, maxUses: 200, validTo: future(45) },
     { code: "WEEKEND15", type: CouponType.PERCENT, value: 15, minSpend: 500, maxUses: 300, validTo: future(30) },
   ];
