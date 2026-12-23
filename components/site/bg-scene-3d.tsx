@@ -17,6 +17,9 @@
 import { useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
 import type * as THREE_TYPES from "three";
+import { ProductScene3D } from "@/components/site/product-scene-3d";
+
+const PRODUCT_DETAIL_PATH = /^\/(en|fr|ar)\/menu\/[^/]+\/?$/;
 
 function makeWrapTexture(THREE: typeof THREE_TYPES) {
   const c = document.createElement("canvas");
@@ -42,10 +45,12 @@ function makeWrapTexture(THREE: typeof THREE_TYPES) {
 export function BgScene3D() {
   const ref = useRef<HTMLCanvasElement>(null);
   const pathname = usePathname();
+  const isProductPage = PRODUCT_DETAIL_PATH.test(pathname ?? "");
 
   useEffect(() => {
     const canvas = ref.current;
     if (!canvas) return;
+    if (isProductPage) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
     let disposed = false;
@@ -232,7 +237,9 @@ export function BgScene3D() {
       window.cancelAnimationFrame(raf);
       cleanup();
     };
-  }, [pathname]);
+  }, [pathname, isProductPage]);
+
+  if (isProductPage) return <ProductScene3D />;
 
   return (
     <canvas
