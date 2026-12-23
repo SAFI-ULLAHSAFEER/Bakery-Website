@@ -7,7 +7,7 @@ import { can } from "@/lib/auth/rbac";
 import { formatDateTime } from "@/lib/dates";
 import { StatusBadge } from "@/components/ui/badge";
 import { Field, Input, Select, Textarea } from "@/components/ui/field";
-import { deleteCampaignAction, saveCampaignAction, sendCampaignAction } from "@/app/actions/admin";
+import { deleteCampaignAction, saveCampaignAction, sendCampaignAction, toggleCampaignPopupAction } from "@/app/actions/admin";
 import { ActionForm } from "@/components/admin/action-form";
 
 export const dynamic = "force-dynamic";
@@ -42,7 +42,6 @@ export default async function AdminCampaignsPage({
       deletedAt: null,
       isActive: true,
       email: { not: null },
-      consents: { some: { type: "MARKETING_EMAIL", granted: true } },
     },
   });
 
@@ -69,7 +68,14 @@ export default async function AdminCampaignsPage({
                     {campaign.recurrence === "WEEKLY" ? " · weekly Mon & Fri" : ""}
                   </p>
                 </div>
-                <StatusBadge status={campaign.status} />
+                <div className="flex flex-wrap items-center gap-2">
+                  {campaign.showOnSite ? (
+                    <span className="rounded-full bg-laam-sand/25 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.12em] text-ink/70">
+                      Website popup
+                    </span>
+                  ) : null}
+                  <StatusBadge status={campaign.status} />
+                </div>
               </div>
               <p className="mt-2 rounded-xl bg-cream/70 p-3 text-xs leading-relaxed text-ink/70">{campaign.message}</p>
               <div className="mt-2 flex flex-wrap items-center justify-between gap-3 text-[11px] text-ink/60">
@@ -91,6 +97,15 @@ export default async function AdminCampaignsPage({
                       Edit
                     </Link>
                   ) : null}
+                  <ActionForm
+                    action={toggleCampaignPopupAction}
+                    submitLabel={campaign.showOnSite ? "Popup off" : "Popup on"}
+                    size="sm"
+                    variant="outline"
+                    className="w-auto"
+                  >
+                    <input type="hidden" name="campaignId" value={campaign.id} />
+                  </ActionForm>
                   <ActionForm
                     action={deleteCampaignAction}
                     submitLabel="Delete"
@@ -137,8 +152,8 @@ export default async function AdminCampaignsPage({
               htmlFor="channel"
               hint={
                 emailAudience
-                  ? `Email audience: ${emailAudience} opted-in customer${emailAudience === 1 ? "" : "s"}.`
-                  : "No customers have opted in to email yet."
+                  ? `Email audience: all ${emailAudience} customer${emailAudience === 1 ? "" : "s"} with an email address.`
+                  : "No customers have an email address yet."
               }
             >
               <Select id="channel" name="channel" defaultValue={editing?.channel ?? "WHATSAPP"}>
@@ -169,6 +184,13 @@ export default async function AdminCampaignsPage({
               <Input id="scheduledAt" name="scheduledAt" type="datetime-local" defaultValue={toLocalInput(editing?.scheduledAt ?? null)} />
             </Field>
           </div>
+          <label className="flex items-start gap-2 rounded-xl border border-ink/10 bg-cream/50 px-3 py-2.5 text-xs text-ink/75">
+            <input type="checkbox" name="showOnSite" defaultChecked={editing?.showOnSite ?? false} className="mt-0.5" />
+            <span>
+              <span className="block font-semibold text-ink">Show as popup on website</span>
+              Visitors on the public site see this message as a popup until they dismiss it.
+            </span>
+          </label>
         </div>
       </ActionForm>
     </div>

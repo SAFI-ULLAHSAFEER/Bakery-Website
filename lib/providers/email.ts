@@ -559,11 +559,11 @@ export function notificationEmail(event: string, payload: Record<string, unknown
     const bodyHtml = body.split(/\n{2,}/).map(paragraph).join("");
     return {
       subject: name,
-      text: `${body}\n\nOrder online: ${base}/${locale}/menu\n\nYou are receiving this because you opted in to LAAM offers.`,
+      text: `${body}\n\nOrder online: ${base}/${locale}/menu\n\nYou are receiving this because you have a LAAM account. Reply to this email to unsubscribe.`,
       html: emailShell(
         name,
         `${bodyHtml}${button(`${base}/${locale}/menu`, "Order online")}`,
-        { dir: locale === "ar" ? "rtl" : undefined, footerNote: "You are receiving this email because you opted in to LAAM offers. Reply to this email to unsubscribe." },
+        { dir: locale === "ar" ? "rtl" : undefined, footerNote: "You are receiving this email because you have a LAAM account. Reply to this email to unsubscribe." },
       ),
     };
   }

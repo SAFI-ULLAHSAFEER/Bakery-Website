@@ -25,13 +25,14 @@ export async function dispatchCampaign(campaign: Campaign) {
     where: {
       deletedAt: null,
       isActive: true,
+      ...(campaign.channel === "EMAIL" ? { email: { not: null } } : {}),
       ...(campaign.audience === "INACTIVE_60"
         ? { OR: [{ lastVisitAt: null }, { lastVisitAt: { lt: inactiveCutoff } }] }
         : {}),
       ...(campaign.audience === "BIRTHDAY_MONTH" ? { birthDate: { not: null } } : {}),
     },
     include: { consents: true },
-    take: 300,
+    take: 1000,
   });
 
   const audience =
@@ -42,19 +43,28 @@ export async function dispatchCampaign(campaign: Campaign) {
       : customers;
 
   const consentType = consentFor[campaign.channel];
-  let sent = 0;
-  for (const customer of audience) {
+  const recipients = audience.filter((customer) => {
+    if (campaign.channel === "EMAIL") return Boolean(customer.email && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(customer.email));
     const consent = customer.consents.find((c) => c.type === consentType);
-    if (campaign.channel !== "EMAIL" && !consent?.granted) continue;
-    if (campaign.channel === "EMAIL" && (!consent?.granted || !customer.email)) continue;
-    await queueNotification({
-      customerId: customer.id,
-      recipient: campaign.channel === "EMAIL" ? customer.email : customer.mobile,
-      channel: campaign.channel,
-      event: "campaign.send",
-      payload: { campaignId: campaign.id, name: campaign.name, message: campaign.message },
-    });
-    sent++;
+    return Boolean(consent?.granted);
+  });
+
+  let sent = 0;
+  const BATCH_SIZE = 5;
+  for (let index = 0; index < recipients.length; index += BATCH_SIZE) {
+    const batch = recipients.slice(index, index + BATCH_SIZE);
+    const results = await Promise.all(
+      batch.map((customer) =>
+        queueNotification({
+          customerId: customer.id,
+          recipient: campaign.channel === "EMAIL" ? customer.email : customer.mobile,
+          channel: campaign.channel,
+          event: "campaign.send",
+          payload: { campaignId: campaign.id, name: campaign.name, message: campaign.message, locale: customer.locale },
+        })
+      )
+    );
+    sent += results.filter((result) => result?.status === "SENT").length;
   }
 
   await prisma.campaign.update({
