@@ -3,8 +3,9 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { X, ArrowUpRight, ShoppingBag } from "lucide-react";
+import { X, ArrowUpRight, ShoppingBag, PackageSearch } from "lucide-react";
 import { CART_EVENT, cartCount, readCart } from "@/lib/cart-client";
+import { readTrackedOrder, subscribeTrackedOrder, type TrackedOrder } from "@/lib/tracking-client";
 import type { Dictionary, Locale } from "@/lib/i18n";
 
 export function SiteHeader({
@@ -18,6 +19,13 @@ export function SiteHeader({
 }) {
   const [count, setCount] = useState(0);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [tracked, setTracked] = useState<TrackedOrder | null>(null);
+
+  useEffect(() => {
+    const sync = () => setTracked(readTrackedOrder());
+    sync();
+    return subscribeTrackedOrder(sync);
+  }, []);
 
   useEffect(() => {
     const update = () => setCount(cartCount(readCart()));
@@ -95,6 +103,19 @@ export function SiteHeader({
 
         {/* ── Right: cart + order CTA + mobile menu ── */}
         <div className="pointer-events-auto flex items-center gap-2">
+          {tracked && (
+            <Link
+              href={tracked.trackPath}
+              aria-label={`${dict.nav.track} ${tracked.orderNo}`}
+              title={`${dict.nav.track} · ${tracked.orderNo}`}
+              className="inline-flex h-10 items-center gap-1.5 rounded-full border border-laam-sand/70 bg-navy px-3 text-laam-cream shadow-[0_12px_28px_-14px_rgba(8,12,24,0.7)] transition hover:bg-navy-light sm:h-11"
+            >
+              <PackageSearch className="h-4 w-4" />
+              <span className="hidden font-poster text-[12px] font-bold uppercase tracking-[0.08em] lg:inline">
+                {dict.nav.track}
+              </span>
+            </Link>
+          )}
           {count > 0 && (
             <Link
               data-cart-target
@@ -188,6 +209,16 @@ export function SiteHeader({
                   </Link>
                 ))}
                 <div className="my-1 border-t border-laam-sand/20" />
+                {tracked && (
+                  <Link
+                    href={tracked.trackPath}
+                    onClick={() => setMenuOpen(false)}
+                    className="flex items-center justify-between rounded-xl border border-laam-sand/40 px-4 py-3 font-poster text-[14px] font-bold uppercase tracking-[0.06em] text-laam-cream/90 transition hover:bg-laam-sand/15"
+                  >
+                    <span>{dict.nav.track}</span>
+                    <span className="font-mono text-[11px] text-laam-sand/80">{tracked.orderNo}</span>
+                  </Link>
+                )}
                 {customerName ? (
                   <Link
                     href={`/${locale}/loyalty`}

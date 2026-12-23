@@ -8,6 +8,8 @@ import { Minus, Plus, ShoppingBag, Trash2 } from "lucide-react";
 import { placeOrderAction, type CheckoutState } from "@/app/actions/checkout";
 import { cartTotal, clearCart, readCart, removeFromCart, setQuantity, type CartItem, CART_EVENT } from "@/lib/cart-client";
 import { scrollToTop } from "@/lib/lenis-store";
+import { saveTrackedOrder } from "@/lib/tracking-client";
+import { TrackedOrderBanner } from "@/components/site/tracked-order-banner";
 import { formatMoney } from "@/lib/money";
 import { buttonClass } from "@/components/ui/button";
 import { SubmitButton } from "@/components/ui/submit-button";
@@ -136,7 +138,7 @@ export function OrderClient({
     stepDetails: string; stepDetailsHint: string; stepConfirm: string; stepConfirmHint: string;
     collection: string; signIn: string; loyaltyLabel: string; stampShort: string; pointsShort: string;
     decrease: string; increase: string; remove: string; addressPlaceholder: string;
-    notesPlaceholder: string; couponNote: string; track: string; redirecting: string; continueToPayment: string;
+    notesPlaceholder: string; couponNote: string; track: string; previousOrder: string; redirecting: string; continueToPayment: string;
   };
   customer: { id: string; name: string; mobile: string; stampsBalance: number; pointsBalance: number } | null;
   rewards: RewardOption[];
@@ -166,6 +168,7 @@ export function OrderClient({
   useEffect(() => {
     if (!state.outcome) return;
     clearCart();
+    saveTrackedOrder({ orderNo: state.outcome.orderNo, trackPath: state.outcome.trackPath });
     scrollToTop();
     if (state.outcome.paymentUrl) window.location.assign(state.outcome.paymentUrl);
   }, [state.outcome]);
@@ -260,19 +263,23 @@ export function OrderClient({
 
   if (!items.length) {
     return (
-      <div className="mx-auto max-w-md rounded-[2rem] border border-laam-sand/25 bg-navy-deep/70 p-10 text-center">
-        <ShoppingBag className="mx-auto h-10 w-10 text-laam-sand" />
-        <h1 className="mt-4 font-poster text-4xl font-extrabold uppercase text-laam-cream">{dict.cartTitle}</h1>
-        <p className="mt-2 text-sm text-laam-cream/70">{dict.cartEmpty}</p>
-        <Link href={`/${locale}/menu`} className={buttonClass("primary", "md", "mt-6")}>
-          {dict.browseMenu}
-        </Link>
+      <div className="space-y-5">
+        <TrackedOrderBanner label={dict.previousOrder} ctaLabel={dict.track} />
+        <div className="mx-auto max-w-md rounded-[2rem] border border-laam-sand/25 bg-navy-deep/70 p-10 text-center">
+          <ShoppingBag className="mx-auto h-10 w-10 text-laam-sand" />
+          <h1 className="mt-4 font-poster text-4xl font-extrabold uppercase text-laam-cream">{dict.cartTitle}</h1>
+          <p className="mt-2 text-sm text-laam-cream/70">{dict.cartEmpty}</p>
+          <Link href={`/${locale}/menu`} className={buttonClass("primary", "md", "mt-6")}>
+            {dict.browseMenu}
+          </Link>
+        </div>
       </div>
     );
   }
 
   return (
     <div className="space-y-6">
+      <TrackedOrderBanner label={dict.previousOrder} ctaLabel={dict.track} />
       <div className="rounded-2xl bg-laam-cream p-2.5 text-navy">
         <StepGuide
           steps={[

@@ -1,9 +1,11 @@
+import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { getCurrentCustomer } from "@/lib/auth/session";
 import { getDictionary, isLocale } from "@/lib/i18n";
 import { formatDate, formatDateTime } from "@/lib/dates";
 import { formatMoney } from "@/lib/money";
+import { buildOrderTrackPath } from "@/lib/services/tracking";
 import { Badge } from "@/components/ui/badge";
 
 export const dynamic = "force-dynamic";
@@ -53,6 +55,14 @@ export default async function PortalOrdersPage({ params }: { params: Promise<{ l
               <p className="mt-3 truncate text-xs text-ink/65">
                 {order.items.map((item) => `${item.quantity}× ${item.nameSnapshot}`).join(" · ")}
               </p>
+              <div className="mt-3 flex justify-end">
+                <Link
+                  href={buildOrderTrackPath(order.id, locale)}
+                  className="inline-flex items-center gap-1 rounded-full border border-ink/15 bg-white px-3 py-1.5 text-xs font-bold uppercase tracking-[0.08em] text-ink transition hover:border-pomegranate hover:text-pomegranate"
+                >
+                  {dict.portal.trackOrder} →
+                </Link>
+              </div>
             </div>
           ))}
         </div>

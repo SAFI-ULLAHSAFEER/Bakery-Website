@@ -7,6 +7,7 @@ import { getDictionary, isLocale } from "@/lib/i18n";
 import { formatMoney } from "@/lib/money";
 import { verifyOrderTrackToken } from "@/lib/services/tracking";
 import { TrackAutoRefresh } from "./track-auto-refresh";
+import { TrackRemember } from "@/components/site/track-remember";
 
 export const dynamic = "force-dynamic";
 
@@ -93,6 +94,10 @@ export default async function TrackPage({
 
   return (
     <section className="min-h-screen bg-navy px-4 py-10 lg:py-14">
+      <TrackRemember
+        orderNo={order.orderNo}
+        trackPath={`/${locale}/track?o=${encodeURIComponent(o!)}&t=${encodeURIComponent(t!)}`}
+      />
       <div className="mx-auto max-w-xl">
 
         {/* Back link */}
