@@ -45,7 +45,7 @@ const DUMMY_HASH = "$2b$10$eNo29dEOUByjoiZjS0I3Eu.NsYpmwvsNv.t6NB/.NHurL4jJVM7OW
 const registerSchema = z.object({
   name: z.string().min(2),
   password: z.string().refine(isStrongPassword, WEAK_PASSWORD_MESSAGE),
-  email: z.string().email().optional(),
+  email: z.string().trim().email(),
 });
 
 export async function registerAction(_prev: AuthState, formData: FormData): Promise<AuthState> {
@@ -65,15 +65,27 @@ export async function registerAction(_prev: AuthState, formData: FormData): Prom
   if (!limit.ok) return { error: tooManyMessage(limit.retryAfter) };
 
   if (!mobile) return { error: "Enter a valid Mauritian mobile number (8 digits)." };
+  if (!name || name.length < 2) return { error: "Enter your full name." };
+  if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { error: "Enter a valid email address." };
   if (!consentTerms) return { error: "Please accept the terms and privacy policy." };
 
-  const parsed = registerSchema.safeParse({ name, password, email: email || undefined });
+  const parsed = registerSchema.safeParse({ name, password, email });
   if (!parsed.success) {
-    return { error: `Please check your details — name is required. ${WEAK_PASSWORD_MESSAGE}` };
+    return { error: WEAK_PASSWORD_MESSAGE };
   }
 
-  const existing = await prisma.customer.findUnique({ where: { mobile } });
-  if (existing) return { error: "An account with this mobile already exists. Please sign in." };
+  const existing = await prisma.customer.findFirst({
+    where: { OR: [{ mobile }, { email }] },
+    select: { mobile: true },
+  });
+  if (existing) {
+    return {
+      error:
+        existing.mobile === mobile
+          ? "An account with this mobile already exists. Please sign in."
+          : "An account with this email already exists. Please sign in.",
+    };
+  }
 
   const passwordHash = await bcrypt.hash(password, 10);
   const settings = await getLoyaltySettings();
