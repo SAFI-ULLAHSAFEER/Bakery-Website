@@ -12,7 +12,7 @@ import { getLoyaltySettings } from "@/lib/settings";
 import { emailConfigured } from "@/lib/providers/email";
 import { queueNotification } from "@/lib/providers";
 import { isStrongPassword, WEAK_PASSWORD_MESSAGE } from "@/lib/auth/password";
-import type { CampaignChannel, CouponType, CampaignRecurrence, Role } from "@prisma/client";
+import type { CampaignChannel, CampaignStatus, CouponType, CampaignRecurrence, Role } from "@prisma/client";
 
 export type AdminState = { error?: string; success?: string };
 
@@ -107,14 +107,37 @@ export async function saveCampaignAction(_prev: AdminState, formData: FormData):
     if (scheduledAt.getTime() <= Date.now()) return { error: "The send date must be in the future." };
   }
 
-  const status = recurrence === "WEEKLY" || scheduledAt ? "SCHEDULED" : "DRAFT";
-  await prisma.campaign.create({
-    data: { name, channel, templateKey: "custom", message, audience, createdById: staff.id, recurrence, scheduledAt, status },
-  });
+  const status: CampaignStatus = recurrence === "WEEKLY" || scheduledAt ? "SCHEDULED" : "DRAFT";
+  const campaignId = field(formData, "campaignId");
+  const data = { name, channel, templateKey: "custom", message, audience, recurrence, scheduledAt, status };
+
+  if (campaignId) {
+    const existing = await prisma.campaign.findUnique({ where: { id: campaignId } });
+    if (!existing) return { error: "Campaign not found." };
+    if (existing.status === "SENT" || existing.status === "CANCELLED") return { error: "Sent campaigns can no longer be edited." };
+    await prisma.campaign.update({ where: { id: campaignId }, data });
+    revalidatePath("/admin/campaigns");
+    if (recurrence === "WEEKLY") return { success: "Weekly campaign updated — fires automatically every Monday and Friday." };
+    if (scheduledAt) return { success: "Campaign updated and scheduled." };
+    return { success: "Campaign updated." };
+  }
+
+  await prisma.campaign.create({ data: { ...data, createdById: staff.id } });
   revalidatePath("/admin/campaigns");
   if (recurrence === "WEEKLY") return { success: "Weekly campaign scheduled — fires automatically every Monday and Friday." };
   if (scheduledAt) return { success: "Campaign scheduled." };
   return { success: "Campaign drafted." };
+}
+
+export async function deleteCampaignAction(_prev: AdminState, formData: FormData): Promise<AdminState> {
+  const { staff, error } = await requirePermission("campaigns.manage");
+  if (!staff) return { error: error ?? "Not permitted." };
+  const campaignId = field(formData, "campaignId");
+  const existing = await prisma.campaign.findUnique({ where: { id: campaignId } });
+  if (!existing) return { error: "Campaign not found." };
+  await prisma.campaign.delete({ where: { id: campaignId } });
+  revalidatePath("/admin/campaigns");
+  return { success: `Campaign "${existing.name}" deleted.` };
 }
 
 export async function sendCampaignAction(_prev: AdminState, formData: FormData): Promise<AdminState> {

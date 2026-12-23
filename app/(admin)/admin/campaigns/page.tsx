@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import type { Metadata } from "next";
 import { prisma } from "@/lib/prisma";
@@ -6,19 +7,35 @@ import { can } from "@/lib/auth/rbac";
 import { formatDateTime } from "@/lib/dates";
 import { StatusBadge } from "@/components/ui/badge";
 import { Field, Input, Select, Textarea } from "@/components/ui/field";
-import { saveCampaignAction, sendCampaignAction } from "@/app/actions/admin";
+import { deleteCampaignAction, saveCampaignAction, sendCampaignAction } from "@/app/actions/admin";
 import { ActionForm } from "@/components/admin/action-form";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
 export const metadata: Metadata = { title: "Campaigns · Admin" };
 
-export default async function AdminCampaignsPage() {
+function toLocalInput(date: Date | null) {
+  if (!date) return "";
+  return new Date(date.getTime() + 4 * 60 * 60 * 1000).toISOString().slice(0, 16);
+}
+
+export default async function AdminCampaignsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ edit?: string }>;
+}) {
   const staff = await getCurrentStaff();
   if (!staff) redirect("/staff/login");
   if (!can(staff, "campaigns.manage")) redirect("/admin");
 
+  const { edit } = await searchParams;
   const campaigns = await prisma.campaign.findMany({ orderBy: { createdAt: "desc" } });
+  const editing = edit
+    ? campaigns.find(
+        (campaign) =>
+          campaign.id === edit && (campaign.status === "DRAFT" || campaign.status === "SCHEDULED")
+      )
+    : undefined;
   const live = process.env.MESSAGING_MODE === "live";
   const emailAudience = await prisma.customer.count({
     where: {
@@ -55,7 +72,7 @@ export default async function AdminCampaignsPage() {
                 <StatusBadge status={campaign.status} />
               </div>
               <p className="mt-2 rounded-xl bg-cream/70 p-3 text-xs leading-relaxed text-ink/70">{campaign.message}</p>
-              <div className="mt-2 flex items-center justify-between gap-3 text-[11px] text-ink/60">
+              <div className="mt-2 flex flex-wrap items-center justify-between gap-3 text-[11px] text-ink/60">
                 <span>
                   {campaign.status === "SCHEDULED"
                     ? campaign.recurrence === "WEEKLY"
@@ -65,11 +82,31 @@ export default async function AdminCampaignsPage() {
                       ? `Sent ${formatDateTime(campaign.sentAt)} · ${campaign.sentCount} messages`
                       : "Draft — not sent"}
                 </span>
-                {campaign.status === "DRAFT" || campaign.status === "SCHEDULED" ? (
-                  <ActionForm action={sendCampaignAction} submitLabel="Send now" size="sm" className="min-w-28" confirm="Send this campaign to the audience?">
+                <div className="flex flex-wrap items-center gap-2">
+                  {campaign.status === "DRAFT" || campaign.status === "SCHEDULED" ? (
+                    <Link
+                      href={`/admin/campaigns?edit=${campaign.id}`}
+                      className="rounded-full border border-ink/15 px-3 py-1.5 text-xs font-semibold transition hover:bg-ink/5"
+                    >
+                      Edit
+                    </Link>
+                  ) : null}
+                  <ActionForm
+                    action={deleteCampaignAction}
+                    submitLabel="Delete"
+                    size="sm"
+                    variant="danger"
+                    className="w-auto"
+                    confirm={`Delete campaign "${campaign.name}"? This cannot be undone.`}
+                  >
                     <input type="hidden" name="campaignId" value={campaign.id} />
                   </ActionForm>
-                ) : null}
+                  {campaign.status === "DRAFT" || campaign.status === "SCHEDULED" ? (
+                    <ActionForm action={sendCampaignAction} submitLabel="Send now" size="sm" className="min-w-28" confirm="Send this campaign to the audience?">
+                      <input type="hidden" name="campaignId" value={campaign.id} />
+                    </ActionForm>
+                  ) : null}
+                </div>
               </div>
             </div>
           ))}
@@ -77,10 +114,23 @@ export default async function AdminCampaignsPage() {
         </div>
       </div>
 
-      <ActionForm action={saveCampaignAction} submitLabel="Save campaign" className="h-fit rounded-2xl border border-ink/10 bg-white/70 p-5">
-        <h2 className="font-display text-xl font-semibold">New campaign</h2>
+      <ActionForm
+        key={editing?.id ?? "new"}
+        action={saveCampaignAction}
+        submitLabel={editing ? "Update campaign" : "Save campaign"}
+        className="h-fit rounded-2xl border border-ink/10 bg-white/70 p-5"
+      >
+        <div className="flex items-center justify-between gap-2">
+          <h2 className="font-display text-xl font-semibold">{editing ? "Edit campaign" : "New campaign"}</h2>
+          {editing ? (
+            <Link href="/admin/campaigns" className="text-xs font-semibold text-pomegranate hover:underline">
+              Cancel
+            </Link>
+          ) : null}
+        </div>
+        {editing ? <input type="hidden" name="campaignId" value={editing.id} /> : null}
         <div className="mt-3 space-y-3">
-          <Field label="Name" htmlFor="name"><Input id="name" name="name" placeholder="Weekend shawarma promo" required /></Field>
+          <Field label="Name" htmlFor="name"><Input id="name" name="name" placeholder="Weekend shawarma promo" defaultValue={editing?.name ?? ""} required /></Field>
           <div className="grid grid-cols-2 gap-3">
             <Field
               label="Channel"
@@ -91,14 +141,14 @@ export default async function AdminCampaignsPage() {
                   : "No customers have opted in to email yet."
               }
             >
-              <Select id="channel" name="channel" defaultValue="WHATSAPP">
+              <Select id="channel" name="channel" defaultValue={editing?.channel ?? "WHATSAPP"}>
                 <option value="WHATSAPP">WhatsApp</option>
                 <option value="SMS">SMS</option>
                 <option value="EMAIL">Email</option>
               </Select>
             </Field>
             <Field label="Audience" htmlFor="audience">
-              <Select id="audience" name="audience" defaultValue="ALL">
+              <Select id="audience" name="audience" defaultValue={editing?.audience ?? "ALL"}>
                 <option value="ALL">All customers</option>
                 <option value="INACTIVE_60">Inactive 60 days</option>
                 <option value="BIRTHDAY_MONTH">Birthday month</option>
@@ -106,17 +156,17 @@ export default async function AdminCampaignsPage() {
             </Field>
           </div>
           <Field label="Message" htmlFor="message" hint="Use the customer's name in your copy.">
-            <Textarea id="message" name="message" placeholder="Hi! Fresh shawarma today — show this message for Rs 20 off." required />
+            <Textarea id="message" name="message" placeholder="Hi! Fresh shawarma today — show this message for Rs 20 off." defaultValue={editing?.message ?? ""} required />
           </Field>
           <div className="grid grid-cols-2 gap-3">
             <Field label="Schedule" htmlFor="recurrence" hint="Weekly sends automatically every Monday & Friday.">
-              <Select id="recurrence" name="recurrence" defaultValue="NONE">
+              <Select id="recurrence" name="recurrence" defaultValue={editing?.recurrence ?? "NONE"}>
                 <option value="NONE">One-time / draft</option>
                 <option value="WEEKLY">Weekly · Mon & Fri</option>
               </Select>
             </Field>
             <Field label="One-time send at" htmlFor="scheduledAt" hint="Optional — ignored for weekly.">
-              <Input id="scheduledAt" name="scheduledAt" type="datetime-local" />
+              <Input id="scheduledAt" name="scheduledAt" type="datetime-local" defaultValue={toLocalInput(editing?.scheduledAt ?? null)} />
             </Field>
           </div>
         </div>
