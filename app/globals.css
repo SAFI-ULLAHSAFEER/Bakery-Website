@@ -4458,6 +4458,16 @@ html[dir="rtl"] .laam-wa {
   box-shadow: 0 14px 30px -10px rgba(18, 138, 74, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.4);
   transition: transform 0.25s cubic-bezier(0.2, 0.9, 0.3, 1.4), box-shadow 0.25s ease;
 }
+.laam-wa-btn::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, 0.45) 48%, transparent 62%);
+  transform: translateX(-120%);
+  animation: waShine 4.2s ease-in-out infinite;
+  pointer-events: none;
+}
 .laam-wa-trigger:hover .laam-wa-btn,
 .laam-wa.is-open .laam-wa-btn {
   transform: scale(1.07) rotate(-4deg);
@@ -4510,6 +4520,11 @@ html[dir="rtl"] .laam-wa-badge {
   pointer-events: none;
   transform-origin: 50% 100%;
   filter: drop-shadow(0 12px 16px rgba(4, 8, 18, 0.4));
+  animation: waPeek 9s ease-in-out infinite;
+}
+.laam-wa.is-open .laam-wa-mascot {
+  animation: none;
+  transform: scale(1.06) translateY(-2px);
 }
 html[dir="rtl"] .laam-wa-mascot {
   right: auto;
@@ -4548,20 +4563,110 @@ html[dir="rtl"] .laam-wa-mascot {
 }
 .laam-wa-bubble {
   position: relative;
-  width: min(278px, calc(100vw - 40px));
-  padding: 14px 30px 15px 16px;
-  border-radius: 20px 20px 6px 20px;
-  background: #ffffff;
+  z-index: 2;
+  width: min(292px, calc(100vw - 40px));
+  padding: 14px 16px 14px;
+  border-radius: 22px 22px 8px 22px;
+  background: linear-gradient(180deg, #fffdf8 0%, #fff6e6 100%);
   color: #182a4e;
-  border: 1px solid rgba(24, 42, 78, 0.08);
-  box-shadow: 0 26px 54px -22px rgba(4, 8, 18, 0.7);
+  border: 2px solid rgba(216, 192, 160, 0.9);
+  box-shadow: 0 28px 60px -22px rgba(4, 8, 18, 0.78), inset 0 1px 0 #ffffff;
   animation: waPop 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.35);
   text-align: start;
 }
-html[dir="rtl"] .laam-wa-bubble {
-  padding: 14px 16px 15px 30px;
-  border-radius: 20px 20px 20px 6px;
+.laam-wa-bubble::after {
+  content: "";
+  position: absolute;
+  right: 34px;
+  bottom: -9px;
+  width: 16px;
+  height: 16px;
+  background: #fff6e6;
+  border-right: 2px solid rgba(216, 192, 160, 0.9);
+  border-bottom: 2px solid rgba(216, 192, 160, 0.9);
+  border-bottom-right-radius: 4px;
+  transform: rotate(45deg);
 }
+html[dir="rtl"] .laam-wa-bubble {
+  border-radius: 22px 22px 22px 8px;
+}
+html[dir="rtl"] .laam-wa-bubble::after {
+  right: auto;
+  left: 34px;
+}
+.laam-wa-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-inline-end: 22px;
+}
+.laam-wa-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 46px;
+  height: 46px;
+  border-radius: 9999px;
+  background: radial-gradient(circle at 30% 25%, #f8e8c8, #e9c688);
+  border: 2px solid #fff;
+  box-shadow: 0 6px 14px -6px rgba(201, 111, 67, 0.8);
+  overflow: hidden;
+}
+.laam-wa-avatar .laam-wa-mascot-svg {
+  width: 40px;
+  height: 46px;
+  margin-top: 9px;
+}
+.laam-wa-avatar .laam-wa-bob,
+.laam-wa-avatar .laam-wa-arm,
+.laam-wa-avatar .laam-wa-hat,
+.laam-wa-avatar .laam-wa-shadow,
+.laam-wa-avatar .laam-wa-sparkles {
+  animation: none;
+}
+.laam-wa-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 2px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #1b9b57;
+  letter-spacing: 0.01em;
+}
+.laam-wa-online-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 9999px;
+  background: #25d366;
+  box-shadow: 0 0 0 0 rgba(37, 211, 102, 0.65);
+  animation: waPulseDot 1.6s ease-out infinite;
+}
+.laam-wa-fast {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 9px;
+  font-size: 10.5px;
+  font-weight: 600;
+  color: #7b6a52;
+}
+.laam-wa-typing {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+.laam-wa-typing i {
+  display: block;
+  width: 4px;
+  height: 4px;
+  border-radius: 9999px;
+  background: #c96f43;
+  animation: waTyping 1.2s ease-in-out infinite;
+}
+.laam-wa-typing i:nth-child(2) { animation-delay: 0.15s; }
+.laam-wa-typing i:nth-child(3) { animation-delay: 0.3s; }
 .laam-wa-close {
   position: absolute;
   top: 8px;
@@ -4586,24 +4691,14 @@ html[dir="rtl"] .laam-wa-close {
   right: auto;
   left: 8px;
 }
-.laam-wa-bubble-dot {
-  display: inline-block;
-  width: 8px;
-  height: 8px;
-  margin-inline-end: 6px;
-  border-radius: 9999px;
-  background: #25d366;
-  box-shadow: 0 0 0 0 rgba(37, 211, 102, 0.6);
-  animation: waBadge 1.8s ease-out infinite;
-}
 .laam-wa-title {
-  display: inline;
   font-size: 15px;
   font-weight: 800;
   letter-spacing: -0.01em;
+  line-height: 1.2;
 }
 .laam-wa-text {
-  margin-top: 5px;
+  margin-top: 9px;
   font-size: 12.5px;
   line-height: 1.45;
   color: #4b5a77;
@@ -4613,6 +4708,8 @@ html[dir="rtl"] .laam-wa-close {
   align-items: center;
   gap: 7px;
   margin-top: 11px;
+  width: 100%;
+  justify-content: center;
   padding: 8px 15px;
   border-radius: 9999px;
   background: linear-gradient(135deg, #31d97c, #16a34a);
@@ -4665,6 +4762,23 @@ html[dir="rtl"] .laam-wa-close {
   0%, 100% { opacity: 0.35; transform: scale(0.85) rotate(0deg); }
   50% { opacity: 1; transform: scale(1.1) rotate(12deg); }
 }
+@keyframes waPulseDot {
+  0% { box-shadow: 0 0 0 0 rgba(37, 211, 102, 0.65); }
+  80%, 100% { box-shadow: 0 0 0 7px rgba(37, 211, 102, 0); }
+}
+@keyframes waTyping {
+  0%, 60%, 100% { transform: translateY(0); opacity: 0.45; }
+  30% { transform: translateY(-3px); opacity: 1; }
+}
+@keyframes waShine {
+  0%, 55% { transform: translateX(-120%); }
+  85%, 100% { transform: translateX(120%); }
+}
+@keyframes waPeek {
+  0%, 86%, 100% { transform: scale(1) translateY(0) rotate(0deg); }
+  90% { transform: scale(1.08) translateY(-6px) rotate(-3deg); }
+  95% { transform: scale(1.04) translateY(-2px) rotate(2deg); }
+}
 @media (max-width: 480px) {
   .laam-wa { right: 12px; bottom: 14px; }
   html[dir="rtl"] .laam-wa { left: 12px; }
@@ -4681,7 +4795,10 @@ html[dir="rtl"] .laam-wa-close {
   .laam-wa-eyes,
   .laam-wa-sparkles,
   .laam-wa-bubble,
-  .laam-wa-bubble-dot {
+  .laam-wa-online-dot,
+  .laam-wa-typing i,
+  .laam-wa-btn::before,
+  .laam-wa-mascot {
     animation: none;
   }
 }

@@ -8,6 +8,8 @@ const COPY = {
     bubbleText: "Order, ask about today's specials or find us — we reply on WhatsApp.",
     cta: "Chat on WhatsApp",
     close: "Close chat prompt",
+    online: "Online now",
+    fast: "We usually reply within minutes",
     message: "Hello LAAM! I'd like to ask about your menu / place an order.",
   },
   fr: {
@@ -15,6 +17,8 @@ const COPY = {
     bubbleText: "Commandez ou posez vos questions — nous répondons sur WhatsApp.",
     cta: "Discuter sur WhatsApp",
     close: "Fermer",
+    online: "En ligne",
+    fast: "Réponse en quelques minutes",
     message: "Bonjour LAAM ! J'aimerais des informations / passer une commande.",
   },
   ar: {
@@ -22,6 +26,8 @@ const COPY = {
     bubbleText: "اطلب أو اسأل عن عروض اليوم — نرد عليك عبر واتساب.",
     cta: "تحدث معنا على واتساب",
     close: "إغلاق",
+    online: "متصل الآن",
+    fast: "نرد عليك خلال دقائق",
     message: "مرحبًا LAAM! أود الاستفسار عن القائمة / تقديم طلب.",
   },
 } as const;
@@ -162,13 +168,31 @@ export function WhatsAppWidget({ locale }: { locale: string }) {
               <path d="M5 5l10 10M15 5L5 15" />
             </svg>
           </button>
-          <span className="laam-wa-bubble-dot" aria-hidden />
-          <p className="laam-wa-title">{copy.bubbleTitle}</p>
+          <div className="laam-wa-head">
+            <span className="laam-wa-avatar" aria-hidden>
+              <Mascot waving={false} />
+            </span>
+            <div className="min-w-0">
+              <p className="laam-wa-title">{copy.bubbleTitle}</p>
+              <p className="laam-wa-status">
+                <span className="laam-wa-online-dot" aria-hidden />
+                {copy.online}
+              </p>
+            </div>
+          </div>
           <p className="laam-wa-text">{copy.bubbleText}</p>
           <a href={href} target="_blank" rel="noreferrer" className="laam-wa-cta">
             <WhatsAppGlyph className="h-4 w-4" />
             {copy.cta}
           </a>
+          <p className="laam-wa-fast">
+            <span className="laam-wa-typing" aria-hidden>
+              <i />
+              <i />
+              <i />
+            </span>
+            {copy.fast}
+          </p>
         </div>
       ) : null}
 
