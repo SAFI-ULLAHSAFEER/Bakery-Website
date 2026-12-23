@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState, useState } from "react";
 import { Eye, EyeOff } from "lucide-react";
 import { loginAction, type AuthState } from "@/app/actions/auth";
@@ -39,10 +40,14 @@ export function LoginForm({ locale, dict, next }: { locale: string; dict: Dictio
           </button>
         </div>
       </Field>
+      <p className="-mt-1 text-end text-xs">
+        <Link href={`/${locale}/forgot-password`} className="font-semibold text-pomegranate hover:underline">
+          {dict.forgotPassword}
+        </Link>
+      </p>
       <SubmitButton pending={pending} variant="cta" size="lg" className="w-full">
         {dict.submit}
       </SubmitButton>
-      <p className="text-center text-xs leading-relaxed text-navy/60">{dict.forgotPassword}</p>
     </form>
   );
 }
