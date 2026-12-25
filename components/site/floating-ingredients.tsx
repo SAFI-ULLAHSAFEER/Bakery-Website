@@ -11,22 +11,30 @@
  *   – mouse-repel on pointer proximity
  */
 
+import Image from "next/image";
 import { useEffect, useRef } from "react";
 
-/* Each ingredient token: emoji + size + initial position in vw/vh units */
-const INGREDIENTS = [
-  { id: "bread",    emoji: "🫓", size: 56, x: 8,  y: 22, depth: 0.9, rot: -12 },
-  { id: "wrap",     emoji: "🌯", size: 64, x: 86, y: 18, depth: 0.7, rot:  10 },
-  { id: "falafel",  emoji: "🧆", size: 48, x: 72, y: 68, depth: 1.1, rot: -8  },
-  { id: "garlic",   emoji: "🧄", size: 42, x: 18, y: 72, depth: 0.6, rot:  14 },
-  { id: "pepper",   emoji: "🌶️", size: 46, x: 55, y: 80, depth: 1.2, rot:  -6 },
-  { id: "lemon",    emoji: "🍋", size: 52, x: 88, y: 54, depth: 0.8, rot:  18 },
-  { id: "herb",     emoji: "🌿", size: 44, x: 6,  y: 50, depth: 1.0, rot:  -4 },
-  { id: "tomato",   emoji: "🍅", size: 50, x: 40, y: 10, depth: 0.5, rot:  22 },
-  { id: "onion",    emoji: "🧅", size: 40, x: 92, y: 82, depth: 1.3, rot: -16 },
-  { id: "sesame",   emoji: "✨",  size: 30, x: 30, y: 88, depth: 0.4, rot:   8 },
-  { id: "olive",    emoji: "🫒", size: 44, x: 62, y: 28, depth: 0.85, rot: -20 },
-  { id: "fire",     emoji: "🔥", size: 36, x: 78, y: 10, depth: 0.65, rot:  5  },
+type IngredientToken = {
+  id: string;
+  src: string;
+  label: string;
+  size: number;
+  x: number;
+  y: number;
+  depth: number;
+  rot: number;
+};
+
+/* Real product photo tokens positioned around the hero */
+const INGREDIENTS: IngredientToken[] = [
+  { id: "bread",   src: "/brand/products/khubz-yemeni.webp",    label: "Khubz",              size: 82, x: 7,  y: 20, depth: 0.9,  rot: -10 },
+  { id: "wrap",    src: "/brand/products/chicken-shawarma.webp", label: "Chicken shawarma",  size: 94, x: 86, y: 16, depth: 0.7,  rot: 9   },
+  { id: "falafel", src: "/brand/products/falafel-wrap.webp",     label: "Falafel wrap",      size: 78, x: 74, y: 66, depth: 1.1,  rot: -7  },
+  { id: "mixed",   src: "/brand/products/mixed-shawarma.webp",   label: "Mixed shawarma",    size: 84, x: 8,  y: 68, depth: 0.75, rot: 11  },
+  { id: "platter", src: "/brand/products/shawarma-platter.webp", label: "Shawarma platter",  size: 74, x: 91, y: 48, depth: 1.0,  rot: 14  },
+  { id: "meze",    src: "/brand/products/falafel-platter.webp",  label: "Falafel platter",   size: 68, x: 20, y: 84, depth: 0.6,  rot: -12 },
+  { id: "wrap2",   src: "/brand/products/chicken-shawarma.webp", label: "Chicken shawarma",  size: 58, x: 40, y: 10, depth: 0.5,  rot: 16  },
+  { id: "bread2",  src: "/brand/products/khubz-yemeni.webp",     label: "Khubz",             size: 52, x: 62, y: 26, depth: 0.85, rot: -16 },
 ];
 
 export function FloatingIngredients() {
@@ -73,7 +81,7 @@ export function FloatingIngredients() {
       });
 
       /* ── entrance stagger — ingredients fly in from random directions ── */
-      gsap.set(tokens, { autoAlpha: 0, scale: 0, rotation: (i) => gsap.utils.random(-45, 45) });
+      gsap.set(tokens, { autoAlpha: 0, scale: 0, rotation: () => gsap.utils.random(-45, 45) });
       gsap.to(tokens, {
         autoAlpha: 1,
         scale: 1,
@@ -188,19 +196,25 @@ export function FloatingIngredients() {
           data-ingredient={item.id}
           data-depth={item.depth}
           data-rot={item.rot}
+          className="floating-food"
           style={{
             position: "absolute",
             left: `${item.x}%`,
             top: `${item.y}%`,
-            fontSize: `${item.size}px`,
-            lineHeight: 1,
-            filter: "drop-shadow(0 8px 24px rgba(0,0,0,0.45))",
+            width: `${item.size}px`,
+            height: `${item.size}px`,
             willChange: "transform",
-            userSelect: "none",
             transform: `rotate(${item.rot}deg)`,
           }}
         >
-          {item.emoji}
+          <Image
+            src={item.src}
+            alt={item.label}
+            fill
+            sizes="96px"
+            draggable={false}
+            className="object-cover"
+          />
         </span>
       ))}
     </div>

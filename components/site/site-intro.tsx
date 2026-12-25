@@ -133,12 +133,10 @@ export function SiteIntro({
 
       if (layers.length) {
         gsap.set(layers, {
-          y: -360,
-          x: (index: number) => [-46, 30, -24, 38, -32, 42][index] ?? 0,
+          y: -28,
           opacity: 0,
-          scale: 0.86,
-          rotation: (index: number) => [-9, 8, -10, 7, -11, 9][index] ?? 0,
-          transformOrigin: "50% 72%",
+          scale: 0.94,
+          transformOrigin: "50% 62%",
         });
       }
       if (particles.length) gsap.set(particles, { autoAlpha: 0 });
@@ -156,11 +154,10 @@ export function SiteIntro({
         const at = STEP_START + index * STEP_GAP;
         tl.call(() => setLabel(index), undefined, at + 0.02);
         tl.call(() => setDot(index), undefined, at + 0.02);
-        tl.to(layer, { y: 0, x: 0, opacity: 1, scale: 1, duration: 0.34, ease: "power2.in" }, at);
-        tl.to(layer, { rotation: 0, duration: 0.45, ease: "back.out(2.2)" }, at + 0.24);
+        tl.to(layer, { y: 0, opacity: 1, scale: 1, duration: 0.4, ease: "power2.out" }, at);
         if (stage) {
-          tl.to(stage, { scaleY: 0.91, scaleX: 1.04, duration: 0.06, ease: "power2.out" }, at + 0.27)
-            .to(stage, { scaleY: 1.02, scaleX: 0.99, duration: 0.08, ease: "power1.inOut" }, at + 0.33)
+          tl.to(stage, { scaleY: 0.965, scaleX: 1.02, duration: 0.06, ease: "power2.out" }, at + 0.27)
+            .to(stage, { scaleY: 1.012, scaleX: 0.995, duration: 0.08, ease: "power1.inOut" }, at + 0.33)
             .to(stage, { scaleY: 1, scaleX: 1, duration: 0.12, ease: "power2.out" }, at + 0.41);
         }
       });

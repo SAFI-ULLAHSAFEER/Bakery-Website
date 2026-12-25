@@ -1225,33 +1225,124 @@ html.intro-lock body {
   }
 }
 
-/* Shawarma ingredient assembly */
+/* Hero floating food photo medallions */
+.floating-food {
+  display: block;
+  border-radius: 999px;
+  overflow: hidden;
+  border: 2px solid rgba(216, 192, 160, 0.55);
+  background: #181312;
+  box-shadow:
+    0 20px 42px -14px rgba(0, 0, 0, 0.75),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+  user-select: none;
+  pointer-events: none;
+  filter: saturate(1.05) contrast(1.03);
+}
+
+.floating-food img {
+  object-fit: cover;
+  user-select: none;
+  pointer-events: none;
+}
+
+/* Shawarma ingredient assembly — photorealistic scroll frames */
 .shawarma-art {
   position: relative;
   width: 100%;
-  height: 100%;
+  aspect-ratio: 4 / 3;
+  height: auto;
 }
 
 .shawarma-glow {
   position: absolute;
   inset: 12% 8% 4%;
   border-radius: 50%;
-  background: radial-gradient(ellipse at 50% 62%, rgba(214, 162, 58, 0.24), transparent 66%);
-  filter: blur(8px);
+  background: radial-gradient(ellipse at 50% 62%, rgba(214, 162, 58, 0.22), transparent 66%);
+  filter: blur(18px);
   pointer-events: none;
 }
 
 .shawarma-layer {
   position: absolute;
   inset: 0;
+  border-radius: clamp(0.9rem, 2.6vw, 1.6rem);
+  overflow: hidden;
+  background: #0a0a0d;
+  border: 1px solid rgba(216, 192, 160, 0.22);
+  box-shadow:
+    0 34px 64px -30px rgba(0, 0, 0, 0.9),
+    inset 0 0 70px rgba(0, 0, 0, 0.38);
   will-change: transform, opacity;
 }
 
-.shawarma-svg {
+.shawarma-photo {
   display: block;
   width: 100%;
   height: 100%;
-  overflow: visible;
+  object-fit: cover;
+  user-select: none;
+  pointer-events: none;
+}
+
+/* Soft moving sheen over the pouring garlic sauce stream */
+.shawarma-pour {
+  position: absolute;
+  left: 49.6%;
+  top: -1%;
+  width: 2.1%;
+  height: 32%;
+  transform: translateX(-50%);
+  border-radius: 999px;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 252, 240, 0) 0%,
+    rgba(255, 250, 232, 0.9) 9%,
+    #fff8e6 46%,
+    rgba(255, 248, 230, 0.92) 92%,
+    rgba(255, 248, 230, 0) 100%
+  );
+  background-size: 100% 220%;
+  filter: blur(0.5px) drop-shadow(0 0 6px rgba(255, 246, 220, 0.45));
+  opacity: 0.8;
+  animation: shawarmaSauceFlow 0.85s linear infinite;
+  pointer-events: none;
+}
+
+.shawarma-pour::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -7%;
+  width: 42%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 42% 36%, #fffdf5, #f4ead2 68%, rgba(244, 234, 210, 0) 74%);
+  transform: translateX(-50%);
+  animation: shawarmaSauceDrop 1.5s cubic-bezier(0.4, 0, 0.7, 1) infinite;
+}
+
+@keyframes shawarmaSauceFlow {
+  0% {
+    background-position: 0 -70%;
+  }
+  100% {
+    background-position: 0 150%;
+  }
+}
+
+@keyframes shawarmaSauceDrop {
+  0% {
+    transform: translate(-50%, -10%) scale(0.7);
+    opacity: 0;
+  }
+  25% {
+    opacity: 0.95;
+  }
+  100% {
+    transform: translate(-50%, 210%) scale(1.1);
+    opacity: 0;
+  }
 }
 
 .shawarma-layer--khubz {
@@ -3272,6 +3363,10 @@ footer .laam-rain-canvas {
 @media (prefers-reduced-motion: reduce) {
   [data-shawarma-layer] {
     will-change: auto;
+  }
+  .shawarma-pour,
+  .shawarma-pour::after {
+    animation: none !important;
   }
   [data-laam-build] .laam-build-step {
     opacity: 1;

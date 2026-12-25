@@ -366,8 +366,8 @@ export function HomeMotion() {
             if (!layer) return;
             tl.fromTo(
               layer,
-              { autoAlpha: 0, y: 36, scale: 0.9, rotate: i % 2 === 0 ? -4 : 4 },
-              { autoAlpha: 1, y: 0, scale: 1, rotate: 0, duration: 0.5 },
+              { autoAlpha: 0, y: 24, scale: 1.04 },
+              { autoAlpha: 1, y: 0, scale: 1, duration: 0.5 },
               i * span,
             );
           });
