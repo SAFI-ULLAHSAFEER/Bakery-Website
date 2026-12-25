@@ -72,6 +72,14 @@ export async function resolveCustomerToken(token: string, now = Date.now()): Pro
 
   if (!valid) return { ok: false, error: "QR expired. Ask the customer to refresh their loyalty card." };
 
+  const consumed = await prisma.customerQr.updateMany({
+    where: { customerId: customer.id, version: customer.qr.version, secret: customer.qr.secret },
+    data: { secret: crypto.randomBytes(24).toString("hex"), version: { increment: 1 }, rotatedAt: new Date() },
+  });
+  if (consumed.count === 0) {
+    return { ok: false, error: "This QR was already scanned. Ask the customer to refresh their loyalty card." };
+  }
+
   return {
     ok: true,
     customer: {
