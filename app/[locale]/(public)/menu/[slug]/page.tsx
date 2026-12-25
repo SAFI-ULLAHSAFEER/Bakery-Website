@@ -7,7 +7,7 @@ import { prisma } from "@/lib/prisma";
 import { getDictionary, isLocale, fill } from "@/lib/i18n";
 import { formatMoney } from "@/lib/money";
 import { buildWhatsAppLink } from "@/lib/providers";
-import { FALLBACK_PRODUCTS, getFallbackProductBySlug } from "@/lib/menu-fallback";
+import { FALLBACK_PRODUCTS, SITE_MENU_SLUGS, getFallbackProductBySlug } from "@/lib/menu-fallback";
 import { SafeImage } from "@/components/site/safe-image";
 import { AddToCartButton } from "@/components/site/add-to-cart";
 import { ProductCard } from "@/components/site/product-card";
@@ -22,6 +22,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale, slug } = await params;
   if (!isLocale(locale)) return {};
+  if (!(SITE_MENU_SLUGS as readonly string[]).includes(slug)) return { title: "Not found" };
   const dbProduct = await prisma.product.findUnique({ where: { slug } });
   const product = dbProduct ?? getFallbackProductBySlug(slug);
   if (!product) return { title: "Not found" };
@@ -36,6 +37,7 @@ export default async function ProductPage({
 }) {
   const { locale, slug } = await params;
   if (!isLocale(locale)) notFound();
+  if (!(SITE_MENU_SLUGS as readonly string[]).includes(slug)) notFound();
   const dict = getDictionary(locale);
 
   const dbProduct = await prisma.product.findUnique({
@@ -49,10 +51,15 @@ export default async function ProductPage({
 
   const relatedRaw = dbProduct
     ? await prisma.product.findMany({
-        where: { isFeatured: true, isAvailable: true, id: { not: product.id } },
+        where: {
+          isFeatured: true,
+          isAvailable: true,
+          id: { not: product.id },
+          slug: { in: [...SITE_MENU_SLUGS] },
+        },
         include: { category: true },
         orderBy: { sortOrder: "asc" },
-        take: 3,
+        take: SITE_MENU_SLUGS.length - 1,
       })
     : FALLBACK_PRODUCTS.filter((item) => item.id !== product.id).slice(0, 3);
 

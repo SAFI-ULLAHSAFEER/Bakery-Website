@@ -13,7 +13,7 @@ import { prisma } from "@/lib/prisma";
 import { getDictionary, isLocale } from "@/lib/i18n";
 import { buildWhatsAppLink } from "@/lib/providers";
 import { formatMoney } from "@/lib/money";
-import { FALLBACK_PRODUCTS } from "@/lib/menu-fallback";
+import { FALLBACK_PRODUCTS, SITE_MENU_SLUGS } from "@/lib/menu-fallback";
 import { SafeImage } from "@/components/site/safe-image";
 import { EdgeWave } from "@/components/site/edge-wave";
 import { BrandDoodles } from "@/components/site/brand-doodles";
@@ -34,10 +34,10 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   const dict = getDictionary(locale);
 
   const dbFeatured = await prisma.product.findMany({
-    where: { isFeatured: true, isAvailable: true },
+    where: { isFeatured: true, isAvailable: true, slug: { in: [...SITE_MENU_SLUGS] } },
     include: { category: true },
     orderBy: { sortOrder: "asc" },
-    take: 6,
+    take: SITE_MENU_SLUGS.length,
   });
 
   const featured = dbFeatured.length > 0 ? dbFeatured : FALLBACK_PRODUCTS;
@@ -54,7 +54,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
     categoryName: pick(product.category.nameEn, product.category.nameFr, product.category.nameAr),
   }));
 
-  const ribbonA = ["Shawarma", "Falafel", "Khubz", "Karak Tea", "Fresh Daily"];
+  const ribbonA = ["Chicken Shawarma", "Shawarma Platter", "Falafel Wrap", "Fresh Daily"];
   const ribbonB = ["Plaine Verte", "Port Louis", "Made Fresh"];
 
   const storySteps = [dict.home.buildStep1, dict.home.buildStep2, dict.home.buildStep6];
@@ -318,7 +318,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
           <div className="relative mx-auto w-full max-w-[84rem] px-4 sm:px-8">
             <div className="flex flex-wrap items-end justify-between gap-4">
               <div>
-                <p className="text-[11px] font-bold uppercase tracking-[0.28em] text-laam-sand">6 favorites</p>
+                <p className="text-[11px] font-bold uppercase tracking-[0.28em] text-laam-sand">3 favorites</p>
                 <h2
                   data-split-lines
                   className="mt-2 font-poster text-5xl font-extrabold uppercase leading-[0.9] text-laam-cream sm:text-7xl"
@@ -327,7 +327,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
                 </h2>
               </div>
               <p className="max-w-xs text-sm leading-relaxed text-laam-cream/65">
-                Six favourites, made fresh to order. No long list — just the good stuff.
+                Three favourites, made fresh to order. No long list — just the good stuff.
               </p>
             </div>
           </div>
