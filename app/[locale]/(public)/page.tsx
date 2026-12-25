@@ -23,7 +23,6 @@ import { AddToCartButton } from "@/components/site/add-to-cart";
 import { OpenStatus } from "@/components/site/open-status";
 import { ShawarmaStack } from "@/components/site/shawarma-assembly";
 import { HomeMotion } from "@/components/site/home-motion";
-import { FloatingIngredientsClient as FloatingIngredients } from "@/components/site/scene-clients";
 
 export const dynamic = "force-dynamic";
 
@@ -88,9 +87,6 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
           aria-hidden
           className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_62%_55%_at_50%_46%,rgba(216,192,160,0.16),transparent_70%)]"
         />
-
-        {/* Floating food ingredients — click the hero to scatter them */}
-        <FloatingIngredients />
 
         {/* Drifting background words */}
         <div aria-hidden className="hero-kinetic hero-kinetic--left top-1/2 -z-10 -translate-y-1/2" data-parallax="70">

@@ -1225,27 +1225,6 @@ html.intro-lock body {
   }
 }
 
-/* Hero floating food photo medallions */
-.floating-food {
-  display: block;
-  border-radius: 999px;
-  overflow: hidden;
-  border: 2px solid rgba(216, 192, 160, 0.55);
-  background: #181312;
-  box-shadow:
-    0 20px 42px -14px rgba(0, 0, 0, 0.75),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.08);
-  user-select: none;
-  pointer-events: none;
-  filter: saturate(1.05) contrast(1.03);
-}
-
-.floating-food img {
-  object-fit: cover;
-  user-select: none;
-  pointer-events: none;
-}
-
 /* Shawarma ingredient assembly — photorealistic scroll frames */
 .shawarma-art {
   position: relative;
