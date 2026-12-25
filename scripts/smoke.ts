@@ -13,7 +13,7 @@ const suffix = Date.now().toString(36).slice(-6).toUpperCase();
 
 async function main() {
   const [staff, branch, product] = await Promise.all([
-    prisma.staffUser.findFirstOrThrow({ where: { email: "owner@babalyemen.mu" } }),
+    prisma.staffUser.findFirstOrThrow({ where: { role: "OWNER" } }),
     prisma.branch.findFirstOrThrow({ where: { code: "PL01" } }),
     prisma.product.findFirstOrThrow({ where: { sku: "SHW-CHK" } }),
   ]);
