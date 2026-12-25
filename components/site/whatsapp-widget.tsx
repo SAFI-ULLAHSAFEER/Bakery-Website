@@ -135,13 +135,6 @@ function Mascot({ waving }: { waving: boolean }) {
 export function WhatsAppWidget({ locale }: { locale: string }) {
   const copy = COPY[locale as keyof typeof COPY] ?? COPY.en;
   const [open, setOpen] = useState(false);
-  const [dismissed, setDismissed] = useState(false);
-
-  useEffect(() => {
-    if (dismissed) return;
-    const timer = window.setTimeout(() => setOpen(true), 1800);
-    return () => window.clearTimeout(timer);
-  }, [dismissed]);
 
   useEffect(() => {
     if (!open) return;
@@ -159,10 +152,7 @@ export function WhatsAppWidget({ locale }: { locale: string }) {
             type="button"
             className="laam-wa-close"
             aria-label={copy.close}
-            onClick={() => {
-              setOpen(false);
-              setDismissed(true);
-            }}
+            onClick={() => setOpen(false)}
           >
             <svg viewBox="0 0 20 20" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round">
               <path d="M5 5l10 10M15 5L5 15" />
