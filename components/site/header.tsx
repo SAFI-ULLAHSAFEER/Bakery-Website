@@ -7,6 +7,7 @@ import { X, ArrowUpRight, ShoppingBag, PackageSearch } from "lucide-react";
 import { CART_EVENT, cartCount, readCart } from "@/lib/cart-client";
 import { readTrackedOrder, subscribeTrackedOrder, type TrackedOrder } from "@/lib/tracking-client";
 import type { Dictionary, Locale } from "@/lib/i18n";
+import { EXPERIENCE_NAV } from "@/lib/experience-story";
 
 export function SiteHeader({
   locale,
@@ -51,6 +52,7 @@ export function SiteHeader({
 
   const navItems = [
     { href: `/${locale}/menu`, label: dict.nav.menu },
+    { href: `/${locale}/experience`, label: EXPERIENCE_NAV[locale] },
     { href: `/${locale}#story`, label: locale === "fr" ? "Notre histoire" : locale === "ar" ? "قصتنا" : "Our Story" },
     { href: `/${locale}#visit`, label: locale === "fr" ? "Nous trouver" : locale === "ar" ? "موقعنا" : "Find Us" },
   ];

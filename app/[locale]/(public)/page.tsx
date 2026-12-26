@@ -23,6 +23,8 @@ import { AddToCartButton } from "@/components/site/add-to-cart";
 import { OpenStatus } from "@/components/site/open-status";
 import { ShawarmaStack } from "@/components/site/shawarma-assembly";
 import { HomeMotion } from "@/components/site/home-motion";
+import { getExperience, experienceQrTarget } from "@/lib/experience-story";
+import { ExperienceTeaser } from "@/components/site/experience/experience-teaser";
 
 export const dynamic = "force-dynamic";
 
@@ -419,6 +421,11 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
           </div>
         </div>
       </section>
+
+      {/* =====================================================================
+          03b — LAAM EXPERIENCE TEASER (animated story)
+         ===================================================================== */}
+      <ExperienceTeaser locale={locale} copy={getExperience(locale).copy} qrValue={experienceQrTarget(locale)} />
 
       {/* =====================================================================
           04 — STORY (#story)

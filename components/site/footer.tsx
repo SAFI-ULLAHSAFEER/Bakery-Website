@@ -5,6 +5,7 @@ import { ArrowUpRight, MessageCircle, MapPin, Phone } from "lucide-react";
 import { buildWhatsAppLink } from "@/lib/providers";
 import { LanguageSwitcher } from "@/components/site/language-switcher";
 import type { Dictionary, Locale } from "@/lib/i18n";
+import { EXPERIENCE_NAV } from "@/lib/experience-story";
 
 export function SiteFooter({ locale, dict }: { locale: Locale; dict: Dictionary }) {
   return (
@@ -91,6 +92,9 @@ export function SiteFooter({ locale, dict }: { locale: Locale; dict: Dictionary 
           >
             <Link href={`/${locale}/menu`} className="transition hover:text-laam-sand">
               {dict.nav.menu}
+            </Link>
+            <Link href={`/${locale}/experience`} className="transition hover:text-laam-sand">
+              {EXPERIENCE_NAV[locale]}
             </Link>
             <a
               href="tel:+23057862535"

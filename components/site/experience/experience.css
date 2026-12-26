@@ -1,0 +1,993 @@
+/* ============================================================
+   LAAM EXPERIENCE — neon line-art story stage
+   Dark violet stage · pendant spotlights · glowing capsule
+   characters · neon UI cards · kinetic captions.
+   ============================================================ */
+
+.laam-exp {
+  --exp-bg: #06040f;
+  --exp-ink: #f3edff;
+  --exp-lav: #c9b6ff;
+  --exp-violet: #8b5cf6;
+  --exp-deep: #0b0618;
+  --exp-line: rgba(201, 182, 255, 0.16);
+  position: relative;
+  z-index: 10;
+  background:
+    radial-gradient(ellipse 70% 40% at 50% 0%, rgba(124, 58, 237, 0.24), transparent 70%),
+    radial-gradient(ellipse 60% 46% at 50% 100%, rgba(124, 58, 237, 0.16), transparent 72%),
+    var(--exp-bg);
+  color: var(--exp-ink);
+  overflow-x: clip;
+}
+
+/* ── Hero ─────────────────────────────────────────────── */
+.exp-hero {
+  padding: clamp(2rem, 5vh, 3.25rem) 1.25rem clamp(1.5rem, 4vh, 2.75rem);
+  text-align: center;
+}
+.exp-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-family: var(--font-poster);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--exp-lav);
+}
+.exp-eyebrow-dot {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 999px;
+  background: var(--exp-lav);
+  box-shadow: 0 0 14px 2px rgba(167, 139, 250, 0.9);
+}
+.exp-title {
+  margin: 1rem auto 0;
+  max-width: 20ch;
+  font-family: var(--font-sans);
+  font-weight: 700;
+  font-size: clamp(2.4rem, 7.4vw, 5.4rem);
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+  color: #f8f4ff;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  column-gap: 0.28em;
+  row-gap: 0.02em;
+  text-shadow: 0 0 44px rgba(139, 92, 246, 0.45);
+}
+.exp-title .exp-word {
+  animation-delay: calc(var(--i) * 90ms + 80ms);
+  font-size: 1em;
+}
+.exp-title .exp-word--accent {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 500;
+  color: var(--exp-lav);
+  font-size: 1.08em;
+  text-shadow: 0 0 38px rgba(167, 139, 250, 0.65);
+}
+.exp-intro {
+  margin: 1.15rem auto 0;
+  max-width: 34rem;
+  font-size: clamp(0.95rem, 1.3vw, 1.08rem);
+  line-height: 1.65;
+  color: rgba(243, 237, 255, 0.68);
+}
+.exp-hero-meta {
+  margin-top: 1.3rem;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem 0.75rem;
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: rgba(243, 237, 255, 0.45);
+}
+.exp-hero-meta span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+.exp-hero-meta span + span::before {
+  content: "";
+  width: 3px;
+  height: 3px;
+  border-radius: 999px;
+  background: rgba(201, 182, 255, 0.5);
+}
+
+/* ── Stage shell ──────────────────────────────────────── */
+.exp-stage-wrap {
+  position: relative;
+  width: 100%;
+}
+.exp-stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: clamp(600px, 94svh, 960px);
+  overflow: hidden;
+  isolation: isolate;
+  background:
+    radial-gradient(ellipse 56% 50% at 50% 44%, rgba(124, 58, 237, 0.3), transparent 68%),
+    radial-gradient(ellipse 46% 32% at 50% 102%, rgba(167, 139, 250, 0.17), transparent 72%),
+    linear-gradient(180deg, #080513 0%, #06040f 56%, #070412 100%);
+  border-block: 1px solid var(--exp-line);
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.exp-stage::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 50% 46%, rgba(196, 181, 253, 0.07) 0, transparent 46%),
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.014) 0 1px, transparent 1px 4px);
+  opacity: 0.9;
+}
+.exp-vignette {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: radial-gradient(ellipse 78% 74% at 50% 48%, transparent 55%, rgba(3, 2, 8, 0.72) 100%);
+}
+.exp-viewport {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.5rem 0.75rem 0;
+}
+.exp-canvas {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  max-height: 100%;
+  overflow: visible;
+  font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+}
+.exp-canvas text {
+  font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+}
+.exp-canvas .exp-serif {
+  font-family: var(--font-display), Georgia, serif;
+  font-style: italic;
+}
+.exp-canvas .exp-poster {
+  font-family: var(--font-poster), var(--font-sans), sans-serif;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+.exp-scene {
+  animation: expSceneIn 0.55s ease both;
+}
+/* A paused frame must stay visible: the scene-in fade only runs while playing */
+.exp-stage.is-paused .exp-scene {
+  animation: none;
+  opacity: 1;
+}
+
+/* ── Kinetic caption ──────────────────────────────────── */
+.exp-caption {
+  position: absolute;
+  inset-inline: 0;
+  bottom: clamp(0.4rem, 1.8vh, 1.15rem);
+  z-index: 4;
+  margin: 0 auto;
+  padding: 0 1.2rem;
+  max-width: 60rem;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: baseline;
+  column-gap: 0.3em;
+  row-gap: 0.04em;
+  text-align: center;
+  font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+  font-weight: 600;
+  font-size: clamp(1.35rem, 3.9vw, 2.75rem);
+  line-height: 1.14;
+  letter-spacing: -0.015em;
+  color: #f7f3ff;
+  text-shadow: 0 2px 34px rgba(8, 3, 26, 0.95), 0 0 18px rgba(8, 3, 26, 0.8);
+  pointer-events: none;
+}
+.laam-exp[dir="rtl"] .exp-caption,
+.laam-exp[dir="rtl"] .exp-word--accent,
+.laam-exp[dir="rtl"] .exp-title {
+  font-family: var(--font-arabic), "IBM Plex Sans Arabic", sans-serif;
+}
+.laam-exp[dir="rtl"] .exp-word--accent {
+  font-style: normal;
+  font-weight: 600;
+}
+.exp-word {
+  display: inline-block;
+  opacity: 0;
+  animation: expWord 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(var(--i, 0) * 85ms + 140ms - var(--capseek, 0s));
+}
+.exp-word--accent {
+  font-family: var(--font-display), Georgia, serif;
+  font-style: italic;
+  font-weight: 500;
+  color: var(--exp-lav);
+  font-size: 1.08em;
+  letter-spacing: 0;
+  text-shadow: 0 0 30px rgba(167, 139, 250, 0.55);
+}
+
+/* ── End card ─────────────────────────────────────────── */
+.exp-endcard {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  background: radial-gradient(ellipse 60% 55% at 50% 50%, rgba(6, 4, 15, 0.78), rgba(6, 4, 15, 0.5) 70%, transparent);
+  animation: expSceneIn 0.6s ease both;
+}
+.exp-endcard-inner {
+  width: min(34rem, 100%);
+  padding: clamp(1.4rem, 3vw, 2.3rem);
+  text-align: center;
+  border-radius: 1.6rem;
+  border: 1.5px solid rgba(201, 182, 255, 0.55);
+  background: linear-gradient(180deg, rgba(23, 15, 43, 0.94), rgba(11, 6, 24, 0.96));
+  box-shadow: 0 0 0 1px rgba(139, 92, 246, 0.25), 0 0 60px -10px rgba(139, 92, 246, 0.6), 0 30px 70px -30px rgba(0, 0, 0, 0.9);
+  animation: expRise 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.1s both;
+}
+.exp-endcard-kicker {
+  font-family: var(--font-poster);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--exp-lav);
+}
+.exp-endcard-title {
+  margin-top: 0.7rem;
+  font-size: clamp(1.5rem, 3.2vw, 2.15rem);
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: -0.015em;
+  color: #f8f4ff;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  column-gap: 0.28em;
+  row-gap: 0.05em;
+}
+.exp-endcard-text {
+  margin: 0.8rem auto 0;
+  max-width: 26rem;
+  font-size: 0.92rem;
+  line-height: 1.6;
+  color: rgba(243, 237, 255, 0.68);
+}
+.exp-endcard-actions {
+  margin-top: 1.35rem;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.6rem;
+}
+
+/* ── Buttons ──────────────────────────────────────────── */
+.exp-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  padding: 0.72rem 1.35rem;
+  border-radius: 999px;
+  border: 1.5px solid rgba(201, 182, 255, 0.5);
+  background: rgba(139, 92, 246, 0.12);
+  color: #f3edff;
+  font-family: var(--font-poster);
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  line-height: 1;
+  transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+.exp-btn:hover {
+  transform: translateY(-1px);
+  background: rgba(139, 92, 246, 0.26);
+  border-color: rgba(201, 182, 255, 0.9);
+}
+.exp-btn--primary {
+  background: #f3edff;
+  border-color: #f3edff;
+  color: #12091f;
+  box-shadow: 0 0 34px -6px rgba(196, 181, 253, 0.75);
+}
+.exp-btn--primary:hover {
+  background: #ffffff;
+  border-color: #ffffff;
+  color: #12091f;
+}
+.exp-btn--ghost {
+  background: transparent;
+  border-color: rgba(201, 182, 255, 0.28);
+  color: rgba(243, 237, 255, 0.78);
+}
+
+/* ── Controls ─────────────────────────────────────────── */
+.exp-controls {
+  position: relative;
+  z-index: 6;
+  padding: 0.45rem 1rem calc(0.7rem + env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  background: linear-gradient(180deg, transparent, rgba(6, 4, 15, 0.9) 55%);
+}
+.exp-controls-row {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  min-width: 0;
+}
+/* Keep the time label and progress track clear of the floating WhatsApp mascot */
+@media (min-width: 768px) {
+  .exp-controls-row {
+    padding-inline-end: 9.75rem;
+  }
+  .exp-progress {
+    margin-inline-end: 9.75rem;
+  }
+  /* RTL pages mirror the mascot to the bottom-left */
+  .laam-exp[dir="rtl"] .exp-controls-row {
+    padding-inline-end: 0;
+    padding-inline-start: 9.75rem;
+  }
+  .laam-exp[dir="rtl"] .exp-progress {
+    margin-inline-end: 0;
+    margin-inline-start: 9.75rem;
+  }
+}
+.exp-iconbtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.35rem;
+  height: 2.35rem;
+  flex: none;
+  border-radius: 999px;
+  border: 1.5px solid rgba(201, 182, 255, 0.55);
+  background: rgba(139, 92, 246, 0.16);
+  color: #f3edff;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+.exp-iconbtn:hover {
+  background: rgba(139, 92, 246, 0.34);
+  border-color: rgba(201, 182, 255, 0.95);
+  transform: translateY(-1px);
+}
+.exp-iconbtn:focus-visible {
+  outline: 2px solid var(--exp-lav);
+  outline-offset: 2px;
+}
+.exp-step-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--font-poster);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(243, 237, 255, 0.52);
+}
+.exp-step-label b {
+  color: #f8f4ff;
+  font-weight: 800;
+}
+.exp-step-label i {
+  font-style: normal;
+  color: var(--exp-lav);
+}
+.exp-time {
+  margin-inline-start: auto;
+  flex: none;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  font-variant-numeric: tabular-nums;
+  color: rgba(243, 237, 255, 0.48);
+}
+.exp-progress {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 1.15rem;
+  cursor: pointer;
+  touch-action: none;
+}
+.exp-progress:focus-visible {
+  outline: 2px solid var(--exp-lav);
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+.exp-seg {
+  position: relative;
+  flex-grow: var(--g, 1);
+  flex-basis: 0;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(243, 237, 255, 0.14);
+  overflow: hidden;
+  transition: height 0.2s ease;
+}
+.exp-progress:hover .exp-seg {
+  height: 6px;
+}
+.exp-seg > span {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #8b5cf6, #d9c9ff);
+  box-shadow: 0 0 12px rgba(167, 139, 250, 0.85);
+  transform-origin: left center;
+  transform: scaleX(var(--p, 0));
+}
+.laam-exp[dir="rtl"] .exp-seg > span {
+  transform-origin: right center;
+}
+
+/* ── Paused / ended state ─────────────────────────────── */
+.exp-stage.is-paused *,
+.exp-stage.is-paused *::before,
+.exp-stage.is-paused *::after {
+  animation-play-state: paused !important;
+}
+/* The end card mounts paused, so it must not depend on its entrance animation */
+.exp-stage.is-paused .exp-endcard,
+.exp-stage.is-paused .exp-endcard-inner {
+  animation: none;
+  opacity: 1;
+  transform: none;
+}
+
+/* ── Feature grid ─────────────────────────────────────── */
+.exp-features {
+  padding: clamp(3.5rem, 8vw, 6.5rem) 1.25rem clamp(1rem, 3vw, 2rem);
+}
+.exp-section-inner {
+  margin: 0 auto;
+  max-width: 78rem;
+}
+.exp-section-head {
+  max-width: 44rem;
+  margin-bottom: clamp(1.8rem, 4vw, 3rem);
+}
+.exp-h2 {
+  margin-top: 0.8rem;
+  font-family: var(--font-sans);
+  font-weight: 700;
+  font-size: clamp(1.9rem, 4.4vw, 3.2rem);
+  line-height: 1.08;
+  letter-spacing: -0.025em;
+  color: #f8f4ff;
+}
+.exp-h2 .accent,
+.exp-teaser-title .accent {
+  font-family: var(--font-display), Georgia, serif;
+  font-style: italic;
+  font-weight: 500;
+  color: var(--exp-lav);
+}
+.laam-exp[dir="rtl"] .exp-h2 .accent,
+.laam-exp[dir="rtl"] .exp-teaser-title .accent {
+  font-family: var(--font-arabic), sans-serif;
+  font-style: normal;
+}
+.exp-feature-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(16.5rem, 100%), 1fr));
+  gap: 1rem;
+}
+.exp-feature {
+  position: relative;
+  padding: 1.4rem 1.35rem 1.5rem;
+  border-radius: 1.35rem;
+  border: 1px solid rgba(201, 182, 255, 0.16);
+  background: linear-gradient(180deg, rgba(23, 15, 43, 0.72), rgba(11, 6, 24, 0.82));
+  transition: border-color 0.3s ease, transform 0.3s ease, box-shadow 0.3s ease;
+}
+.exp-feature:hover {
+  border-color: rgba(201, 182, 255, 0.55);
+  transform: translateY(-2px);
+  box-shadow: 0 18px 50px -24px rgba(139, 92, 246, 0.55);
+}
+.exp-feature-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.9rem;
+  height: 2.9rem;
+  border-radius: 0.95rem;
+  border: 1px solid rgba(201, 182, 255, 0.3);
+  background: rgba(139, 92, 246, 0.14);
+  color: var(--exp-lav);
+  box-shadow: inset 0 0 22px -8px rgba(167, 139, 250, 0.7);
+}
+.exp-feature h3 {
+  margin-top: 1.05rem;
+  font-size: 1.06rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: #f8f4ff;
+}
+.exp-feature p {
+  margin-top: 0.45rem;
+  font-size: 0.88rem;
+  line-height: 1.6;
+  color: rgba(243, 237, 255, 0.62);
+}
+
+/* ── System section + QR card ─────────────────────────── */
+.exp-system {
+  padding: clamp(3rem, 7vw, 6rem) 1.25rem clamp(3rem, 7vw, 5.5rem);
+}
+.exp-system-grid {
+  margin: 0 auto;
+  max-width: 78rem;
+  display: grid;
+  gap: clamp(2rem, 5vw, 4.5rem);
+  align-items: center;
+}
+@media (min-width: 900px) {
+  .exp-system-grid {
+    grid-template-columns: 1.15fr 0.85fr;
+  }
+}
+.exp-system-text {
+  margin-top: 1.1rem;
+  max-width: 36rem;
+  font-size: 0.98rem;
+  line-height: 1.7;
+  color: rgba(243, 237, 255, 0.66);
+}
+.exp-system-actions {
+  margin-top: 1.8rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+}
+.exp-qr-card {
+  justify-self: center;
+  width: min(21rem, 100%);
+  padding: 1.6rem 1.5rem 1.5rem;
+  text-align: center;
+  border-radius: 1.7rem;
+  border: 1.5px solid rgba(201, 182, 255, 0.5);
+  background: linear-gradient(180deg, rgba(23, 15, 43, 0.9), rgba(11, 6, 24, 0.96));
+  box-shadow: 0 0 0 1px rgba(139, 92, 246, 0.2), 0 0 70px -18px rgba(139, 92, 246, 0.7), 0 30px 70px -34px rgba(0, 0, 0, 0.9);
+}
+.exp-qr-kicker {
+  font-family: var(--font-poster);
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: var(--exp-lav);
+}
+.exp-qr-frame {
+  margin: 1.15rem auto 0;
+  width: fit-content;
+  padding: 1rem;
+  border-radius: 1.2rem;
+  border: 1px solid rgba(201, 182, 255, 0.3);
+  background: rgba(8, 4, 18, 0.8);
+  box-shadow: inset 0 0 34px -10px rgba(167, 139, 250, 0.6);
+  line-height: 0;
+}
+.exp-qr-text {
+  margin-top: 1.05rem;
+  font-size: 0.86rem;
+  line-height: 1.55;
+  color: rgba(243, 237, 255, 0.64);
+}
+.exp-qr-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-top: 0.95rem;
+  font-family: var(--font-poster);
+  font-size: 0.9rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--exp-lav);
+  transition: color 0.2s ease;
+}
+.exp-qr-link:hover {
+  color: #ffffff;
+}
+.exp-back {
+  padding: 0 1.25rem 4rem;
+  text-align: center;
+  font-size: 0.82rem;
+  letter-spacing: 0.06em;
+  color: rgba(243, 237, 255, 0.5);
+}
+.exp-back a {
+  transition: color 0.2s ease;
+}
+.exp-back a:hover {
+  color: var(--exp-lav);
+}
+
+/* ── Storyboard (reduced motion fallback) ─────────────── */
+.exp-storyboard {
+  padding: 1.5rem 1.25rem 2rem;
+}
+.exp-storyboard-grid {
+  margin: 0 auto;
+  max-width: 78rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(17rem, 100%), 1fr));
+  gap: 1rem;
+}
+.exp-board-card {
+  padding: 0.9rem;
+  border-radius: 1.2rem;
+  border: 1px solid rgba(201, 182, 255, 0.18);
+  background: linear-gradient(180deg, rgba(23, 15, 43, 0.7), rgba(11, 6, 24, 0.85));
+}
+.exp-board-art {
+  aspect-ratio: 1000 / 760;
+  overflow: hidden;
+  border-radius: 0.85rem;
+  background:
+    radial-gradient(ellipse 56% 50% at 50% 46%, rgba(124, 58, 237, 0.26), transparent 68%),
+    #070412;
+}
+.exp-board-art svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  font-family: var(--font-sans), sans-serif;
+}
+.exp-board-cap {
+  margin-top: 0.8rem;
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+}
+.exp-board-num {
+  flex: none;
+  font-family: var(--font-poster);
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: var(--exp-lav);
+  font-variant-numeric: tabular-nums;
+}
+.exp-board-cap p {
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.35;
+  color: #f7f3ff;
+}
+.exp-board-cap p em {
+  font-family: var(--font-display), Georgia, serif;
+  font-weight: 500;
+  color: var(--exp-lav);
+}
+
+/* ── Home teaser ──────────────────────────────────────── */
+.exp-teaser {
+  position: relative;
+  z-index: 10;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse 55% 60% at 30% 50%, rgba(124, 58, 237, 0.34), transparent 70%),
+    radial-gradient(ellipse 45% 50% at 80% 80%, rgba(167, 139, 250, 0.16), transparent 72%),
+    #06040f;
+  border-block: 1px solid rgba(201, 182, 255, 0.14);
+  color: #f3edff;
+}
+.exp-teaser-inner {
+  margin: 0 auto;
+  max-width: 84rem;
+  padding: clamp(2.5rem, 6vw, 5rem) 1.25rem;
+  display: grid;
+  gap: 1.5rem;
+  align-items: center;
+}
+@media (min-width: 900px) {
+  .exp-teaser-inner {
+    grid-template-columns: 1.05fr 0.95fr;
+    gap: 3rem;
+  }
+}
+.exp-teaser-art {
+  position: relative;
+  order: 2;
+  border-radius: 1.6rem;
+  overflow: hidden;
+  border: 1px solid rgba(201, 182, 255, 0.2);
+  background:
+    radial-gradient(ellipse 56% 52% at 50% 46%, rgba(124, 58, 237, 0.3), transparent 68%),
+    #070412;
+  aspect-ratio: 1000 / 700;
+}
+@media (min-width: 900px) {
+  .exp-teaser-art {
+    order: 1;
+  }
+}
+.exp-teaser-art svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  font-family: var(--font-sans), sans-serif;
+}
+.exp-teaser-copy {
+  order: 1;
+}
+@media (min-width: 900px) {
+  .exp-teaser-copy {
+    order: 2;
+  }
+}
+.exp-teaser-title {
+  margin-top: 0.9rem;
+  font-family: var(--font-sans);
+  font-weight: 700;
+  font-size: clamp(2.1rem, 5vw, 3.8rem);
+  line-height: 1.03;
+  letter-spacing: -0.03em;
+  color: #f8f4ff;
+  text-shadow: 0 0 40px rgba(139, 92, 246, 0.45);
+}
+.exp-teaser-text {
+  margin-top: 1rem;
+  max-width: 30rem;
+  font-size: 0.98rem;
+  line-height: 1.68;
+  color: rgba(243, 237, 255, 0.66);
+}
+.exp-teaser-actions {
+  margin-top: 1.6rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.9rem;
+}
+.exp-teaser-note {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: rgba(243, 237, 255, 0.45);
+}
+
+/* ============================================================
+   SVG SCENE ANIMATION CLASSES  (all prefixed exp-a-)
+   ============================================================ */
+.exp-a-fade {
+  animation: expFade 0.6s ease both;
+  animation-delay: calc(var(--d, 0s) - var(--seek, 0s));
+}
+.exp-a-pop {
+  animation: expPop 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  animation-delay: calc(var(--d, 0s) - var(--seek, 0s));
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.exp-a-rise {
+  animation: expRise 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(var(--d, 0s) - var(--seek, 0s));
+}
+.exp-a-left {
+  animation: expFromLeft 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(var(--d, 0s) - var(--seek, 0s));
+}
+.exp-a-right {
+  animation: expFromRight 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(var(--d, 0s) - var(--seek, 0s));
+}
+.exp-a-beam {
+  animation: expBeam 0.95s ease both;
+  animation-delay: calc(var(--d, 0s) - var(--seek, 0s));
+}
+.exp-a-draw {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: expDraw 1.2s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+  animation-delay: calc(var(--d, 0s) - var(--seek, 0s));
+}
+.exp-a-grow {
+  animation: expGrow 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(var(--d, 0s) - var(--seek, 0s));
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.exp-a-away {
+  animation: expAway 3.1s cubic-bezier(0.4, 0, 0.4, 1) both;
+  animation-delay: calc(var(--d, 0s) - var(--seek, 0s));
+}
+.exp-a-float {
+  animation: expFloat 4.6s ease-in-out infinite;
+  animation-delay: calc(var(--d, 0s) - var(--seek, 0s));
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.exp-a-spin {
+  animation: expSpin var(--dur, 26s) linear infinite;
+  animation-delay: calc(var(--d, 0s) - var(--seek, 0s));
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.exp-a-spin-rev {
+  animation: expSpin var(--dur, 30s) linear infinite reverse;
+  animation-delay: calc(var(--d, 0s) - var(--seek, 0s));
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.exp-a-pulse {
+  animation: expPulse 2.6s ease-in-out infinite;
+  animation-delay: calc(var(--d, 0s) - var(--seek, 0s));
+}
+.exp-a-star {
+  animation: expStar 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  animation-delay: calc(var(--d, 0s) - var(--seek, 0s));
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.exp-a-dot {
+  animation: expDot 0.4s ease both;
+  animation-delay: calc(var(--d, 0s) - var(--seek, 0s));
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.exp-a-unlock {
+  animation: expUnlock 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  animation-delay: calc(var(--d, 0s) - var(--seek, 0s));
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.exp-a-slide {
+  animation: expSlide 1.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(var(--d, 0s) - var(--seek, 0s));
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+@keyframes expSceneIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes expFade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes expPop {
+  0% { opacity: 0; transform: scale(0.68); }
+  62% { opacity: 1; transform: scale(1.04); }
+  100% { opacity: 1; transform: scale(1); }
+}
+@keyframes expRise {
+  from { opacity: 0; transform: translateY(22px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes expFromLeft {
+  from { opacity: 0; transform: translateX(-48px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+@keyframes expFromRight {
+  from { opacity: 0; transform: translateX(48px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+@keyframes expBeam {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes expDraw {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+@keyframes expGrow {
+  from { opacity: 0; transform: scale(0.2); }
+  to { opacity: 1; transform: scale(1); }
+}
+@keyframes expAway {
+  0% { opacity: 1; transform: translateX(0); }
+  60% { opacity: 1; transform: translateX(46px); }
+  100% { opacity: 0; transform: translateX(86px); }
+}
+@keyframes expFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-9px); }
+}
+@keyframes expSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+@keyframes expPulse {
+  0%, 100% { opacity: 0.55; }
+  50% { opacity: 1; }
+}
+@keyframes expStar {
+  0% { opacity: 0; transform: scale(0) rotate(-80deg); }
+  65% { opacity: 1; transform: scale(1.22) rotate(8deg); }
+  100% { opacity: 1; transform: scale(1) rotate(0deg); }
+}
+@keyframes expDot {
+  from { opacity: 0.25; transform: scale(0.6); }
+  to { opacity: 1; transform: scale(1); }
+}
+@keyframes expUnlock {
+  0% { opacity: 0; transform: translateY(4px) scale(0.85); }
+  100% { opacity: 1; transform: translateY(-6px) scale(1); }
+}
+@keyframes expSlide {
+  0% { opacity: 0; transform: translateX(-30px); }
+  100% { opacity: 1; transform: translateX(0); }
+}
+@keyframes expWord {
+  from { opacity: 0; transform: translateY(0.45em); filter: blur(7px); }
+  to { opacity: 1; transform: translateY(0); filter: blur(0); }
+}
+
+/* ── Reduced motion ───────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  .laam-exp [class*="exp-a-"],
+  .exp-word {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+    stroke-dashoffset: 0 !important;
+  }
+  .exp-scene,
+  .exp-endcard,
+  .exp-endcard-inner {
+    animation: none !important;
+  }
+  .exp-caption,
+  .exp-endcard {
+    position: relative;
+  }
+}
+
+/* ── Mobile tuning ────────────────────────────────────── */
+@media (max-width: 640px) {
+  .exp-stage {
+    height: clamp(560px, 88svh, 760px);
+  }
+  .exp-controls {
+    padding-inline: 0.75rem;
+  }
+  .exp-step-label {
+    font-size: 0.68rem;
+    letter-spacing: 0.1em;
+  }
+  .exp-time {
+    display: none;
+  }
+  .exp-endcard-inner {
+    border-radius: 1.25rem;
+  }
+}
