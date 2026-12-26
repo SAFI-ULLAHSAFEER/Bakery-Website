@@ -11,6 +11,7 @@ import { Badge } from "@/components/ui/badge";
 import { buttonClass } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { KitchenAutoRefresh } from "./kitchen-auto-refresh";
+import { KitchenCancelOrder } from "./cancel-order";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Kitchen · Staff" };
@@ -162,6 +163,7 @@ export default async function KitchenPage() {
                               {column.key === "PENDING" ? "Start preparing" : column.key === "PREPARING" ? "Mark ready" : "Collected"}
                             </button>
                           </form>
+                          <KitchenCancelOrder orderId={order.id} orderNo={order.orderNo} />
                         </article>
                       );
                     })

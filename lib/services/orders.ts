@@ -78,6 +78,7 @@ export async function quoteOrder(input: {
   rewardId?: string | null;
   customerId?: string | null;
   deliveryFee?: number;
+  allowGuest?: boolean;
 }): Promise<OrderQuote> {
   const priced = await priceItems(input.items);
   const subtotal = round2(priced.reduce((sum, item) => sum + item.lineTotal, 0));
@@ -107,6 +108,7 @@ export async function quoteOrder(input: {
           code: input.couponCode,
           subtotal,
           customerId: input.customerId,
+          allowGuest: input.allowGuest ?? false,
         });
         couponDiscount = evaluated.discount;
       } catch (error) {
@@ -589,6 +591,58 @@ export async function createOnlineOrder(input: {
   });
 }
 
+async function reverseLoyaltyForOrder(
+  tx: Prisma.TransactionClient,
+  input: { order: { id: string; customerId: string | null; total: Prisma.Decimal }; staffId: string; reason: string }
+) {
+  const { order } = input;
+  if (!order.customerId) return;
+  const purchase = await tx.stampLedger.findUnique({
+    where: { orderId_reason: { orderId: order.id, reason: "PURCHASE" } },
+  });
+  const points = await tx.pointsLedger.findUnique({
+    where: { orderId_reason: { orderId: order.id, reason: "PURCHASE" } },
+  });
+  const customer = await tx.customer.findUniqueOrThrow({ where: { id: order.customerId } });
+
+  if (!purchase) return;
+  const stampsBalance = customer.stampsBalance - 1;
+  await tx.stampLedger.create({
+    data: {
+      customerId: customer.id,
+      orderId: order.id,
+      delta: -1,
+      balanceAfter: stampsBalance,
+      reason: "REFUND_REVERSAL",
+      staffId: input.staffId,
+      note: input.reason,
+    },
+  });
+  const pointsDelta = points ? -points.delta : 0;
+  if (pointsDelta !== 0) {
+    await tx.pointsLedger.create({
+      data: {
+        customerId: customer.id,
+        orderId: order.id,
+        delta: pointsDelta,
+        balanceAfter: customer.pointsBalance + pointsDelta,
+        reason: "REFUND_REVERSAL",
+        staffId: input.staffId,
+        note: input.reason,
+      },
+    });
+  }
+  await tx.customer.update({
+    where: { id: customer.id },
+    data: {
+      stampsBalance,
+      pointsBalance: { increment: pointsDelta },
+      totalVisits: { decrement: 1 },
+      totalSpend: { decrement: order.total },
+    },
+  });
+}
+
 export async function refundOrder(input: { orderId: string; staffId: string; reason: string }) {
   const existing = await prisma.order.findUnique({
     where: { id: input.orderId },
@@ -615,54 +669,7 @@ export async function refundOrder(input: { orderId: string; staffId: string; rea
     await tx.order.update({ where: { id: order.id }, data: { status: "REFUNDED" } });
     await tx.payment.updateMany({ where: { orderId: order.id }, data: { status: "REFUNDED" } });
     await tx.redemption.updateMany({ where: { orderId: order.id, revertedAt: null }, data: { revertedAt: new Date() } });
-
-    if (order.customerId) {
-      const purchase = await tx.stampLedger.findUnique({
-        where: { orderId_reason: { orderId: order.id, reason: "PURCHASE" } },
-      });
-      const points = await tx.pointsLedger.findUnique({
-        where: { orderId_reason: { orderId: order.id, reason: "PURCHASE" } },
-      });
-      const customer = await tx.customer.findUniqueOrThrow({ where: { id: order.customerId } });
-
-      if (purchase) {
-        const stampsBalance = customer.stampsBalance - 1;
-        await tx.stampLedger.create({
-          data: {
-            customerId: customer.id,
-            orderId: order.id,
-            delta: -1,
-            balanceAfter: stampsBalance,
-            reason: "REFUND_REVERSAL",
-            staffId: input.staffId,
-            note: input.reason,
-          },
-        });
-        const pointsDelta = points ? -points.delta : 0;
-        if (pointsDelta !== 0) {
-          await tx.pointsLedger.create({
-            data: {
-              customerId: customer.id,
-              orderId: order.id,
-              delta: pointsDelta,
-              balanceAfter: customer.pointsBalance + pointsDelta,
-              reason: "REFUND_REVERSAL",
-              staffId: input.staffId,
-              note: input.reason,
-            },
-          });
-        }
-        await tx.customer.update({
-          where: { id: customer.id },
-          data: {
-            stampsBalance,
-            pointsBalance: { increment: pointsDelta },
-            totalVisits: { decrement: 1 },
-            totalSpend: { decrement: order.total },
-          },
-        });
-      }
-    }
+    await reverseLoyaltyForOrder(tx, { order, staffId: input.staffId, reason: input.reason });
 
     await tx.auditLog.create({
       data: {
@@ -676,5 +683,48 @@ export async function refundOrder(input: { orderId: string; staffId: string; rea
     });
 
     return refund;
+  });
+}
+
+export async function cancelOrder(input: { orderId: string; staffId: string; reason: string }) {
+  const existing = await prisma.order.findUnique({
+    where: { id: input.orderId },
+    include: { payments: true },
+  });
+  if (!existing) throw new Error("Order not found.");
+  if (existing.status !== "PAID") throw new Error("Only paid orders can be cancelled.");
+
+  const juicePayment = existing.payments.find(
+    (payment) => payment.provider === "JUICE" && payment.mode === "LIVE" && payment.status === "PAID"
+  );
+  if (juicePayment && juiceLive()) {
+    await refundJuiceOrder(existing.orderNo, Number(existing.total));
+  }
+
+  return prisma.$transaction(async (tx) => {
+    const order = await tx.order.findUnique({ where: { id: input.orderId } });
+    if (!order) throw new Error("Order not found.");
+    if (order.status !== "PAID") throw new Error("Only paid orders can be cancelled.");
+
+    await tx.order.update({
+      where: { id: order.id },
+      data: { status: "CANCELLED", fulfillmentStatus: "CANCELLED" },
+    });
+    await tx.payment.updateMany({ where: { orderId: order.id }, data: { status: "REFUNDED" } });
+    await tx.redemption.updateMany({ where: { orderId: order.id, revertedAt: null }, data: { revertedAt: new Date() } });
+    await reverseLoyaltyForOrder(tx, { order, staffId: input.staffId, reason: input.reason });
+
+    await tx.auditLog.create({
+      data: {
+        actorType: "STAFF",
+        actorId: input.staffId,
+        action: "order.cancel",
+        entity: "Order",
+        entityId: order.id,
+        data: { amount: Number(order.total), reason: input.reason },
+      },
+    });
+
+    return order;
   });
 }

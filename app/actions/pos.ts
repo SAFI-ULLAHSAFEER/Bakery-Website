@@ -4,7 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { getCurrentStaff } from "@/lib/auth/session";
 import { can } from "@/lib/auth/rbac";
 import { rateLimit, requestIp, tooManyMessage } from "@/lib/rate-limit";
-import { createPosOrder } from "@/lib/services/orders";
+import { createPosOrder, quoteOrder } from "@/lib/services/orders";
 import { resolveCustomerToken } from "@/lib/services/qr";
 import { buildOrderClaimPath } from "@/lib/services/claims";
 import { normalizeMobile } from "@/lib/mobile";
@@ -200,6 +200,49 @@ export async function posCheckoutAction(_prev: PosCheckoutState, formData: FormD
     };
   } catch (error) {
     return { error: error instanceof Error ? error.message : "Checkout failed." };
+  }
+}
+
+export type PosQuoteState = {
+  subtotal: number;
+  discount: number;
+  total: number;
+  couponError?: string;
+  rewardError?: string;
+  error?: string;
+};
+
+export async function posQuoteAction(input: {
+  items: { productId: string; quantity: number }[];
+  couponCode?: string;
+  rewardId?: string;
+  customerId?: string;
+}): Promise<PosQuoteState> {
+  const staff = await getCurrentStaff();
+  if (!staff || !can(staff, "pos")) return { subtotal: 0, discount: 0, total: 0, error: "Session expired. Sign in again." };
+
+  const items = (input.items ?? [])
+    .filter((item) => typeof item.productId === "string" && Number(item.quantity) > 0)
+    .map((item) => ({ productId: item.productId, quantity: Math.min(Math.trunc(Number(item.quantity)), 30) }));
+  if (!items.length) return { subtotal: 0, discount: 0, total: 0 };
+
+  try {
+    const quote = await quoteOrder({
+      items,
+      couponCode: input.couponCode?.trim() || null,
+      rewardId: input.rewardId || null,
+      customerId: input.customerId || null,
+      allowGuest: true,
+    });
+    return {
+      subtotal: quote.subtotal,
+      discount: quote.discountTotal,
+      total: quote.total,
+      couponError: quote.couponError ?? undefined,
+      rewardError: quote.rewardError ?? undefined,
+    };
+  } catch (error) {
+    return { subtotal: 0, discount: 0, total: 0, error: error instanceof Error ? error.message : "Could not price the cart." };
   }
 }
 

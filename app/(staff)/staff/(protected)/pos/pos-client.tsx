@@ -4,6 +4,7 @@ import { type FormEvent, useEffect, useMemo, useRef, useState, useTransition } f
 import { BrowserQRCodeReader } from "@zxing/browser";
 import { QRCodeSVG } from "qrcode.react";
 import {
+  Banknote,
   Camera,
   ChefHat,
   Minus,
@@ -15,14 +16,17 @@ import {
   Trash2,
   UserRound,
   X,
+  XCircle,
 } from "lucide-react";
 import {
   lookupCustomerAction,
   posCheckoutAction,
+  posQuoteAction,
   resolveCustomerQrAction,
   type PosCheckoutState,
   type PosCustomer,
   type PosLookupState,
+  type PosQuoteState,
 } from "@/app/actions/pos";
 import { formatMoney } from "@/lib/money";
 import { SafeImage } from "@/components/site/safe-image";
@@ -103,6 +107,12 @@ export function PosClient({
   const [branchId, setBranchId] = useState(branches[0]?.id ?? "");
   const [payment, setPayment] = useState<"CASH" | "CARD_TERMINAL" | "JUICE">("CASH");
   const [cart, setCart] = useState<CartLine[]>([]);
+  const [coupon, setCoupon] = useState("");
+  const [rewardId, setRewardId] = useState("");
+  const [notes, setNotes] = useState("");
+  const [cashReceived, setCashReceived] = useState("");
+  const [quote, setQuote] = useState<PosQuoteState | null>(null);
+  const [quoting, setQuoting] = useState(false);
   const [idempotencyKey, setIdempotencyKey] = useState(() => crypto.randomUUID());
   const [receipt, setReceipt] = useState<PosCheckoutState["outcome"] | null>(null);
 
@@ -116,6 +126,7 @@ export function PosClient({
         setCustomer(result.customer);
         setResolveError(null);
         setQuery("");
+        setRewardId("");
       }
     });
   }
@@ -131,10 +142,33 @@ export function PosClient({
         setCart([]);
         setCustomer(null);
         setQuery("");
+        setCoupon("");
+        setRewardId("");
+        setNotes("");
+        setCashReceived("");
+        setPayment("CASH");
+        setQuote(null);
         setIdempotencyKey(crypto.randomUUID());
         scrollToTop();
       }
     });
+  }
+
+  function cancelSale() {
+    if (!cart.length && !customer) return;
+    if (!window.confirm("Cancel this sale and empty the cart?")) return;
+    setCart([]);
+    setCustomer(null);
+    setQuery("");
+    setCoupon("");
+    setRewardId("");
+    setNotes("");
+    setCashReceived("");
+    setPayment("CASH");
+    setQuote(null);
+    setCheckoutState({});
+    setResolveError(null);
+    setIdempotencyKey(crypto.randomUUID());
   }
 
   const filtered = useMemo(() => {
@@ -144,6 +178,51 @@ export function PosClient({
   }, [products, query, customer]);
 
   const subtotal = cart.reduce((sum, line) => sum + line.product.price * line.quantity, 0);
+  const itemsJson = useMemo(
+    () => JSON.stringify(cart.map((line) => ({ productId: line.product.id, quantity: line.quantity }))),
+    [cart]
+  );
+  const customerId = customer?.id ?? "";
+
+  useEffect(() => {
+    if (itemsJson === "[]") {
+      setQuote(null);
+      setQuoting(false);
+      return;
+    }
+    let cancelled = false;
+    setQuoting(true);
+    const timer = setTimeout(async () => {
+      try {
+        const result = await posQuoteAction({
+          items: JSON.parse(itemsJson) as { productId: string; quantity: number }[],
+          couponCode: coupon,
+          rewardId,
+          customerId,
+        });
+        if (!cancelled) setQuote(result);
+      } catch {
+        if (!cancelled) setQuote(null);
+      } finally {
+        if (!cancelled) setQuoting(false);
+      }
+    }, 300);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [itemsJson, coupon, rewardId, customerId]);
+
+  const discount = quote?.discount ?? 0;
+  const total = quote && !quote.error ? quote.total : subtotal;
+  const received = Math.round(Number(cashReceived.replace(/[^\d]/g, "")) || 0);
+  const change = Math.round((received - total) * 100) / 100;
+  const cashReady = payment !== "CASH" || total <= 0 || received >= total;
+  const noteOptions = useMemo(() => {
+    if (total <= 0) return [];
+    const notes = [50, 100, 200, 500, 1000, 2000].filter((note) => note >= total && note !== total);
+    return [total, ...notes].slice(0, 4);
+  }, [total]);
 
   function addProduct(product: Product) {
     setCart((current) => {
@@ -172,6 +251,7 @@ export function PosClient({
       setCustomer(result.customer);
       setResolveError(null);
       setQuery("");
+      setRewardId("");
     } else {
       setResolveError(result.error ?? "Could not resolve QR.");
     }
@@ -312,7 +392,15 @@ export function PosClient({
                 <div className="flex items-center gap-3 text-xs">
                   <span className="rounded-full bg-white px-3 py-1 font-semibold">{customer.stampsBalance} stamps</span>
                   <span className="rounded-full bg-white px-3 py-1 font-semibold">{customer.pointsBalance} pts</span>
-                  <button type="button" onClick={() => setCustomer(null)} className="text-ink/60 hover:text-pomegranate">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setCustomer(null);
+                      setRewardId("");
+                    }}
+                    className="text-ink/60 hover:text-pomegranate"
+                    aria-label="Remove customer"
+                  >
                     <X className="h-4 w-4" />
                   </button>
                 </div>
@@ -342,15 +430,25 @@ export function PosClient({
         </div>
 
         <form onSubmit={handleCheckout} className="h-fit space-y-4 rounded-2xl border border-ink/10 bg-white/80 p-5 shadow-[var(--shadow-card)]">
-          <input type="hidden" name="items" value={JSON.stringify(cart.map((line) => ({ productId: line.product.id, quantity: line.quantity })))} />
+          <input type="hidden" name="items" value={itemsJson} />
           <input type="hidden" name="customerId" value={customer?.id ?? ""} />
           <input type="hidden" name="branchId" value={branchId} />
           <input type="hidden" name="payment" value={payment} />
           <input type="hidden" name="idempotencyKey" value={idempotencyKey} />
 
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between gap-2">
             <h2 className="font-display text-lg font-semibold">Current sale</h2>
-            <Badge tone="outline"><ScanLine className="h-3 w-3" /> {cart.reduce((n, l) => n + l.quantity, 0)} items</Badge>
+            <div className="flex items-center gap-2">
+              <Badge tone="outline"><ScanLine className="h-3 w-3" /> {cart.reduce((n, l) => n + l.quantity, 0)} items</Badge>
+              <button
+                type="button"
+                onClick={cancelSale}
+                disabled={checkoutPending || (!cart.length && !customer)}
+                className="inline-flex items-center gap-1 rounded-full border border-pomegranate/30 px-2.5 py-1 text-[11px] font-semibold text-pomegranate transition hover:bg-pomegranate/5 disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                <XCircle className="h-3 w-3" /> Cancel sale
+              </button>
+            </div>
           </div>
 
           <FormMessage error={checkoutState.error} />
@@ -390,21 +488,44 @@ export function PosClient({
           ) : null}
 
           <div className="grid gap-3 sm:grid-cols-2">
-            <Field label="Coupon" htmlFor="coupon"><Input id="coupon" name="coupon" placeholder="Optional" /></Field>
-            <Field label="Reward" htmlFor="rewardId">
-              <Select id="rewardId" name="rewardId" defaultValue="" disabled={!customer?.rewards.length}>
-                <option value="">None</option>
-                {customer?.rewards.map((reward) => (
-                  <option key={reward.id} value={reward.id}>{reward.name} ({reward.code})</option>
-                ))}
-              </Select>
-            </Field>
+            <div>
+              <Field label="Coupon" htmlFor="coupon">
+                <Input
+                  id="coupon"
+                  name="coupon"
+                  placeholder="Optional"
+                  value={coupon}
+                  onChange={(event) => setCoupon(event.target.value)}
+                  autoComplete="off"
+                />
+              </Field>
+              {quote?.couponError ? <p className="mt-1 text-[11px] text-pomegranate">{quote.couponError}</p> : null}
+            </div>
+            <div>
+              <Field label="Reward" htmlFor="rewardId">
+                <Select
+                  id="rewardId"
+                  name="rewardId"
+                  value={rewardId}
+                  onChange={(event) => setRewardId(event.target.value)}
+                  disabled={!customer?.rewards.length}
+                >
+                  <option value="">None</option>
+                  {customer?.rewards.map((reward) => (
+                    <option key={reward.id} value={reward.id}>{reward.name} ({reward.code})</option>
+                  ))}
+                </Select>
+              </Field>
+              {quote?.rewardError ? <p className="mt-1 text-[11px] text-pomegranate">{quote.rewardError}</p> : null}
+            </div>
           </div>
           <p className="text-[11px] text-ink/60">
             Both are optional. Rewards only appear after you select a customer.
           </p>
 
-          <Field label="Kitchen notes" htmlFor="notes"><Textarea id="notes" name="notes" className="min-h-16" /></Field>
+          <Field label="Kitchen notes" htmlFor="notes">
+            <Textarea id="notes" name="notes" className="min-h-16" value={notes} onChange={(event) => setNotes(event.target.value)} />
+          </Field>
 
           <div>
             <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-ink/60">Payment</p>
@@ -429,18 +550,92 @@ export function PosClient({
             </div>
           </div>
 
-          <div className="flex justify-between border-t border-ink/10 pt-3 text-base font-bold">
-            <span>Total</span>
-            <span>{formatMoney(subtotal)}</span>
+          <div className="space-y-1 border-t border-ink/10 pt-3 text-sm">
+            <div className="flex justify-between text-ink/60">
+              <span>Subtotal</span>
+              <span>{formatMoney(quote && !quote.error ? quote.subtotal : subtotal)}</span>
+            </div>
+            {discount > 0 ? (
+              <div className="flex justify-between text-pomegranate">
+                <span>Discount</span>
+                <span>-{formatMoney(discount)}</span>
+              </div>
+            ) : null}
+            <div className="flex justify-between pt-1 text-base font-bold">
+              <span>Total {quoting ? <span className="text-[11px] font-normal text-ink/50">calculating…</span> : null}</span>
+              <span>{formatMoney(total)}</span>
+            </div>
           </div>
+          {quote?.error ? <p className="rounded-lg bg-red-50 px-2 py-1.5 text-[11px] text-red-700">{quote.error}</p> : null}
+
+          {payment === "CASH" ? (
+            <div className="space-y-2 rounded-xl border border-dashed border-gold/50 bg-cream/60 p-3">
+              <div className="flex items-center gap-2">
+                <Banknote className="h-4 w-4 text-olive" />
+                <p className="text-xs font-semibold uppercase tracking-wide text-ink/70">Cash calculator</p>
+              </div>
+              <Field label="Cash received (Rs)" htmlFor="cashReceived">
+                <Input
+                  id="cashReceived"
+                  inputMode="numeric"
+                  autoComplete="off"
+                  placeholder={`Total to collect ${formatMoney(total)}`}
+                  value={cashReceived}
+                  onChange={(event) => setCashReceived(event.target.value.replace(/[^\d]/g, ""))}
+                />
+              </Field>
+              {noteOptions.length ? (
+                <div className="flex flex-wrap gap-1.5">
+                  {noteOptions.map((note, index) => (
+                    <button
+                      key={note}
+                      type="button"
+                      onClick={() => setCashReceived(String(note))}
+                      className="rounded-full border border-ink/10 bg-white px-2.5 py-1 text-[11px] font-semibold text-ink/70 hover:border-gold"
+                    >
+                      {index === 0 ? `Exact ${formatMoney(note)}` : formatMoney(note)}
+                    </button>
+                  ))}
+                </div>
+              ) : null}
+              {received > 0 && total > 0 ? (
+                received >= total ? (
+                  <div className="rounded-lg bg-olive/10 p-3 text-olive">
+                    <div className="flex items-baseline justify-between gap-2">
+                      <span className="text-xs font-semibold uppercase tracking-wide">Change to give back</span>
+                      <span className="font-display text-2xl font-semibold">{formatMoney(Math.max(0, change))}</span>
+                    </div>
+                    <p className="mt-1 text-[11px] text-olive/80">
+                      Received {formatMoney(received)} − Total {formatMoney(total)}
+                    </p>
+                  </div>
+                ) : (
+                  <div className="rounded-lg bg-pomegranate/10 p-3 text-pomegranate">
+                    <div className="flex items-baseline justify-between gap-2">
+                      <span className="text-xs font-semibold uppercase tracking-wide">Still to pay</span>
+                      <span className="font-display text-2xl font-semibold">{formatMoney(total - received)}</span>
+                    </div>
+                    <p className="mt-1 text-[11px] text-pomegranate/80">
+                      Received {formatMoney(received)} of {formatMoney(total)}
+                    </p>
+                  </div>
+                )
+              ) : null}
+            </div>
+          ) : null}
 
           <button
             type="submit"
-            disabled={checkoutPending || !cart.length || !branchId}
+            disabled={checkoutPending || quoting || !cart.length || !branchId || !cashReady}
             className={buttonClass("primary", "lg", "w-full")}
           >
-            {checkoutPending ? "Processing…" : `Charge ${formatMoney(subtotal)}`}
+            {checkoutPending ? "Processing…" : `Charge ${formatMoney(total)}`}
           </button>
+          {payment === "CASH" && cart.length && !cashReady ? (
+            <p className="text-center text-[11px] text-ink/60">
+              {cashReceived ? "Cash received is less than the total." : "Enter the cash received to calculate change."}
+            </p>
+          ) : null}
           <p className="text-center text-[11px] text-ink/60">Sandbox payments auto-approve. Live Juice requires credentials.</p>
         </form>
       </div>

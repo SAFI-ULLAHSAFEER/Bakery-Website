@@ -5,7 +5,7 @@ import bcrypt from "bcryptjs";
 import { prisma } from "@/lib/prisma";
 import { getCurrentStaff } from "@/lib/auth/session";
 import { can, type Permission } from "@/lib/auth/rbac";
-import { refundOrder } from "@/lib/services/orders";
+import { cancelOrder, refundOrder } from "@/lib/services/orders";
 import { adjustLoyalty } from "@/lib/services/loyalty";
 import { dispatchCampaign } from "@/lib/services/campaigns";
 import { getLoyaltySettings } from "@/lib/settings";
@@ -40,6 +40,23 @@ export async function refundOrderAction(_prev: AdminState, formData: FormData): 
     return { success: "Order refunded and loyalty reversed." };
   } catch (err) {
     return { error: err instanceof Error ? err.message : "Refund failed." };
+  }
+}
+
+export async function cancelOrderAction(_prev: AdminState, formData: FormData): Promise<AdminState> {
+  const { staff, error } = await requirePermission("orders.refund");
+  if (!staff) return { error: error ?? "Not permitted." };
+  const orderId = field(formData, "orderId");
+  const reason = field(formData, "reason") || "Cancelled by staff";
+  try {
+    await cancelOrder({ orderId, staffId: staff.id, reason });
+    revalidatePath("/admin/orders");
+    revalidatePath("/admin/reports");
+    revalidatePath("/admin");
+    revalidatePath("/staff/kitchen");
+    return { success: "Order cancelled and loyalty reversed." };
+  } catch (err) {
+    return { error: err instanceof Error ? err.message : "Cancel failed." };
   }
 }
 

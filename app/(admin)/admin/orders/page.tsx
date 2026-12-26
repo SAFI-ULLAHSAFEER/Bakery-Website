@@ -10,7 +10,7 @@ import { formatDateTime } from "@/lib/dates";
 import { formatMoney } from "@/lib/money";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/field";
-import { refundOrderAction } from "@/app/actions/admin";
+import { cancelOrderAction, refundOrderAction } from "@/app/actions/admin";
 import { ActionForm } from "@/components/admin/action-form";
 import { EmptyState } from "@/components/ui/empty-state";
 
@@ -48,11 +48,11 @@ export default async function AdminOrdersPage({
           <p className="eyebrow">Operations</p>
           <h1 className="mt-1 font-display text-3xl font-semibold">Orders</h1>
           <p className="text-sm text-ink/65">
-            Every sale from the till, website and phone. Only use Refund when money was actually returned to the customer.
+            Every sale from the till, website and phone. Use Refund when money was actually returned; use Cancel order when an order is cancelled before handover — cancelled orders stay listed here and in reports.
           </p>
         </div>
         <div className="flex gap-2 text-xs font-semibold">
-          {["ALL", "PAID", "DRAFT", "REFUNDED"].map((value) => (
+          {["ALL", "PAID", "DRAFT", "CANCELLED", "REFUNDED"].map((value) => (
             <Link
               key={value}
               href={`/admin/orders?status=${value}${q ? `&q=${encodeURIComponent(q)}` : ""}`}
@@ -85,7 +85,7 @@ export default async function AdminOrdersPage({
                       {order.branch.code} · {formatDateTime(order.createdAt)}
                     </p>
                   </div>
-                  <Badge tone={order.status === "PAID" ? "olive" : order.status === "REFUNDED" ? "red" : "outline"}>{order.status}</Badge>
+                  <Badge tone={order.status === "PAID" ? "olive" : order.status === "REFUNDED" || order.status === "CANCELLED" ? "red" : "outline"}>{order.status}</Badge>
                 </div>
                 <div className="mt-3 flex items-center justify-between gap-3 text-sm">
                   <span className="min-w-0 truncate font-semibold">
@@ -103,10 +103,13 @@ export default async function AdminOrdersPage({
                   <p className="mt-1 text-[11px] font-semibold text-pomegranate">For {formatDateTime(order.scheduledFor)}</p>
                 ) : null}
                 {order.status === "PAID" && can(staff, "orders.refund") ? (
-                  <div className="mt-3 border-t border-ink/5 pt-3">
+                  <div className="mt-3 space-y-1 border-t border-ink/5 pt-3">
                     <ActionForm action={refundOrderAction} submitLabel="Refund" variant="outline" className="w-full" confirm="Refund this order and reverse loyalty?">
                       <input type="hidden" name="orderId" value={order.id} />
                       <Input name="reason" placeholder="Reason" className="mb-1 !py-1.5 text-xs" />
+                    </ActionForm>
+                    <ActionForm action={cancelOrderAction} submitLabel="Cancel order" variant="outline" size="sm" className="w-full" confirm="Cancel this order? It will show as CANCELLED in reports and loyalty will be reversed.">
+                      <input type="hidden" name="orderId" value={order.id} />
                     </ActionForm>
                   </div>
                 ) : null}
@@ -140,7 +143,7 @@ export default async function AdminOrdersPage({
                     </td>
                     <td className="p-3 text-xs text-ink/65">{order.channel}</td>
                     <td className="p-3 text-xs text-ink/65">{order.items.reduce((n, item) => n + item.quantity, 0)}</td>
-                    <td className="p-3"><Badge tone={order.status === "PAID" ? "olive" : order.status === "REFUNDED" ? "red" : "outline"}>{order.status}</Badge></td>
+                    <td className="p-3"><Badge tone={order.status === "PAID" ? "olive" : order.status === "REFUNDED" || order.status === "CANCELLED" ? "red" : "outline"}>{order.status}</Badge></td>
                     <td className="p-3 text-xs text-ink/60">
                       {formatDateTime(order.createdAt)}
                       {order.scheduledFor ? <p className="text-[11px] font-semibold text-pomegranate">For {formatDateTime(order.scheduledFor)}</p> : null}
@@ -148,10 +151,15 @@ export default async function AdminOrdersPage({
                     <td className="p-3 text-end font-semibold">{formatMoney(Number(order.total))}</td>
                     <td className="p-3 text-end">
                       {order.status === "PAID" && can(staff, "orders.refund") ? (
-                        <ActionForm action={refundOrderAction} submitLabel="Refund" variant="outline" className="inline-block min-w-36" confirm="Refund this order and reverse loyalty?">
-                          <input type="hidden" name="orderId" value={order.id} />
-                          <Input name="reason" placeholder="Reason" className="mb-1 !py-1.5 text-xs" />
-                        </ActionForm>
+                        <div className="inline-flex flex-col gap-1">
+                          <ActionForm action={refundOrderAction} submitLabel="Refund" variant="outline" className="inline-block min-w-36" confirm="Refund this order and reverse loyalty?">
+                            <input type="hidden" name="orderId" value={order.id} />
+                            <Input name="reason" placeholder="Reason" className="mb-1 !py-1.5 text-xs" />
+                          </ActionForm>
+                          <ActionForm action={cancelOrderAction} submitLabel="Cancel order" variant="outline" size="sm" className="inline-block min-w-36" confirm="Cancel this order? It will show as CANCELLED in reports and loyalty will be reversed.">
+                            <input type="hidden" name="orderId" value={order.id} />
+                          </ActionForm>
+                        </div>
                       ) : (
                         <span className="text-[11px] text-ink/65">—</span>
                       )}

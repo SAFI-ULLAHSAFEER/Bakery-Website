@@ -7,6 +7,7 @@ import { visibleBranchIds } from "@/lib/auth/scope";
 import { businessDateParts, formatDateTime } from "@/lib/dates";
 import { formatMoney } from "@/lib/money";
 import { buttonClass } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Reports · Admin" };
@@ -24,10 +25,16 @@ export default async function AdminReportsPage() {
   const customerBranch = branchIds ? { homeBranchId: { in: branchIds } } : {};
   const rewardBranch = branchIds ? { customer: { homeBranchId: { in: branchIds } } } : {};
 
-  const [orders, newCustomers, rewards, liability, snapshots, redemptionCount] = await Promise.all([
+  const [orders, cancelledOrders, newCustomers, rewards, liability, snapshots, redemptionCount] = await Promise.all([
     prisma.order.findMany({
       where: { status: "PAID", paidAt: { gte: monthStart }, ...orderBranch },
       select: { total: true, customerId: true, branchId: true },
+    }),
+    prisma.order.findMany({
+      where: { status: "CANCELLED", createdAt: { gte: monthStart }, ...orderBranch },
+      select: { id: true, orderNo: true, createdAt: true, channel: true, total: true, branch: { select: { code: true } } },
+      orderBy: { createdAt: "desc" },
+      take: 20,
     }),
     prisma.customer.count({ where: { createdAt: { gte: monthStart }, deletedAt: null, ...customerBranch } }),
     prisma.reward.count({ where: { status: "AVAILABLE", expiresAt: { gt: new Date() }, ...rewardBranch } }),
@@ -47,6 +54,7 @@ export default async function AdminReportsPage() {
   const repeatRate = uniqueCustomers ? Math.round((repeatCustomers / uniqueCustomers) * 100) : 0;
   const avgOrder = orders.length ? revenue / orders.length : 0;
   const pointsLiability = liability._sum.pointsBalance ?? 0;
+  const cancelledValue = cancelledOrders.reduce((sum, order) => sum + Number(order.total), 0);
 
   const kpis = [
     ["Revenue", formatMoney(revenue)],
@@ -57,6 +65,8 @@ export default async function AdminReportsPage() {
     ["Rewards redeemed", String(redemptionCount)],
     ["Active rewards", String(rewards)],
     ["Unused points", `${pointsLiability} pts`],
+    ["Cancelled orders", String(cancelledOrders.length)],
+    ["Cancelled value", formatMoney(cancelledValue)],
   ];
 
   const exportMonths = [...new Set(snapshots.map((snapshot) => snapshot.period))].slice(0, 6);
@@ -112,7 +122,7 @@ export default async function AdminReportsPage() {
 
         <div className="rounded-2xl border border-ink/10 bg-white/60 p-5">
           <h2 className="font-display text-lg font-semibold">CSV export</h2>
-          <p className="mt-1 text-xs text-ink/65">Order-level export of every paid order in the month, including branch and customer.</p>
+          <p className="mt-1 text-xs text-ink/65">Order-level export of every order in the month — paid, refunded and cancelled — with status, branch and customer.</p>
           <div className="mt-3 flex flex-wrap gap-2">
             {exportMonths.length
               ? exportMonths.map((month) => (
@@ -121,6 +131,42 @@ export default async function AdminReportsPage() {
               : <a href={`/api/exports/orders?month=${period}`} className={buttonClass("outline", "sm")} download>{period}</a>}
           </div>
         </div>
+      </div>
+
+      <div className="rounded-2xl border border-ink/10 bg-white/60 p-5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 className="font-display text-lg font-semibold">Cancelled orders this month</h2>
+            <p className="text-xs text-ink/65">Orders cancelled from the kitchen or backoffice. They are excluded from revenue but included in the Orders CSV with status CANCELLED.</p>
+          </div>
+          <Badge tone={cancelledOrders.length ? "red" : "outline"}>{cancelledOrders.length} cancelled</Badge>
+        </div>
+        {cancelledOrders.length ? (
+          <div className="mt-3 overflow-x-auto">
+            <table className="w-full min-w-[480px] text-sm">
+              <thead>
+                <tr className="text-[11px] font-bold uppercase tracking-[0.16em] text-ink/60">
+                  <th className="p-2 text-start">Order</th>
+                  <th className="p-2 text-start">Date</th>
+                  <th className="p-2 text-start">Channel</th>
+                  <th className="p-2 text-end">Total</th>
+                </tr>
+              </thead>
+              <tbody>
+                {cancelledOrders.map((order) => (
+                  <tr key={order.id} className="border-t border-ink/5">
+                    <td className="p-2 font-mono text-xs">{order.orderNo} <span className="text-ink/50">· {order.branch.code}</span></td>
+                    <td className="p-2 text-xs text-ink/65">{formatDateTime(order.createdAt)}</td>
+                    <td className="p-2 text-xs text-ink/65">{order.channel === "POS" ? "WALK-IN" : order.channel}</td>
+                    <td className="p-2 text-end text-xs font-semibold">{formatMoney(Number(order.total))}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ) : (
+          <p className="mt-3 text-sm text-ink/60">No cancelled orders this month.</p>
+        )}
       </div>
     </div>
   );

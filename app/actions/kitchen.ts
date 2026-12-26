@@ -6,6 +6,7 @@ import { getCurrentStaff } from "@/lib/auth/session";
 import { can } from "@/lib/auth/rbac";
 import { visibleBranchIds } from "@/lib/auth/scope";
 import { notifyOrderFulfillment } from "@/lib/services/order-notify";
+import { cancelOrder } from "@/lib/services/orders";
 import type { FulfillmentStatus } from "@prisma/client";
 
 const NEXT_STATUS: Partial<Record<FulfillmentStatus, FulfillmentStatus>> = {
@@ -63,4 +64,40 @@ export async function advanceKitchenAction(formData: FormData): Promise<void> {
   }
 
   revalidatePath("/staff/kitchen");
+}
+
+export async function cancelKitchenOrderAction(formData: FormData): Promise<void> {
+  const staff = await getCurrentStaff();
+  if (!staff || !can(staff, "kitchen")) return;
+
+  const orderId = formData.get("orderId");
+  if (typeof orderId !== "string" || !orderId) return;
+
+  const order = await prisma.order.findUnique({
+    where: { id: orderId },
+    select: { id: true, status: true, fulfillmentStatus: true, branchId: true },
+  });
+  if (!order || order.status !== "PAID") return;
+  if (order.fulfillmentStatus === "COLLECTED" || order.fulfillmentStatus === "CANCELLED") return;
+
+  const branchIds = await visibleBranchIds(staff);
+  if (branchIds && !branchIds.includes(order.branchId)) return;
+
+  const reasonField = formData.get("reason");
+  const reason =
+    typeof reasonField === "string" && reasonField.trim()
+      ? `Cancelled from kitchen: ${reasonField.trim().slice(0, 180)}`
+      : "Cancelled from kitchen";
+
+  try {
+    await cancelOrder({ orderId: order.id, staffId: staff.id, reason });
+  } catch (error) {
+    console.error("Kitchen cancel failed", error);
+    return;
+  }
+
+  revalidatePath("/staff/kitchen");
+  revalidatePath("/admin/orders");
+  revalidatePath("/admin/reports");
+  revalidatePath("/admin");
 }
