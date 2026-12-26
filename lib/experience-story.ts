@@ -1,6 +1,7 @@
 import type { Locale } from "@/lib/i18n";
 
 export type SceneId =
+  | "intro"
   | "shop"
   | "guest"
   | "left"
@@ -27,8 +28,9 @@ export type SceneId =
   | "fullcard"
   | "free";
 
-type OwnerSceneId = Exclude<SceneId, "stamp" | "stamps" | "fullcard" | "free">;
+type OwnerSceneId = Exclude<SceneId, "intro" | "stamp" | "stamps" | "fullcard" | "free">;
 type CustomerSceneId =
+  | "intro"
   | "guest"
   | "qr"
   | "details"
@@ -236,6 +238,7 @@ const SCENES_AR: Record<OwnerSceneId, SceneCopy> = {
 
 /* ── Customer story: enter → scan → join → treat → stamps → friends → free wrap ── */
 export const CUSTOMER_SCENE_ORDER: CustomerSceneId[] = [
+  "intro",
   "guest",
   "qr",
   "details",
@@ -250,6 +253,7 @@ export const CUSTOMER_SCENE_ORDER: CustomerSceneId[] = [
 ];
 
 const CUSTOMER_DURATIONS: Record<CustomerSceneId, number> = {
+  intro: 6.0,
   guest: 3.4,
   qr: 3.9,
   details: 4.4,
@@ -264,6 +268,7 @@ const CUSTOMER_DURATIONS: Record<CustomerSceneId, number> = {
 };
 
 const CUSTOMER_SCENES_EN: Record<CustomerSceneId, SceneCopy> = {
+  intro: { label: "Welcome to LAAM", captions: [[0, "fresh wraps & falafel, *rolled daily*"], [2.9, "order online, earn stamps — *get rewarded*"]] },
   guest: { label: "Walk in", captions: [[0, "you walk in *hungry*"], [1.9, "leave *happy & rewarded*"]] },
   qr: { label: "The table QR", captions: [[0, "see the QR on *your table*"], [1.9, "one scan — *no app needed*"]] },
   details: { label: "Join in seconds", captions: [[0, "name, number, *birthday*"], [2.3, "10 seconds — *you're in*"]] },
@@ -278,6 +283,7 @@ const CUSTOMER_SCENES_EN: Record<CustomerSceneId, SceneCopy> = {
 };
 
 const CUSTOMER_SCENES_FR: Record<CustomerSceneId, SceneCopy> = {
+  intro: { label: "Bienvenue chez LAAM", captions: [[0, "des wraps frais, *roulés chaque jour*"], [2.9, "commandez en ligne, gagnez des tampons — *soyez récompensé*"]] },
   guest: { label: "Bienvenue", captions: [[0, "tu entres avec *la faim*"], [1.9, "tu repars *heureux et récompensé*"]] },
   qr: { label: "Le QR de la table", captions: [[0, "le QR est sur *ta table*"], [1.9, "un scan — *sans application*"]] },
   details: { label: "Inscription en 10 secondes", captions: [[0, "nom, numéro, *anniversaire*"], [2.3, "10 secondes — *c'est fait*"]] },
@@ -292,6 +298,7 @@ const CUSTOMER_SCENES_FR: Record<CustomerSceneId, SceneCopy> = {
 };
 
 const CUSTOMER_SCENES_AR: Record<CustomerSceneId, SceneCopy> = {
+  intro: { label: "مرحباً بكم في LAAM", captions: [[0, "شاورما وفلافل — *تُلفّ طازجة كل يوم*"], [2.9, "اطلب أونلاين واجمع الأختام — *واحصل على مكافآتك*"]] },
   guest: { label: "أهلاً بك", captions: [[0, "تدخل *جائعاً*"], [1.9, "وتخرج *سعيداً ومعك مكافأة*"]] },
   qr: { label: "رمز الطاولة", captions: [[0, "رمز QR على *طاولتك*"], [1.9, "مسحة واحدة — *بدون تطبيق*"]] },
   details: { label: "سجّل في ثوانٍ", captions: [[0, "الاسم، الرقم، *عيد الميلاد*"], [2.3, "10 ثوانٍ — *وأنت معنا*"]] },
@@ -450,7 +457,7 @@ const CUSTOMER_COPY: Record<Locale, ExperienceCopy> = {
     nav: "Experience",
     eyebrow: "The LAAM Club · how it works",
     title: "From a single *scan*",
-    intro: "47 seconds: how the LAAM Club works — scan, eat, collect stamps, bring friends and unlock free treats.",
+    intro: "53 seconds: how the LAAM Club works — scan, eat, collect stamps, bring friends and unlock free treats.",
     stepWord: "Step",
     ofWord: "of",
     playLabel: "Play story",
@@ -486,16 +493,16 @@ const CUSTOMER_COPY: Record<Locale, ExperienceCopy> = {
     backHome: "Back to home",
     teaserKicker: "The LAAM Club · in motion",
     teaserTitle: "From a single *scan*",
-    teaserText: "Watch a 47-second animated story: scan, eat, earn stamps — and unlock free treats.",
+    teaserText: "Watch a 53-second animated story: scan, eat, earn stamps — and unlock free treats.",
     teaserCta: "Play the story",
-    teaserNote: "47 sec · no sound needed",
+    teaserNote: "53 sec · no sound needed",
   },
   fr: {
     nav: "Expérience",
     eyebrow: "Le LAAM Club · comment ça marche",
     title: "D'un seul *scan*",
     intro:
-      "47 secondes : comment marche le LAAM Club — scanner, manger, collectionner des tampons, inviter des amis et débloquer des cadeaux.",
+      "53 secondes : comment marche le LAAM Club — scanner, manger, collectionner des tampons, inviter des amis et débloquer des cadeaux.",
     stepWord: "Étape",
     ofWord: "sur",
     playLabel: "Lire l'histoire",
@@ -532,15 +539,15 @@ const CUSTOMER_COPY: Record<Locale, ExperienceCopy> = {
     teaserKicker: "Le LAAM Club · en mouvement",
     teaserTitle: "D'un seul *scan*",
     teaserText:
-      "Regardez une histoire animée de 47 secondes : scannez, mangez, gagnez des tampons — et débloquez des cadeaux.",
+      "Regardez une histoire animée de 53 secondes : scannez, mangez, gagnez des tampons — et débloquez des cadeaux.",
     teaserCta: "Lire l'histoire",
-    teaserNote: "47 s · sans son",
+    teaserNote: "53 s · sans son",
   },
   ar: {
     nav: "التجربة",
     eyebrow: "نادي LAAM · كيف يعمل",
     title: "من *مسحة واحدة*",
-    intro: "47 ثانية: كيف يعمل نادي LAAM — امسح، كُل، اجمع الأختام، ادعُ أصدقاءك واحصل على مكافآت مجانية.",
+    intro: "53 ثانية: كيف يعمل نادي LAAM — امسح، كُل، اجمع الأختام، ادعُ أصدقاءك واحصل على مكافآت مجانية.",
     stepWord: "الخطوة",
     ofWord: "من",
     playLabel: "تشغيل القصة",
@@ -576,9 +583,9 @@ const CUSTOMER_COPY: Record<Locale, ExperienceCopy> = {
     backHome: "العودة للرئيسية",
     teaserKicker: "نادي LAAM · في حركة",
     teaserTitle: "من *مسحة واحدة*",
-    teaserText: "شاهد قصة متحركة في 47 ثانية: امسح، كُل، اجمع الأختام — واحصل على مكافآت مجانية.",
+    teaserText: "شاهد قصة متحركة في 53 ثانية: امسح، كُل، اجمع الأختام — واحصل على مكافآت مجانية.",
     teaserCta: "شغّل القصة",
-    teaserNote: "47 ثانية · بدون صوت",
+    teaserNote: "53 ثانية · بدون صوت",
   },
 };
 

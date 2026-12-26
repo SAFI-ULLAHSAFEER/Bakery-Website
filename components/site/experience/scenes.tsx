@@ -14,10 +14,10 @@ import {
 import type { SceneId } from "@/lib/experience-story";
 
 /* ── Palette ─────────────────────────────────────────── */
-const INK = "#f4efff";
-const LINE = "#efe6ff";
-const LAV = "#c4b5fd";
-const SOFT = "#a78bfa";
+const INK = "#f4ece0";
+const LINE = "#efe2cb";
+const SAND = "#d8c0a0";
+const SOFT = "#b8a488";
 
 /* Per-element animation delay: style={d(0.4)} → --d: 0.4s */
 const d = (delay = 0, vars: Record<string, string | number> = {}) =>
@@ -28,35 +28,35 @@ export function ExpDefs() {
   return (
     <defs>
       <linearGradient id="exp-beam" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stopColor="#efe4ff" stopOpacity="0.92" />
-        <stop offset="0.28" stopColor="#b794ff" stopOpacity="0.42" />
-        <stop offset="1" stopColor="#7c3aed" stopOpacity="0" />
+        <stop offset="0" stopColor="#f4ece0" stopOpacity="0.92" />
+        <stop offset="0.28" stopColor="#e6cfa8" stopOpacity="0.42" />
+        <stop offset="1" stopColor="#a98657" stopOpacity="0" />
       </linearGradient>
       <radialGradient id="exp-floor" cx="0.5" cy="0.5" r="0.5">
-        <stop offset="0" stopColor="#b69cff" stopOpacity="0.5" />
-        <stop offset="0.6" stopColor="#7c3aed" stopOpacity="0.16" />
-        <stop offset="1" stopColor="#7c3aed" stopOpacity="0" />
+        <stop offset="0" stopColor="#d8c0a0" stopOpacity="0.5" />
+        <stop offset="0.6" stopColor="#a98657" stopOpacity="0.16" />
+        <stop offset="1" stopColor="#a98657" stopOpacity="0" />
       </radialGradient>
       <radialGradient id="exp-bulb" cx="0.5" cy="0.5" r="0.5">
         <stop offset="0" stopColor="#ffffff" stopOpacity="1" />
-        <stop offset="0.45" stopColor="#d9c6ff" stopOpacity="0.85" />
-        <stop offset="1" stopColor="#a78bfa" stopOpacity="0" />
+        <stop offset="0.45" stopColor="#ecd9bb" stopOpacity="0.85" />
+        <stop offset="1" stopColor="#b8a488" stopOpacity="0" />
       </radialGradient>
       <radialGradient id="exp-halo" cx="0.5" cy="0.5" r="0.5">
-        <stop offset="0" stopColor="#b69cff" stopOpacity="0.36" />
-        <stop offset="1" stopColor="#7c3aed" stopOpacity="0" />
+        <stop offset="0" stopColor="#d8c0a0" stopOpacity="0.36" />
+        <stop offset="1" stopColor="#a98657" stopOpacity="0" />
       </radialGradient>
       <linearGradient id="exp-card" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stopColor="#1a1130" />
-        <stop offset="1" stopColor="#0d0719" />
+        <stop offset="0" stopColor="#1a2948" />
+        <stop offset="1" stopColor="#101b31" />
       </linearGradient>
       <linearGradient id="exp-ticket" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0" stopColor="#261846" />
-        <stop offset="1" stopColor="#120a26" />
+        <stop offset="0" stopColor="#22355c" />
+        <stop offset="1" stopColor="#132340" />
       </linearGradient>
       <linearGradient id="exp-btn" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0" stopColor="#efe4ff" />
-        <stop offset="1" stopColor="#b69cff" />
+        <stop offset="0" stopColor="#f4ece0" />
+        <stop offset="1" stopColor="#d8c0a0" />
       </linearGradient>
       <filter id="exp-glow" x="-50%" y="-50%" width="200%" height="200%">
         <feGaussianBlur stdDeviation="6" result="blur" />
@@ -84,7 +84,7 @@ export function ExpDefs() {
 }
 
 /* ── Real scannable QR (used in-scene + on the page) ─── */
-export function QrCode({ value, size = 200, fg = "#f4efff" }: { value: string; size?: number; fg?: string }) {
+export function QrCode({ value, size = 200, fg = "#f4ece0" }: { value: string; size?: number; fg?: string }) {
   return <QRCodeSVG value={value} size={size} fgColor={fg} bgColor="transparent" level="M" marginSize={0} />;
 }
 
@@ -92,7 +92,7 @@ function QrInSvg({ x, y, size, value }: { x: number; y: number; size: number; va
   return (
     <foreignObject x={x} y={y} width={size} height={size}>
       <div style={{ width: size, height: size }}>
-        <QRCodeSVG value={value} size={size} fgColor="#f4efff" bgColor="transparent" level="M" marginSize={0} />
+        <QRCodeSVG value={value} size={size} fgColor="#f4ece0" bgColor="transparent" level="M" marginSize={0} />
       </div>
     </foreignObject>
   );
@@ -124,7 +124,7 @@ function Lamp({
       />
       <path
         d={`M ${x - 46} ${top + 12} Q ${x - 38} ${top - 6} ${x - 16} ${top - 18} L ${x + 16} ${top - 18} Q ${x + 38} ${top - 6} ${x + 46} ${top + 12} Z`}
-        fill="#100a22"
+        fill="#101c33"
         stroke={INK}
         strokeWidth={2.4}
         strokeLinejoin="round"
@@ -166,9 +166,9 @@ function Person({
     <g transform={`translate(${x} ${y}) scale(${scale})`}>
       <g className={className} style={d(delay)}>
         {!dim ? (
-          <ellipse cx={0} cy={-96} rx={48} ry={88} fill="#b69cff" opacity={0.3} className="exp-a-pulse" style={d(delay + 0.3)} />
+          <ellipse cx={0} cy={-96} rx={48} ry={88} fill="#d8c0a0" opacity={0.3} className="exp-a-pulse" style={d(delay + 0.3)} />
         ) : null}
-        <g fill={dim ? "#3a2c66" : "#ffffff"} opacity={dim ? 0.62 : 1} filter={dim ? undefined : "url(#exp-glow-sm)"}>
+        <g fill={dim ? "#2f4670" : "#ffffff"} opacity={dim ? 0.62 : 1} filter={dim ? undefined : "url(#exp-glow-sm)"}>
           <circle cx={0} cy={-126} r={23} />
           <rect x={-26} y={-97} width={52} height={97} rx={26} />
         </g>
@@ -196,10 +196,10 @@ function Table({
   return (
     <g transform={`translate(${x} ${y}) scale(${scale})`}>
       <g className={className} style={d(delay)}>
-        <ellipse cx={0} cy={72} rx={40} ry={9} fill="#0d0819" stroke={LINE} strokeWidth={2} />
+        <ellipse cx={0} cy={72} rx={40} ry={9} fill="#0e1a2f" stroke={LINE} strokeWidth={2} />
         <line x1={0} y1={8} x2={0} y2={72} stroke={LINE} strokeWidth={2.2} />
-        <ellipse cx={0} cy={0} rx={86} ry={22} fill="#0e0820" stroke={LINE} strokeWidth={2.4} />
-        <ellipse cx={0} cy={-3} rx={58} ry={12} fill="#130b28" stroke={SOFT} strokeWidth={1.4} opacity={0.7} />
+        <ellipse cx={0} cy={0} rx={86} ry={22} fill="#101b31" stroke={LINE} strokeWidth={2.4} />
+        <ellipse cx={0} cy={-3} rx={58} ry={12} fill="#132340" stroke={SOFT} strokeWidth={1.4} opacity={0.7} />
       </g>
       {children ? <g transform="translate(0 -14)">{children}</g> : null}
     </g>
@@ -224,13 +224,13 @@ function Counter({
       <g className={className} style={d(delay)}>
         <path
           d="M -122 0 L 122 18 L 122 134 L -122 112 Z"
-          fill="#0e0820"
+          fill="#101b31"
           stroke={LINE}
           strokeWidth={2.6}
           strokeLinejoin="round"
           filter="url(#exp-glow)"
         />
-        <path d="M -100 24 L 100 40 L 100 108 L -100 92 Z" fill="none" stroke={LAV} strokeOpacity={0.22} strokeWidth={1.4} />
+        <path d="M -100 24 L 100 40 L 100 108 L -100 92 Z" fill="none" stroke={SAND} strokeOpacity={0.22} strokeWidth={1.4} />
       </g>
     </g>
   );
@@ -259,7 +259,7 @@ function Card({
     <g transform={`translate(${x} ${y})`}>
       <g className={className} style={d(delay)}>
         <rect x={0} y={0} width={w} height={h} rx={r} fill="url(#exp-card)" stroke={LINE} strokeWidth={2.6} filter="url(#exp-glow)" />
-        <rect x={5} y={5} width={w - 10} height={h - 10} rx={Math.max(4, r - 5)} fill="none" stroke={LAV} strokeOpacity={0.16} strokeWidth={1.2} />
+        <rect x={5} y={5} width={w - 10} height={h - 10} rx={Math.max(4, r - 5)} fill="none" stroke={SAND} strokeOpacity={0.16} strokeWidth={1.2} />
         {children}
       </g>
     </g>
@@ -294,8 +294,8 @@ function Bubble({
   return (
     <g>
       <g className={className} style={d(delay)}>
-        {tailPath ? <path d={tailPath} fill="#150e2c" stroke={LINE} strokeWidth={2.4} strokeLinejoin="round" /> : null}
-        <rect x={x} y={y} width={w} height={h} rx={r} fill="#150e2c" fillOpacity={0.96} stroke={LINE} strokeWidth={2.4} filter="url(#exp-glow)" />
+        {tailPath ? <path d={tailPath} fill="#16264a" stroke={LINE} strokeWidth={2.4} strokeLinejoin="round" /> : null}
+        <rect x={x} y={y} width={w} height={h} rx={r} fill="#16264a" fillOpacity={0.96} stroke={LINE} strokeWidth={2.4} filter="url(#exp-glow)" />
         {children}
       </g>
     </g>
@@ -322,8 +322,8 @@ function Phone({
   return (
     <g transform={`translate(${x} ${y})`}>
       <g className={className} style={d(delay)}>
-        <rect x={0} y={0} width={w} height={h} rx={30} fill="#0e0820" stroke={LINE} strokeWidth={2.8} filter="url(#exp-glow)" />
-        <rect x={9} y={9} width={w - 18} height={h - 18} rx={22} fill="#130c28" stroke={LAV} strokeOpacity={0.2} strokeWidth={1.2} />
+        <rect x={0} y={0} width={w} height={h} rx={30} fill="#101b31" stroke={LINE} strokeWidth={2.8} filter="url(#exp-glow)" />
+        <rect x={9} y={9} width={w - 18} height={h - 18} rx={22} fill="#132340" stroke={SAND} strokeOpacity={0.2} strokeWidth={1.2} />
         <rect x={w / 2 - 22} y={16} width={44} height={6} rx={3} fill={LINE} opacity={0.85} />
         {children}
       </g>
@@ -358,7 +358,7 @@ function QrBadge({
         <rect x={0} y={0} width={w} height={h} rx={24} fill="url(#exp-card)" stroke={LINE} strokeWidth={3} filter="url(#exp-glow)" />
         <QrInSvg x={26} y={26} size={size} value={value} />
         {label ? (
-          <text x={w / 2} y={h - 17} textAnchor="middle" fontSize={labelSize} fontWeight={700} fill={LAV} letterSpacing="0.04em">
+          <text x={w / 2} y={h - 17} textAnchor="middle" fontSize={labelSize} fontWeight={700} fill={SAND} letterSpacing="0.04em">
             {label}
           </text>
         ) : null}
@@ -411,13 +411,13 @@ function Coupon({
       <g className={className} style={d(delay)}>
         <ellipse cx={w / 2} cy={h / 2} rx={w * 0.62} ry={h * 0.72} fill="url(#exp-halo)" />
         <path d={path} fill="url(#exp-ticket)" stroke={LINE} strokeWidth={2.8} strokeLinejoin="round" filter="url(#exp-glow)" />
-        <text x={w / 2} y={56} textAnchor="middle" fontSize={36} fontWeight={800} fill="#f8f4ff" letterSpacing="0.05em" className="exp-poster">
+        <text x={w / 2} y={56} textAnchor="middle" fontSize={36} fontWeight={800} fill="#fbf6ec" letterSpacing="0.05em" className="exp-poster">
           {head1}
         </text>
-        <text x={w / 2} y={96} textAnchor="middle" fontSize={30} fill={LAV} className="exp-serif">
+        <text x={w / 2} y={96} textAnchor="middle" fontSize={30} fill={SAND} className="exp-serif">
           {head2}
         </text>
-        <line x1={32} y1={118} x2={w - 32} y2={118} stroke={LAV} strokeOpacity={0.42} strokeWidth={1.6} strokeDasharray="2 7" />
+        <line x1={32} y1={118} x2={w - 32} y2={118} stroke={SAND} strokeOpacity={0.42} strokeWidth={1.6} strokeDasharray="2 7" />
         {dots > 0
           ? Array.from({ length: dots }).map((_, i) => (
               <circle
@@ -425,13 +425,13 @@ function Coupon({
                 cx={46 + i * ((w - 92) / (dots - 1))}
                 cy={142}
                 r={5}
-                fill={i < filled ? "#e9dcff" : "#3b2d63"}
+                fill={i < filled ? "#e6d3b5" : "#2f4670"}
                 className={i < filled ? "exp-a-dot" : undefined}
                 style={d(delay + 0.55 + i * 0.08)}
               />
             ))
           : null}
-        <text x={w / 2} y={footY} textAnchor="middle" fontSize={14} fontWeight={700} fill={LAV} letterSpacing="0.24em">
+        <text x={w / 2} y={footY} textAnchor="middle" fontSize={14} fontWeight={700} fill={SAND} letterSpacing="0.24em">
           {foot ?? `${days} DAYS`}
         </text>
       </g>
@@ -462,12 +462,12 @@ function MiniTicket({
     <g transform={`translate(${cx} ${cy}) rotate(${rotate})`}>
       <g className="exp-a-pop" style={d(delay)}>
         <rect x={-w / 2} y={-h / 2} width={w} height={h} rx={14} fill="url(#exp-ticket)" stroke={LINE} strokeWidth={2.4} filter="url(#exp-glow)" />
-        <circle cx={-w / 2} cy={0} r={8} fill="#070412" stroke={LINE} strokeWidth={2} />
-        <circle cx={w / 2} cy={0} r={8} fill="#070412" stroke={LINE} strokeWidth={2} />
-        <text x={0} y={-4} textAnchor="middle" fontSize={24} fontWeight={800} fill="#f8f4ff" letterSpacing="0.04em" className="exp-poster">
+        <circle cx={-w / 2} cy={0} r={8} fill="#0d1729" stroke={LINE} strokeWidth={2} />
+        <circle cx={w / 2} cy={0} r={8} fill="#0d1729" stroke={LINE} strokeWidth={2} />
+        <text x={0} y={-4} textAnchor="middle" fontSize={24} fontWeight={800} fill="#fbf6ec" letterSpacing="0.04em" className="exp-poster">
           {head}
         </text>
-        <text x={0} y={22} textAnchor="middle" fontSize={18} fill={LAV} className="exp-serif">
+        <text x={0} y={22} textAnchor="middle" fontSize={18} fill={SAND} className="exp-serif">
           {sub}
         </text>
       </g>
@@ -492,9 +492,9 @@ function NodeIcon({
   return (
     <g transform={`translate(${x} ${y})`}>
       <g className="exp-a-pop" style={d(delay)}>
-        <circle r={r} fill="#0e0820" stroke={LINE} strokeWidth={2.4} filter="url(#exp-glow)" />
+        <circle r={r} fill="#101b31" stroke={LINE} strokeWidth={2.4} filter="url(#exp-glow)" />
         <g transform={`translate(${-s / 2} ${-s / 2})`}>
-          <g color="#f4efff">{children}</g>
+          <g color="#f4ece0">{children}</g>
         </g>
       </g>
     </g>
@@ -507,15 +507,15 @@ function Envelope({ x, y, delay = 0, label }: { x: number; y: number; delay?: nu
       <g className="exp-a-pop" style={d(delay)}>
         {label ? (
           <g>
-            <rect x={-72} y={-106} width={144} height={36} rx={9} fill="#150e2c" stroke={LINE} strokeWidth={2} />
-            <text x={0} y={-81} textAnchor="middle" fontSize={15} fontWeight={700} fill={LAV} letterSpacing="0.08em">
+            <rect x={-72} y={-106} width={144} height={36} rx={9} fill="#16264a" stroke={LINE} strokeWidth={2} />
+            <text x={0} y={-81} textAnchor="middle" fontSize={15} fontWeight={700} fill={SAND} letterSpacing="0.08em">
               {label}
             </text>
           </g>
         ) : null}
         <rect x={-86} y={-58} width={172} height={112} rx={12} fill="url(#exp-card)" stroke={LINE} strokeWidth={2.8} filter="url(#exp-glow)" />
         <path d="M -84 -52 L 0 14 L 84 -52" fill="none" stroke={LINE} strokeWidth={2.4} strokeLinejoin="round" />
-        <path d="M -84 48 L -24 -4 M 84 48 L 24 -4" fill="none" stroke={LAV} strokeOpacity={0.4} strokeWidth={1.6} />
+        <path d="M -84 48 L -24 -4 M 84 48 L 24 -4" fill="none" stroke={SAND} strokeOpacity={0.4} strokeWidth={1.6} />
       </g>
     </g>
   );
@@ -526,19 +526,19 @@ function Cake({ x, y, delay = 0 }: { x: number; y: number; delay?: number }) {
     <g transform={`translate(${x} ${y})`}>
       <g className="exp-a-pop" style={d(delay)}>
         <ellipse cx={0} cy={4} rx={86} ry={18} fill="url(#exp-halo)" />
-        <rect x={-64} y={-36} width={128} height={42} rx={10} fill="#150e2c" stroke={LINE} strokeWidth={2.6} filter="url(#exp-glow)" />
+        <rect x={-64} y={-36} width={128} height={42} rx={10} fill="#16264a" stroke={LINE} strokeWidth={2.6} filter="url(#exp-glow)" />
         <path
           d="M -64 -30 q 10.6 -12 21.3 0 q 10.7 -12 21.4 0 q 10.6 -12 21.3 0 q 10.7 -12 21.4 0 q 10.6 -12 21.3 0 q 10.7 -12 21.3 0"
           fill="none"
-          stroke={LAV}
+          stroke={SAND}
           strokeWidth={2.4}
         />
-        <rect x={-48} y={-70} width={96} height={38} rx={10} fill="#150e2c" stroke={LINE} strokeWidth={2.6} />
-        <path d="M -48 -64 q 12 -11 24 0 q 12 -11 24 0 q 12 -11 24 0 q 12 -11 24 0" fill="none" stroke={LAV} strokeWidth={2.2} />
+        <rect x={-48} y={-70} width={96} height={38} rx={10} fill="#16264a" stroke={LINE} strokeWidth={2.6} />
+        <path d="M -48 -64 q 12 -11 24 0 q 12 -11 24 0 q 12 -11 24 0 q 12 -11 24 0" fill="none" stroke={SAND} strokeWidth={2.2} />
         <rect x={-3.5} y={-94} width={7} height={24} rx={3} fill={LINE} />
         <g className="exp-a-pulse" style={d(delay + 0.5)}>
-          <ellipse cx={0} cy={-104} rx={16} ry={20} fill="#c4b5fd" opacity={0.55} filter="url(#exp-soft-sm)" />
-          <ellipse cx={0} cy={-102} rx={6} ry={10} fill="#f6eeff" filter="url(#exp-glow-sm)" />
+          <ellipse cx={0} cy={-104} rx={16} ry={20} fill="#d8c0a0" opacity={0.55} filter="url(#exp-soft-sm)" />
+          <ellipse cx={0} cy={-102} rx={6} ry={10} fill="#f9f3e8" filter="url(#exp-glow-sm)" />
         </g>
       </g>
     </g>
@@ -550,9 +550,9 @@ function Bell({ x, y, delay = 0 }: { x: number; y: number; delay?: number }) {
     <g transform={`translate(${x} ${y})`}>
       <g className="exp-a-pop" style={d(delay)}>
         <circle r={46} fill="url(#exp-halo)" />
-        <path d="M -22 12 C -18 -8 -14 -18 0 -18 C 14 -18 18 -8 22 12 Z" fill="#150e2c" stroke={LINE} strokeWidth={2.4} strokeLinejoin="round" filter="url(#exp-glow-sm)" />
+        <path d="M -22 12 C -18 -8 -14 -18 0 -18 C 14 -18 18 -8 22 12 Z" fill="#16264a" stroke={LINE} strokeWidth={2.4} strokeLinejoin="round" filter="url(#exp-glow-sm)" />
         <circle cx={0} cy={18} r={5} fill={LINE} />
-        <path d="M -34 -2 C -38 -14 -32 -30 -18 -36 M 34 -2 C 38 -14 32 -30 18 -36" fill="none" stroke={LAV} strokeWidth={2} opacity={0.75} />
+        <path d="M -34 -2 C -38 -14 -32 -30 -18 -36 M 34 -2 C 38 -14 32 -30 18 -36" fill="none" stroke={SAND} strokeWidth={2} opacity={0.75} />
       </g>
     </g>
   );
@@ -564,14 +564,14 @@ function CalendarStrip({ x, y, delay = 0 }: { x: number; y: number; delay?: numb
       {Array.from({ length: 8 }).map((_, i) => (
         <g key={i} transform={`translate(${i * 62} 0)`}>
           <g className="exp-a-rise" style={d(delay + i * 0.07)}>
-            <rect x={0} y={0} width={52} height={52} rx={12} fill="#0e0820" stroke={i === 7 ? LAV : "rgba(239,230,255,0.42)"} strokeWidth={i === 7 ? 2.4 : 1.8} />
+            <rect x={0} y={0} width={52} height={52} rx={12} fill="#101b31" stroke={i === 7 ? SAND : "rgba(244, 236, 224, 0.42)"} strokeWidth={i === 7 ? 2.4 : 1.8} />
             {i < 7 ? (
-              <text x={26} y={34} textAnchor="middle" fontSize={23} fontWeight={700} fill="#f4efff">
+              <text x={26} y={34} textAnchor="middle" fontSize={23} fontWeight={700} fill="#f4ece0">
                 {7 - i}
               </text>
             ) : (
               <g transform="translate(26 26)">
-                <StarPolygon r={13} fill={LAV} />
+                <StarPolygon r={13} fill={SAND} />
               </g>
             )}
           </g>
@@ -598,17 +598,17 @@ function FormField({
 }) {
   return (
     <g>
-      <text x={28} y={y + 12} fontSize={10} fontWeight={700} fill={LAV} letterSpacing="0.18em">
+      <text x={28} y={y + 12} fontSize={10} fontWeight={700} fill={SAND} letterSpacing="0.18em">
         {label}
       </text>
       <g className="exp-a-rise" style={d(delay)}>
-        <rect x={24} y={y + 20} width={w - 48} height={30} rx={8} fill="#1a1233" stroke="rgba(239,230,255,0.35)" strokeWidth={1.4} />
-        <text x={36} y={y + 40} fontSize={14} fontWeight={600} fill="#f4efff">
+        <rect x={24} y={y + 20} width={w - 48} height={30} rx={8} fill="#1a2948" stroke="rgba(244, 236, 224, 0.35)" strokeWidth={1.4} />
+        <text x={36} y={y + 40} fontSize={14} fontWeight={600} fill="#f4ece0">
           {value}
         </text>
       </g>
       <g className="exp-a-pop" style={d(checkDelay)}>
-        <circle cx={w - 42} cy={y + 35} r={9} fill="#7c3aed" />
+        <circle cx={w - 42} cy={y + 35} r={9} fill="#a98657" />
         <path d={`M ${w - 46.5} ${y + 35} l 3.5 3.5 l 6.5 -7.5`} fill="none" stroke="#fff" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" />
       </g>
     </g>
@@ -623,11 +623,11 @@ function SceneShop() {
       <Lamp x={400} top={96} floor={640} spread={240} delay={0.05} />
       <Person x={420} y={612} delay={0.28} />
       <Counter x={400} y={586} delay={0.46} />
-      <text x={740} y={214} textAnchor="middle" fontSize={46} fill={LAV} letterSpacing="0.26em" className="exp-poster exp-a-fade" style={d(0.75)}>
+      <text x={740} y={214} textAnchor="middle" fontSize={46} fill={SAND} letterSpacing="0.26em" className="exp-poster exp-a-fade" style={d(0.75)}>
         LAAM
       </text>
       <g className="exp-a-fade" style={d(0.95)}>
-        <rect x={698} y={236} width={84} height={30} rx={8} fill="#150e2c" stroke={LINE} strokeWidth={2} />
+        <rect x={698} y={236} width={84} height={30} rx={8} fill="#16264a" stroke={LINE} strokeWidth={2} />
         <text x={740} y={256} textAnchor="middle" fontSize={13} fontWeight={700} fill={LINE} letterSpacing="0.22em">
           OPEN
         </text>
@@ -689,10 +689,10 @@ function SceneSame() {
       <Person x={330} y={612} delay={0.18} />
       <Counter x={320} y={586} scale={0.9} delay={0.32} />
       <Card x={360} y={56} w={280} h={128} r={16} delay={0.22}>
-        <text x={140} y={34} textAnchor="middle" fontSize={14} fontWeight={700} fill={LAV} letterSpacing="0.26em">
+        <text x={140} y={34} textAnchor="middle" fontSize={14} fontWeight={700} fill={SAND} letterSpacing="0.26em">
           CAME BACK
         </text>
-        <text x={140} y={102} textAnchor="middle" fontSize={70} fontWeight={800} fill="#f8f4ff" className="exp-poster">
+        <text x={140} y={102} textAnchor="middle" fontSize={70} fontWeight={800} fill="#fbf6ec" className="exp-poster">
           0
         </text>
       </Card>
@@ -713,20 +713,20 @@ function SceneFix() {
         <g className="exp-a-pop" style={d(0.15)}>
           <circle r={188} fill="url(#exp-halo)" />
           <circle r={150} fill="none" stroke={LINE} strokeWidth={2.4} strokeDasharray="3 12" className="exp-a-spin" style={d(0, { "--dur": "36s" })} />
-          <circle r={122} fill="none" stroke={LAV} strokeOpacity={0.5} strokeWidth={2} />
-          <circle r={168} fill="none" stroke={LAV} strokeOpacity={0.22} strokeWidth={1.4} />
-          <circle r={104} fill="#0d0719" fillOpacity={0.88} stroke={LINE} strokeWidth={2.6} filter="url(#exp-glow)" />
-          <text x={0} y={10} textAnchor="middle" fontSize={68} fontWeight={800} fill="#f8f4ff" className="exp-poster">
+          <circle r={122} fill="none" stroke={SAND} strokeOpacity={0.5} strokeWidth={2} />
+          <circle r={168} fill="none" stroke={SAND} strokeOpacity={0.22} strokeWidth={1.4} />
+          <circle r={104} fill="#101b31" fillOpacity={0.88} stroke={LINE} strokeWidth={2.6} filter="url(#exp-glow)" />
+          <text x={0} y={10} textAnchor="middle" fontSize={68} fontWeight={800} fill="#fbf6ec" className="exp-poster">
             28
           </text>
-          <text x={0} y={40} textAnchor="middle" fontSize={13} fontWeight={700} fill={LAV} letterSpacing="0.24em">
+          <text x={0} y={40} textAnchor="middle" fontSize={13} fontWeight={700} fill={SAND} letterSpacing="0.24em">
             NEVER CAME BACK
           </text>
           <g transform="translate(118 -100)">
             <g className="exp-a-pop" style={d(1.85)}>
-              <circle r={26} fill="#150e2c" stroke={LINE} strokeWidth={2.4} filter="url(#exp-glow)" />
+              <circle r={26} fill="#16264a" stroke={LINE} strokeWidth={2.4} filter="url(#exp-glow)" />
               <g transform="translate(-12 -12)">
-                <IconQr size={24} color="#f4efff" strokeWidth={2} />
+                <IconQr size={24} color="#f4ece0" strokeWidth={2} />
               </g>
             </g>
           </g>
@@ -741,14 +741,14 @@ function SceneQr({ qrValue }: { qrValue: string }) {
     <>
       <Lamp x={520} top={92} floor={640} spread={250} delay={0.02} />
       <g className="exp-a-fade" style={d(0.1)}>
-        <rect x={150} y={170} width={96} height={32} rx={8} fill="#150e2c" stroke={LINE} strokeWidth={2} />
+        <rect x={150} y={170} width={96} height={32} rx={8} fill="#16264a" stroke={LINE} strokeWidth={2} />
         <text x={198} y={191} textAnchor="middle" fontSize={13} fontWeight={700} fill={LINE} letterSpacing="0.22em">
           OPEN
         </text>
-        <rect x={150} y={206} width={96} height={220} rx={4} fill="#0e0820" fillOpacity={0.6} stroke={LINE} strokeOpacity={0.45} strokeWidth={2} />
+        <rect x={150} y={206} width={96} height={220} rx={4} fill="#101b31" fillOpacity={0.6} stroke={LINE} strokeOpacity={0.45} strokeWidth={2} />
       </g>
       <Person x={250} y={648} scale={0.94} className="exp-a-left" delay={0.12} />
-      <text x={250} y={462} textAnchor="middle" fontSize={15} fontWeight={700} fill={LAV} letterSpacing="0.22em" className="exp-a-fade" style={d(0.55)}>
+      <text x={250} y={462} textAnchor="middle" fontSize={15} fontWeight={700} fill={SAND} letterSpacing="0.22em" className="exp-a-fade" style={d(0.55)}>
         EMILY
       </text>
       <Table x={590} y={650} delay={0.4} />
@@ -763,20 +763,20 @@ function SceneScan({ qrValue }: { qrValue: string }) {
       <Lamp x={470} top={84} floor={640} spread={280} delay={0.02} />
       <Table x={340} y={650} delay={0.2} />
       <QrBadge cx={340} cy={520} size={116} value={qrValue} label="SCAN · 10% OFF" delay={0.35} />
-      <polygon points="598,400 598,520 476,492 476,456" fill={LAV} opacity={0.28} filter="url(#exp-soft-sm)" className="exp-a-fade" style={d(1.45)} />
+      <polygon points="598,400 598,520 476,492 476,456" fill={SAND} opacity={0.28} filter="url(#exp-soft-sm)" className="exp-a-fade" style={d(1.45)} />
       <Phone x={592} y={288} w={196} h={372} delay={0.55}>
         <text x={98} y={62} textAnchor="middle" fontSize={15} fontWeight={700} fill={LINE} letterSpacing="0.06em">
           Scan
         </text>
-        <rect x={34} y={84} width={128} height={128} rx={16} fill="#0a0616" stroke={LAV} strokeOpacity={0.5} strokeWidth={1.6} />
+        <rect x={34} y={84} width={128} height={128} rx={16} fill="#0b1424" stroke={SAND} strokeOpacity={0.5} strokeWidth={1.6} />
         <g transform="translate(62 112)">
           <QrCode value={qrValue} size={72} />
         </g>
         <rect x={54} y={244} width={88} height={28} rx={14} fill="url(#exp-btn)" className="exp-a-pop" style={d(1.7)} />
-        <text x={98} y={263} textAnchor="middle" fontSize={13} fontWeight={800} fill="#180d2c" letterSpacing="0.06em">
+        <text x={98} y={263} textAnchor="middle" fontSize={13} fontWeight={800} fill="#16264a" letterSpacing="0.06em">
           10% OFF
         </text>
-        <text x={98} y={302} textAnchor="middle" fontSize={12} fill={LAV} className="exp-serif">
+        <text x={98} y={302} textAnchor="middle" fontSize={12} fill={SAND} className="exp-serif">
           welcome treat
         </text>
       </Phone>
@@ -789,21 +789,21 @@ function SceneDetails() {
     <>
       <Lamp x={500} top={70} floor={650} spread={280} delay={0.02} />
       <Phone x={388} y={148} w={224} h={452} delay={0.12}>
-        <text x={112} y={58} textAnchor="middle" fontSize={15} fontWeight={700} fill="#f8f4ff">
+        <text x={112} y={58} textAnchor="middle" fontSize={15} fontWeight={700} fill="#fbf6ec">
           Get your welcome treat
         </text>
-        <line x1={28} y1={72} x2={196} y2={72} stroke={LAV} strokeOpacity={0.35} strokeWidth={1.2} />
+        <line x1={28} y1={72} x2={196} y2={72} stroke={SAND} strokeOpacity={0.35} strokeWidth={1.2} />
         <FormField y={100} label="NAME" value="Emily" w={224} delay={0.45} checkDelay={0.8} />
         <FormField y={164} label="EMAIL" value="emily@mail.com" w={224} delay={0.95} checkDelay={1.3} />
         <FormField y={228} label="PHONE" value="555 0142" w={224} delay={1.45} checkDelay={1.8} />
         <FormField y={292} label="BIRTHDAY" value="May" w={224} delay={1.95} checkDelay={2.3} />
         <g className="exp-a-pop" style={d(2.7)}>
           <rect x={26} y={366} width={172} height={38} rx={19} fill="url(#exp-btn)" />
-          <text x={112} y={391} textAnchor="middle" fontSize={15} fontWeight={800} fill="#180d2c" letterSpacing="0.06em">
+          <text x={112} y={391} textAnchor="middle" fontSize={15} fontWeight={800} fill="#16264a" letterSpacing="0.06em">
             Claim
           </text>
         </g>
-        <text x={112} y={424} textAnchor="middle" fontSize={11} fill={LAV} letterSpacing="0.12em">
+        <text x={112} y={424} textAnchor="middle" fontSize={11} fill={SAND} letterSpacing="0.12em">
           + BIRTHDAY PERK
         </text>
       </Phone>
@@ -817,13 +817,13 @@ function SceneText() {
       <Lamp x={500} top={70} floor={640} spread={290} delay={0.02} />
       <Phone x={404} y={250} w={192} h={430} delay={0.1} className="exp-a-rise" />
       <Bubble x={278} y={78} w={444} h={112} tail="bl" delay={0.3}>
-        <text x={304} y={110} fontSize={12} fontWeight={700} fill={LAV} letterSpacing="0.22em">
+        <text x={304} y={110} fontSize={12} fontWeight={700} fill={SAND} letterSpacing="0.22em">
           LAAM CLUB
         </text>
-        <text x={304} y={140} fontSize={19} fontWeight={600} fill="#f4efff">
+        <text x={304} y={140} fontSize={19} fontWeight={600} fill="#f4ece0">
           Your welcome treat is inside —
         </text>
-        <text x={304} y={170} fontSize={21} fill={LAV} className="exp-serif">
+        <text x={304} y={170} fontSize={21} fill={SAND} className="exp-serif">
           code WELCOME10, on us.
         </text>
       </Bubble>
@@ -839,21 +839,21 @@ function SceneReview() {
       <Person x={500} y={612} delay={0.18} />
       <Table x={500} y={650} delay={0.28} />
       <Bubble x={286} y={96} w={428} h={98} tail="bc" delay={0.32}>
-        <text x={500} y={138} textAnchor="middle" fontSize={24} fontWeight={600} fill="#f4efff">
+        <text x={500} y={138} textAnchor="middle" fontSize={24} fontWeight={600} fill="#f4ece0">
           How was your
         </text>
-        <text x={500} y={172} textAnchor="middle" fontSize={28} fill={LAV} className="exp-serif">
+        <text x={500} y={172} textAnchor="middle" fontSize={28} fill={SAND} className="exp-serif">
           experience?
         </text>
       </Bubble>
       <g transform="translate(500 300)">
-        <circle r={122} fill="none" stroke={LAV} strokeOpacity={0.35} strokeWidth={1.6} strokeDasharray="4 12" className="exp-a-spin" style={d(1.6, { "--dur": "28s" })} />
+        <circle r={122} fill="none" stroke={SAND} strokeOpacity={0.35} strokeWidth={1.6} strokeDasharray="4 12" className="exp-a-spin" style={d(1.6, { "--dur": "28s" })} />
         <circle r={92} fill="url(#exp-halo)" />
         {[-2, -1, 0, 1, 2].map((k, i) => (
           <g key={k} transform={`translate(${k * 68} 0)`}>
             <g className="exp-a-star" style={d(1.85 + i * 0.14)}>
               <g filter="url(#exp-glow-sm)">
-                <StarPolygon r={27} fill="#f8f4ff" />
+                <StarPolygon r={27} fill="#fbf6ec" />
               </g>
             </g>
           </g>
@@ -891,20 +891,20 @@ function SceneLater() {
       <Lamp x={500} top={60} floor={640} spread={290} delay={0.02} />
       <g transform="translate(500 240)">
         <g className="exp-a-pop" style={d(0.12)}>
-          <text x={0} y={10} textAnchor="middle" fontSize={148} fontWeight={800} fill="#f8f4ff" className="exp-poster" filter="url(#exp-glow)">
+          <text x={0} y={10} textAnchor="middle" fontSize={148} fontWeight={800} fill="#fbf6ec" className="exp-poster" filter="url(#exp-glow)">
             7
           </text>
-          <text x={0} y={50} textAnchor="middle" fontSize={22} fontWeight={700} fill={LAV} letterSpacing="0.34em">
+          <text x={0} y={50} textAnchor="middle" fontSize={22} fontWeight={700} fill={SAND} letterSpacing="0.34em">
             DAYS
           </text>
         </g>
       </g>
       <Person x={300} y={668} scale={0.82} delay={1.9} />
       <Bubble x={300} y={360} w={470} h={116} tail="bl" delay={1.75}>
-        <text x={330} y={404} fontSize={23} fontWeight={600} fill="#f4efff">
+        <text x={330} y={404} fontSize={23} fontWeight={600} fill="#f4ece0">
           Emily, we still owe you
         </text>
-        <text x={330} y={446} fontSize={27} fill={LAV} className="exp-serif">
+        <text x={330} y={446} fontSize={27} fill={SAND} className="exp-serif">
           a free welcome treat!
         </text>
       </Bubble>
@@ -921,13 +921,13 @@ function SceneReturned() {
       <g transform="translate(372 286)">
         <g className="exp-a-pop" style={d(0.42)}>
           <circle r={118} fill="url(#exp-halo)" />
-          <circle r={86} fill="#0d0719" fillOpacity={0.9} stroke="rgba(239,230,255,0.22)" strokeWidth={3} />
-          <circle r={86} fill="none" stroke={LAV} strokeWidth={4.5} strokeLinecap="round" pathLength={100} strokeDasharray="86 100" transform="rotate(-90)" className="exp-a-draw" style={d(0.7)} />
+          <circle r={86} fill="#101b31" fillOpacity={0.9} stroke="rgba(244, 236, 224, 0.22)" strokeWidth={3} />
+          <circle r={86} fill="none" stroke={SAND} strokeWidth={4.5} strokeLinecap="round" pathLength={100} strokeDasharray="86 100" transform="rotate(-90)" className="exp-a-draw" style={d(0.7)} />
           <circle r={98} fill="none" stroke={LINE} strokeWidth={2.4} />
-          <text x={0} y={12} textAnchor="middle" fontSize={56} fontWeight={800} fill="#f8f4ff" className="exp-poster">
+          <text x={0} y={12} textAnchor="middle" fontSize={56} fontWeight={800} fill="#fbf6ec" className="exp-poster">
             100
           </text>
-          <text x={0} y={38} textAnchor="middle" fontSize={13} fontWeight={700} fill={LAV} letterSpacing="0.24em">
+          <text x={0} y={38} textAnchor="middle" fontSize={13} fontWeight={700} fill={SAND} letterSpacing="0.24em">
             POINTS
           </text>
         </g>
@@ -935,16 +935,16 @@ function SceneReturned() {
       <g transform="translate(680 264)">
         <g className="exp-a-pop" style={d(1.85)}>
           <circle r={58} fill="url(#exp-halo)" />
-          <circle r={50} fill="#0e0820" stroke={LINE} strokeWidth={2.6} filter="url(#exp-glow)" />
+          <circle r={50} fill="#101b31" stroke={LINE} strokeWidth={2.6} filter="url(#exp-glow)" />
           <g className="exp-a-unlock" style={d(2.25)}>
             <path d="M -13 -6 L -13 -20 A 13 13 0 0 1 13 -20 L 13 -12" fill="none" stroke={LINE} strokeWidth={5} strokeLinecap="round" />
           </g>
           <rect x={-20} y={-6} width={40} height={34} rx={8} fill={LINE} />
-          <circle cx={0} cy={9} r={5} fill="#0e0820" />
+          <circle cx={0} cy={9} r={5} fill="#101b31" />
         </g>
         <g className="exp-a-pop" style={d(2.45)}>
-          <rect x={-56} y={72} width={112} height={28} rx={14} fill="#150e2c" stroke={LAV} strokeWidth={1.8} />
-          <text x={0} y={91} textAnchor="middle" fontSize={11} fontWeight={700} fill={LAV} letterSpacing="0.16em">
+          <rect x={-56} y={72} width={112} height={28} rx={14} fill="#16264a" stroke={SAND} strokeWidth={1.8} />
+          <text x={0} y={91} textAnchor="middle" fontSize={11} fontWeight={700} fill={SAND} letterSpacing="0.16em">
             NEW REWARD
           </text>
         </g>
@@ -960,13 +960,13 @@ function SceneFriend() {
       <Lamp x={720} top={120} floor={650} spread={170} delay={0.12} />
       <Person x={290} y={650} scale={0.96} delay={0.2} />
       <Person x={720} y={650} scale={0.96} delay={0.32} />
-      <text x={720} y={468} textAnchor="middle" fontSize={14} fontWeight={700} fill={LAV} letterSpacing="0.22em" className="exp-a-fade" style={d(0.6)}>
+      <text x={720} y={468} textAnchor="middle" fontSize={14} fontWeight={700} fill={SAND} letterSpacing="0.22em" className="exp-a-fade" style={d(0.6)}>
         FRIEND
       </text>
       <g transform="translate(500 420)">
         <g className="exp-a-pop" style={d(0.5)}>
-          <text x={0} y={6} textAnchor="middle" fontSize={26} fontWeight={600} fill="#f4efff">
-            share the <tspan className="exp-serif" fill={LAV} fontSize={30}>treat</tspan>
+          <text x={0} y={6} textAnchor="middle" fontSize={26} fontWeight={600} fill="#f4ece0">
+            share the <tspan className="exp-serif" fill={SAND} fontSize={30}>treat</tspan>
           </text>
         </g>
       </g>
@@ -981,24 +981,24 @@ function SceneAnother() {
     <>
       <Lamp x={500} top={64} floor={620} spread={280} delay={0.02} />
       <g transform="translate(500 400)">
-        <ellipse rx={262} ry={128} fill="none" stroke={LAV} strokeOpacity={0.42} strokeWidth={2} strokeDasharray="6 10" className="exp-a-spin" style={d(0.3, { "--dur": "40s" })} />
+        <ellipse rx={262} ry={128} fill="none" stroke={SAND} strokeOpacity={0.42} strokeWidth={2} strokeDasharray="6 10" className="exp-a-spin" style={d(0.3, { "--dur": "40s" })} />
         <ellipse rx={200} ry={92} fill="url(#exp-halo)" />
       </g>
       <Person x={500} y={540} scale={0.92} delay={0.18} />
       <NodeIcon x={256} y={396} r={32} delay={0.55}>
-        <IconChat size={28} color="#f4efff" strokeWidth={2} />
+        <IconChat size={28} color="#f4ece0" strokeWidth={2} />
       </NodeIcon>
       <NodeIcon x={744} y={396} r={32} delay={0.7}>
-        <IconStar size={26} color="#f4efff" strokeWidth={2} />
+        <IconStar size={26} color="#f4ece0" strokeWidth={2} />
       </NodeIcon>
       <NodeIcon x={344} y={272} r={30} delay={0.85}>
-        <IconQr size={26} color="#f4efff" strokeWidth={2} />
+        <IconQr size={26} color="#f4ece0" strokeWidth={2} />
       </NodeIcon>
       <NodeIcon x={656} y={272} r={30} delay={1.0}>
-        <IconTicket size={26} color="#f4efff" strokeWidth={2} />
+        <IconTicket size={26} color="#f4ece0" strokeWidth={2} />
       </NodeIcon>
       <Person x={704} y={560} scale={0.92} className="exp-a-pop" delay={1.9} />
-      <text x={704} y={420} textAnchor="middle" fontSize={14} fontWeight={700} fill={LAV} letterSpacing="0.2em" className="exp-a-fade" style={d(2.1)}>
+      <text x={704} y={420} textAnchor="middle" fontSize={14} fontWeight={700} fill={SAND} letterSpacing="0.2em" className="exp-a-fade" style={d(2.1)}>
         NEW
       </text>
     </>
@@ -1013,16 +1013,16 @@ function SceneMonday() {
         <text x={34} y={46} fontSize={21} fontWeight={700} fill={LINE} letterSpacing="0.22em">
           MONDAY
         </text>
-        <text x={382} y={46} textAnchor="end" fontSize={12} fontWeight={600} fill={LAV} letterSpacing="0.14em">
+        <text x={382} y={46} textAnchor="end" fontSize={12} fontWeight={600} fill={SAND} letterSpacing="0.14em">
           SALES
         </text>
         {[0, 1, 2].map((row) => (
-          <line key={row} x1={34} y1={92 + row * 52} x2={382} y2={92 + row * 52} stroke={LAV} strokeOpacity={0.14} strokeWidth={1.2} />
+          <line key={row} x1={34} y1={92 + row * 52} x2={382} y2={92 + row * 52} stroke={SAND} strokeOpacity={0.14} strokeWidth={1.2} />
         ))}
         <path
           d="M 36 214 L 92 210 L 140 216 L 196 202 L 244 206 L 292 178 L 330 136 L 360 86"
           fill="none"
-          stroke={LAV}
+          stroke={SAND}
           strokeWidth={5}
           strokeLinecap="round"
           strokeLinejoin="round"
@@ -1032,8 +1032,8 @@ function SceneMonday() {
           style={d(0.65, { "--dur": "1.6s" })}
         />
         <g className="exp-a-pop" style={d(2.05)}>
-          <circle cx={360} cy={86} r={7} fill="#f8f4ff" filter="url(#exp-glow-sm)" />
-          <path d="M 344 74 L 364 84 L 348 100" fill="none" stroke="#f8f4ff" strokeWidth={4.5} strokeLinecap="round" strokeLinejoin="round" />
+          <circle cx={360} cy={86} r={7} fill="#fbf6ec" filter="url(#exp-glow-sm)" />
+          <path d="M 344 74 L 364 84 L 348 100" fill="none" stroke="#fbf6ec" strokeWidth={4.5} strokeLinecap="round" strokeLinejoin="round" />
         </g>
       </Card>
       <Person x={500} y={656} scale={0.78} delay={0.35} />
@@ -1048,48 +1048,48 @@ function SceneBroadcast() {
     <>
       <Lamp x={500} top={60} floor={640} spread={300} delay={0.02} />
       <Phone x={224} y={168} w={204} h={440} delay={0.12}>
-        <text x={102} y={66} textAnchor="middle" fontSize={15} fontWeight={700} fill="#f8f4ff">
+        <text x={102} y={66} textAnchor="middle" fontSize={15} fontWeight={700} fill="#fbf6ec">
           New message
         </text>
-        <text x={102} y={86} textAnchor="middle" fontSize={11} fill={LAV} letterSpacing="0.1em">
+        <text x={102} y={86} textAnchor="middle" fontSize={11} fill={SAND} letterSpacing="0.1em">
           To: all customers
         </text>
-        <rect x={24} y={100} width={156} height={30} rx={15} fill="#1a1233" stroke="rgba(239,230,255,0.35)" strokeWidth={1.4} />
-        <text x={40} y={120} fontSize={13} fontWeight={600} fill="#f4efff">
+        <rect x={24} y={100} width={156} height={30} rx={15} fill="#1a2948" stroke="rgba(244, 236, 224, 0.35)" strokeWidth={1.4} />
+        <text x={40} y={120} fontSize={13} fontWeight={600} fill="#f4ece0">
           Everyone
         </text>
-        <rect x={24} y={146} width={156} height={168} rx={14} fill="#1a1233" stroke="rgba(239,230,255,0.22)" strokeWidth={1.2} />
-        <text x={38} y={176} fontSize={13} fontWeight={600} fill="#f4efff">
+        <rect x={24} y={146} width={156} height={168} rx={14} fill="#1a2948" stroke="rgba(244, 236, 224, 0.22)" strokeWidth={1.2} />
+        <text x={38} y={176} fontSize={13} fontWeight={600} fill="#f4ece0">
           Buy one, get one
         </text>
-        <text x={38} y={198} fontSize={15} fill={LAV} className="exp-serif">
+        <text x={38} y={198} fontSize={15} fill={SAND} className="exp-serif">
           free falafel wrap
         </text>
-        <text x={38} y={220} fontSize={13} fontWeight={600} fill="#f4efff">
+        <text x={38} y={220} fontSize={13} fontWeight={600} fill="#f4ece0">
           today, 3–6 PM
         </text>
-        <line x1={38} y1={238} x2={150} y2={238} stroke={LAV} strokeOpacity={0.3} strokeWidth={1.2} />
-        <line x1={38} y1={256} x2={124} y2={256} stroke={LAV} strokeOpacity={0.3} strokeWidth={1.2} />
+        <line x1={38} y1={238} x2={150} y2={238} stroke={SAND} strokeOpacity={0.3} strokeWidth={1.2} />
+        <line x1={38} y1={256} x2={124} y2={256} stroke={SAND} strokeOpacity={0.3} strokeWidth={1.2} />
         <g className="exp-a-pop" style={d(1.0)}>
           <rect x={24} y={336} width={156} height={38} rx={19} fill="url(#exp-btn)" />
-          <text x={102} y={361} textAnchor="middle" fontSize={15} fontWeight={800} fill="#180d2c" letterSpacing="0.06em">
+          <text x={102} y={361} textAnchor="middle" fontSize={15} fontWeight={800} fill="#16264a" letterSpacing="0.06em">
             Send
           </text>
         </g>
       </Phone>
       <Bubble x={492} y={148} w={448} h={200} tail="bl" delay={0.75}>
-        <text x={524} y={198} fontSize={27} fontWeight={600} fill="#f4efff">
+        <text x={524} y={198} fontSize={27} fontWeight={600} fill="#f4ece0">
           Buy one, get one
         </text>
-        <text x={524} y={240} fontSize={33} fill={LAV} className="exp-serif">
+        <text x={524} y={240} fontSize={33} fill={SAND} className="exp-serif">
           free falafel wrap
         </text>
-        <text x={524} y={280} fontSize={25} fontWeight={600} fill="#f4efff">
+        <text x={524} y={280} fontSize={25} fontWeight={600} fill="#f4ece0">
           today, 3–6 PM.
         </text>
         <g className="exp-a-pop" style={d(2.05)}>
           <rect x={522} y={300} width={208} height={34} rx={17} fill="url(#exp-btn)" />
-          <text x={626} y={323} textAnchor="middle" fontSize={14} fontWeight={800} fill="#180d2c" letterSpacing="0.04em">
+          <text x={626} y={323} textAnchor="middle" fontSize={14} fontWeight={800} fill="#16264a" letterSpacing="0.04em">
             Order now ↗
           </text>
         </g>
@@ -1137,16 +1137,16 @@ function SceneOrders() {
       {chips.map((chip, i) => (
         <g key={i} transform={`translate(${chip.x} ${chip.y}) rotate(${i % 2 === 0 ? -2 : 2})`}>
           <g className="exp-a-pop" style={d(chip.d)}>
-            <rect x={0} y={0} width={120} height={38} rx={10} fill="#150e2c" stroke={LINE} strokeWidth={2.2} filter="url(#exp-glow-sm)" />
-            <text x={16} y={25} fontSize={13} fontWeight={800} fill="#f8f4ff" letterSpacing="0.14em">
+            <rect x={0} y={0} width={120} height={38} rx={10} fill="#16264a" stroke={LINE} strokeWidth={2.2} filter="url(#exp-glow-sm)" />
+            <text x={16} y={25} fontSize={13} fontWeight={800} fill="#fbf6ec" letterSpacing="0.14em">
               ORDER
             </text>
-            <path d="M 84 19 l 4 4 l 7 -8" fill="none" stroke={LAV} strokeWidth={2.6} strokeLinecap="round" strokeLinejoin="round" />
+            <path d="M 84 19 l 4 4 l 7 -8" fill="none" stroke={SAND} strokeWidth={2.6} strokeLinecap="round" strokeLinejoin="round" />
           </g>
         </g>
       ))}
       <Bubble x={386} y={300} w={228} h={62} r={20} tail="bc" delay={0.9}>
-        <text x={500} y={338} textAnchor="middle" fontSize={17} fontWeight={600} fill="#f4efff">
+        <text x={500} y={338} textAnchor="middle" fontSize={17} fontWeight={600} fill="#f4ece0">
           BUY 1 · GET 1 FREE
         </text>
       </Bubble>
@@ -1156,12 +1156,12 @@ function SceneOrders() {
 
 function SceneSystem({ qrValue }: { qrValue: string }) {
   const nodes = [
-    { angle: -90, icon: <IconChat size={30} color="#f4efff" strokeWidth={2} />, delay: 0.95 },
-    { angle: -30, icon: <IconStar size={28} color="#f4efff" strokeWidth={2} />, delay: 1.1 },
-    { angle: 30, icon: <IconCake size={28} color="#f4efff" strokeWidth={2} />, delay: 1.25 },
-    { angle: 90, icon: <IconTicket size={28} color="#f4efff" strokeWidth={2} />, delay: 1.4 },
-    { angle: 150, icon: <IconGift size={28} color="#f4efff" strokeWidth={2} />, delay: 1.55 },
-    { angle: 210, icon: <IconUsers size={28} color="#f4efff" strokeWidth={2} />, delay: 1.7 },
+    { angle: -90, icon: <IconChat size={30} color="#f4ece0" strokeWidth={2} />, delay: 0.95 },
+    { angle: -30, icon: <IconStar size={28} color="#f4ece0" strokeWidth={2} />, delay: 1.1 },
+    { angle: 30, icon: <IconCake size={28} color="#f4ece0" strokeWidth={2} />, delay: 1.25 },
+    { angle: 90, icon: <IconTicket size={28} color="#f4ece0" strokeWidth={2} />, delay: 1.4 },
+    { angle: 150, icon: <IconGift size={28} color="#f4ece0" strokeWidth={2} />, delay: 1.55 },
+    { angle: 210, icon: <IconUsers size={28} color="#f4ece0" strokeWidth={2} />, delay: 1.7 },
   ];
   const R = 252;
   const cx = 500;
@@ -1170,7 +1170,7 @@ function SceneSystem({ qrValue }: { qrValue: string }) {
     <>
       <Lamp x={500} top={44} floor={640} spread={330} delay={0.02} />
       <g transform={`translate(${cx} ${cy})`}>
-        <circle r={R} fill="none" stroke={LAV} strokeOpacity={0.28} strokeWidth={1.8} strokeDasharray="5 12" className="exp-a-spin" style={d(0.3, { "--dur": "50s" })} />
+        <circle r={R} fill="none" stroke={SAND} strokeOpacity={0.28} strokeWidth={1.8} strokeDasharray="5 12" className="exp-a-spin" style={d(0.3, { "--dur": "50s" })} />
         <circle r={R - 46} fill="none" stroke={LINE} strokeOpacity={0.1} strokeWidth={1.4} />
         <circle r={176} fill="url(#exp-halo)" />
         {nodes.map((node, i) => {
@@ -1184,7 +1184,7 @@ function SceneSystem({ qrValue }: { qrValue: string }) {
               y1={0}
               x2={nx}
               y2={ny}
-              stroke={LAV}
+              stroke={SAND}
               strokeOpacity={0.35}
               strokeWidth={1.8}
               strokeDasharray="4 8"
@@ -1213,8 +1213,8 @@ function Pill({ cx, cy, text, delay = 0 }: { cx: number; cy: number; text: strin
   return (
     <g transform={`translate(${cx - w / 2} ${cy - 17})`}>
       <g className="exp-a-pop" style={d(delay)}>
-        <rect width={w} height={34} rx={17} fill="#150e2c" stroke={LAV} strokeWidth={2} filter="url(#exp-glow-sm)" />
-        <text x={w / 2} y={23} textAnchor="middle" fontSize={14} fontWeight={700} fill={LAV} letterSpacing="0.18em">
+        <rect width={w} height={34} rx={17} fill="#16264a" stroke={SAND} strokeWidth={2} filter="url(#exp-glow-sm)" />
+        <text x={w / 2} y={23} textAnchor="middle" fontSize={14} fontWeight={700} fill={SAND} letterSpacing="0.18em">
           {text}
         </text>
       </g>
@@ -1259,18 +1259,18 @@ function SceneStamp({
     <>
       <Lamp x={500} top={36} floor={600} spread={330} delay={0.02} />
       <Card x={220} y={cardY} w={560} h={cardH} r={28} delay={0.12}>
-        <text x={40} y={54} fontSize={15} fontWeight={700} fill={LAV} letterSpacing="0.24em">
+        <text x={40} y={54} fontSize={15} fontWeight={700} fill={SAND} letterSpacing="0.24em">
           LAAM CLUB
         </text>
         <text x={520} y={60} textAnchor="end" className="exp-poster">
-          <tspan fontSize={36} fontWeight={800} fill="#f8f4ff">
+          <tspan fontSize={36} fontWeight={800} fill="#fbf6ec">
             {done}
           </tspan>
-          <tspan fontSize={22} fontWeight={700} fill={LAV} dx={6}>
+          <tspan fontSize={22} fontWeight={700} fill={SAND} dx={6}>
             / {count}
           </tspan>
         </text>
-        <line x1={40} y1={82} x2={520} y2={82} stroke={LAV} strokeOpacity={0.3} strokeWidth={1.4} />
+        <line x1={40} y1={82} x2={520} y2={82} stroke={SAND} strokeOpacity={0.3} strokeWidth={1.4} />
         {Array.from({ length: count }).map((_, i) => {
           const cx = 68 + (i % cols) * gapX;
           const cy = firstCy + Math.floor(i / cols) * gapY;
@@ -1282,14 +1282,14 @@ function SceneStamp({
                   <path
                     d={`M ${-r * 0.38} ${r * 0.04} l ${r * 0.28} ${r * 0.28} l ${r * 0.52} ${-r * 0.6}`}
                     fill="none"
-                    stroke="#1a0f33"
+                    stroke="#121d36"
                     strokeWidth={Math.max(5, r * 0.17)}
                     strokeLinecap="round"
                     strokeLinejoin="round"
                   />
                 </g>
               ) : (
-                <circle r={r} fill="#130c28" stroke="rgba(239,230,255,0.28)" strokeWidth={2.4} strokeDasharray="7 7" />
+                <circle r={r} fill="#132340" stroke="rgba(244, 236, 224, 0.28)" strokeWidth={2.4} strokeDasharray="7 7" />
               )}
             </g>
           );
@@ -1300,7 +1300,7 @@ function SceneStamp({
             <g key={i} transform={`translate(${x} ${y})`}>
               <g className="exp-a-star" style={d(dl)}>
                 <g filter="url(#exp-glow-sm)">
-                  <StarPolygon r={size} fill="#f8f4ff" />
+                  <StarPolygon r={size} fill="#fbf6ec" />
                 </g>
               </g>
             </g>
@@ -1326,7 +1326,7 @@ function SceneFree() {
         <g key={i} transform={`translate(${x} ${y})`}>
           <g className="exp-a-star" style={d(dl)}>
             <g filter="url(#exp-glow-sm)">
-              <StarPolygon r={size} fill="#f8f4ff" />
+              <StarPolygon r={size} fill="#fbf6ec" />
             </g>
           </g>
         </g>
@@ -1336,9 +1336,70 @@ function SceneFree() {
   );
 }
 
+/* ── Intro: LAAM brand + platform promise (site navy & sand) ── */
+function SceneIntro() {
+  const stars = [
+    [292, 128, 15, 0.8],
+    [706, 124, 20, 0.95],
+    [238, 300, 11, 1.1],
+    [762, 312, 13, 1.25],
+  ] as const;
+  return (
+    <>
+      <clipPath id="exp-logo-clip">
+        <circle cx={500} cy={205} r={127} />
+      </clipPath>
+      <circle cx={500} cy={205} r={340} fill="url(#exp-halo)" className="exp-a-fade" style={d(0.05)} />
+      <g className="exp-a-spin" style={d(0)}>
+        <circle cx={500} cy={205} r={151} fill="none" stroke={SAND} strokeOpacity={0.4} strokeWidth={2} strokeDasharray="3 13" strokeLinecap="round" />
+      </g>
+      {stars.map(([x, y, size, dl], i) => (
+        <g key={i} transform={`translate(${x} ${y})`}>
+          <g className="exp-a-star" style={d(dl)}>
+            <g filter="url(#exp-glow-sm)">
+              <StarPolygon r={size} fill="#fbf6ec" />
+            </g>
+          </g>
+        </g>
+      ))}
+      <g className="exp-a-pop" style={d(0.15)}>
+        <circle cx={500} cy={205} r={132} fill="#1a2948" stroke={SAND} strokeWidth={6} filter="url(#exp-glow-sm)" />
+        <image
+          href="/brand/logo/laam-logo.jpg"
+          x={193}
+          y={-11}
+          width={630}
+          height={630}
+          preserveAspectRatio="xMidYMid meet"
+          clipPath="url(#exp-logo-clip)"
+        />
+      </g>
+      <text x={504} y={478} textAnchor="middle" className="exp-poster exp-a-rise" style={d(0.3)} fontSize={128} fill="#f4ece0" letterSpacing="0.07em">
+        LAAM
+      </text>
+      <text x={504} y={520} textAnchor="middle" className="exp-a-fade" style={d(0.5)} fontSize={24} fontWeight={700} fill={SAND} letterSpacing="0.34em">
+        SHAWARMA &amp; FALAFEL
+      </text>
+      <g className="exp-a-fade" style={d(0.65)}>
+        <line x1={430} y1={552} x2={484} y2={552} stroke={SAND} strokeOpacity={0.5} strokeWidth={2} />
+        <circle cx={500} cy={552} r={3.5} fill={SAND} />
+        <line x1={516} y1={552} x2={570} y2={552} stroke={SAND} strokeOpacity={0.5} strokeWidth={2} />
+      </g>
+      <text x={500} y={594} textAnchor="middle" className="exp-serif exp-a-fade" style={d(0.75)} fontSize={28} fill="#efe2cb">
+        Fresh wraps &amp; falafel, rolled daily.
+      </text>
+      <Pill cx={304} cy={668} text="ORDER ONLINE" delay={0.95} />
+      <Pill cx={520} cy={668} text="EARN STAMPS" delay={1.1} />
+      <Pill cx={737} cy={668} text="GET REWARDED" delay={1.25} />
+    </>
+  );
+}
+
 /* ── Switcher ────────────────────────────────────────── */
 export function SceneArt({ id, qrValue, stamps = 10 }: { id: SceneId; qrValue: string; stamps?: number }) {
   switch (id) {
+    case "intro":
+      return <SceneIntro />;
     case "shop":
       return <SceneShop />;
     case "guest":
@@ -1408,9 +1469,9 @@ export function TeaserArt({ qrValue }: { qrValue: string }) {
       <QrBadge cx={720} cy={530} size={118} value={qrValue} delay={0.7} />
       <g transform="translate(500 400)">
         <g className="exp-a-fade" style={d(0.9)}>
-          <rect x={-6} y={-30} width={216} height={56} rx={14} fill="#150e2c" fillOpacity={0.9} stroke={LINE} strokeWidth={2.2} filter="url(#exp-glow)" />
-          <text x={102} y={6} textAnchor="middle" fontSize={21} fontWeight={700} fill="#f4efff">
-            SCAN <tspan className="exp-serif" fill={LAV}>to join</tspan>
+          <rect x={-6} y={-30} width={216} height={56} rx={14} fill="#16264a" fillOpacity={0.9} stroke={LINE} strokeWidth={2.2} filter="url(#exp-glow)" />
+          <text x={102} y={6} textAnchor="middle" fontSize={21} fontWeight={700} fill="#f4ece0">
+            SCAN <tspan className="exp-serif" fill={SAND}>to join</tspan>
           </text>
         </g>
       </g>

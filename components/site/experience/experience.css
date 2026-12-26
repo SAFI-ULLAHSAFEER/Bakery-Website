@@ -1,21 +1,21 @@
 /* ============================================================
-   LAAM EXPERIENCE — neon line-art story stage
-   Dark violet stage · pendant spotlights · glowing capsule
-   characters · neon UI cards · kinetic captions.
+   LAAM EXPERIENCE — line-art story stage
+   LAAM navy & sand stage · pendant spotlights · glowing capsule
+   characters · light UI cards · kinetic captions.
    ============================================================ */
 
 .laam-exp {
-  --exp-bg: #06040f;
-  --exp-ink: #f3edff;
-  --exp-lav: #c9b6ff;
-  --exp-violet: #8b5cf6;
-  --exp-deep: #0b0618;
-  --exp-line: rgba(201, 182, 255, 0.16);
+  --exp-bg: #101c33;
+  --exp-ink: #f4ece0;
+  --exp-sand: #d8c0a0;
+  --exp-gold: #e6cfa8;
+  --exp-deep: #0b1424;
+  --exp-line: rgba(216, 192, 160, 0.16);
   position: relative;
   z-index: 10;
   background:
-    radial-gradient(ellipse 70% 40% at 50% 0%, rgba(124, 58, 237, 0.24), transparent 70%),
-    radial-gradient(ellipse 60% 46% at 50% 100%, rgba(124, 58, 237, 0.16), transparent 72%),
+    radial-gradient(ellipse 70% 40% at 50% 0%, rgba(216, 192, 160, 0.14), transparent 70%),
+    radial-gradient(ellipse 60% 46% at 50% 100%, rgba(216, 192, 160, 0.08), transparent 72%),
     var(--exp-bg);
   color: var(--exp-ink);
   overflow-x: clip;
@@ -35,30 +35,30 @@
   font-weight: 700;
   letter-spacing: 0.28em;
   text-transform: uppercase;
-  color: var(--exp-lav);
+  color: var(--exp-sand);
 }
 .exp-eyebrow-dot {
   width: 0.5rem;
   height: 0.5rem;
   border-radius: 999px;
-  background: var(--exp-lav);
-  box-shadow: 0 0 14px 2px rgba(167, 139, 250, 0.9);
+  background: var(--exp-sand);
+  box-shadow: 0 0 14px 2px rgba(216, 192, 160, 0.9);
 }
 .exp-title {
   margin: 1rem auto 0;
   max-width: 20ch;
-  font-family: var(--font-sans);
-  font-weight: 700;
+  font-family: var(--font-display), Georgia, serif;
+  font-weight: 600;
   font-size: clamp(2.4rem, 7.4vw, 5.4rem);
   line-height: 1.02;
-  letter-spacing: -0.03em;
-  color: #f8f4ff;
+  letter-spacing: -0.02em;
+  color: #fbf6ec;
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
   column-gap: 0.28em;
   row-gap: 0.02em;
-  text-shadow: 0 0 44px rgba(139, 92, 246, 0.45);
+  text-shadow: 0 0 44px rgba(216, 192, 160, 0.45);
 }
 .exp-title .exp-word {
   animation-delay: calc(var(--i) * 90ms + 80ms);
@@ -68,16 +68,16 @@
   font-family: var(--font-display);
   font-style: italic;
   font-weight: 500;
-  color: var(--exp-lav);
+  color: var(--exp-sand);
   font-size: 1.08em;
-  text-shadow: 0 0 38px rgba(167, 139, 250, 0.65);
+  text-shadow: 0 0 38px rgba(216, 192, 160, 0.65);
 }
 .exp-intro {
   margin: 1.15rem auto 0;
   max-width: 34rem;
   font-size: clamp(0.95rem, 1.3vw, 1.08rem);
   line-height: 1.65;
-  color: rgba(243, 237, 255, 0.68);
+  color: rgba(244, 236, 224, 0.68);
 }
 .exp-hero-meta {
   margin-top: 1.3rem;
@@ -89,7 +89,7 @@
   font-weight: 600;
   letter-spacing: 0.2em;
   text-transform: uppercase;
-  color: rgba(243, 237, 255, 0.45);
+  color: rgba(244, 236, 224, 0.45);
 }
 .exp-hero-meta span {
   display: inline-flex;
@@ -101,7 +101,7 @@
   width: 3px;
   height: 3px;
   border-radius: 999px;
-  background: rgba(201, 182, 255, 0.5);
+  background: rgba(216, 192, 160, 0.5);
 }
 
 /* ── Stage shell ──────────────────────────────────────── */
@@ -117,9 +117,9 @@
   overflow: hidden;
   isolation: isolate;
   background:
-    radial-gradient(ellipse 56% 50% at 50% 44%, rgba(124, 58, 237, 0.3), transparent 68%),
-    radial-gradient(ellipse 46% 32% at 50% 102%, rgba(167, 139, 250, 0.17), transparent 72%),
-    linear-gradient(180deg, #080513 0%, #06040f 56%, #070412 100%);
+    radial-gradient(ellipse 56% 50% at 50% 44%, rgba(216, 192, 160, 0.18), transparent 68%),
+    radial-gradient(ellipse 46% 32% at 50% 102%, rgba(216, 192, 160, 0.1), transparent 72%),
+    linear-gradient(180deg, #0f1b32 0%, #0d1729 56%, #0c1628 100%);
   border-block: 1px solid var(--exp-line);
   user-select: none;
   -webkit-tap-highlight-color: transparent;
@@ -131,7 +131,7 @@
   z-index: 0;
   pointer-events: none;
   background:
-    radial-gradient(circle at 50% 46%, rgba(196, 181, 253, 0.07) 0, transparent 46%),
+    radial-gradient(circle at 50% 46%, rgba(230, 207, 168, 0.07) 0, transparent 46%),
     repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.014) 0 1px, transparent 1px 4px);
   opacity: 0.9;
 }
@@ -140,7 +140,7 @@
   inset: 0;
   z-index: 2;
   pointer-events: none;
-  background: radial-gradient(ellipse 78% 74% at 50% 48%, transparent 55%, rgba(3, 2, 8, 0.72) 100%);
+  background: radial-gradient(ellipse 78% 74% at 50% 48%, transparent 55%, rgba(8, 15, 28, 0.72) 100%);
 }
 .exp-viewport {
   position: relative;
@@ -197,13 +197,13 @@
   column-gap: 0.3em;
   row-gap: 0.04em;
   text-align: center;
-  font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--font-display), Georgia, serif;
   font-weight: 600;
   font-size: clamp(1.35rem, 3.9vw, 2.75rem);
   line-height: 1.14;
   letter-spacing: -0.015em;
-  color: #f7f3ff;
-  text-shadow: 0 2px 34px rgba(8, 3, 26, 0.95), 0 0 18px rgba(8, 3, 26, 0.8);
+  color: #fbf6ec;
+  text-shadow: 0 2px 34px rgba(10, 18, 34, 0.95), 0 0 18px rgba(10, 18, 34, 0.8);
   pointer-events: none;
 }
 .laam-exp[dir="rtl"] .exp-caption,
@@ -225,10 +225,10 @@
   font-family: var(--font-display), Georgia, serif;
   font-style: italic;
   font-weight: 500;
-  color: var(--exp-lav);
+  color: var(--exp-sand);
   font-size: 1.08em;
   letter-spacing: 0;
-  text-shadow: 0 0 30px rgba(167, 139, 250, 0.55);
+  text-shadow: 0 0 30px rgba(216, 192, 160, 0.55);
 }
 
 /* ── End card ─────────────────────────────────────────── */
@@ -240,7 +240,7 @@
   align-items: center;
   justify-content: center;
   padding: 1rem;
-  background: radial-gradient(ellipse 60% 55% at 50% 50%, rgba(6, 4, 15, 0.78), rgba(6, 4, 15, 0.5) 70%, transparent);
+  background: radial-gradient(ellipse 60% 55% at 50% 50%, rgba(13, 23, 41, 0.78), rgba(13, 23, 41, 0.5) 70%, transparent);
   animation: expSceneIn 0.6s ease both;
 }
 .exp-endcard-inner {
@@ -248,9 +248,9 @@
   padding: clamp(1.4rem, 3vw, 2.3rem);
   text-align: center;
   border-radius: 1.6rem;
-  border: 1.5px solid rgba(201, 182, 255, 0.55);
-  background: linear-gradient(180deg, rgba(23, 15, 43, 0.94), rgba(11, 6, 24, 0.96));
-  box-shadow: 0 0 0 1px rgba(139, 92, 246, 0.25), 0 0 60px -10px rgba(139, 92, 246, 0.6), 0 30px 70px -30px rgba(0, 0, 0, 0.9);
+  border: 1.5px solid rgba(216, 192, 160, 0.55);
+  background: linear-gradient(180deg, rgba(26, 41, 72, 0.94), rgba(13, 23, 41, 0.96));
+  box-shadow: 0 0 0 1px rgba(216, 192, 160, 0.25), 0 0 60px -10px rgba(216, 192, 160, 0.6), 0 30px 70px -30px rgba(0, 0, 0, 0.9);
   animation: expRise 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.1s both;
 }
 .exp-endcard-kicker {
@@ -259,15 +259,16 @@
   font-weight: 700;
   letter-spacing: 0.28em;
   text-transform: uppercase;
-  color: var(--exp-lav);
+  color: var(--exp-sand);
 }
 .exp-endcard-title {
   margin-top: 0.7rem;
+  font-family: var(--font-display), Georgia, serif;
   font-size: clamp(1.5rem, 3.2vw, 2.15rem);
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.12;
-  letter-spacing: -0.015em;
-  color: #f8f4ff;
+  letter-spacing: -0.01em;
+  color: #fbf6ec;
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
@@ -279,7 +280,7 @@
   max-width: 26rem;
   font-size: 0.92rem;
   line-height: 1.6;
-  color: rgba(243, 237, 255, 0.68);
+  color: rgba(244, 236, 224, 0.68);
 }
 .exp-endcard-actions {
   margin-top: 1.35rem;
@@ -297,9 +298,9 @@
   gap: 0.45rem;
   padding: 0.72rem 1.35rem;
   border-radius: 999px;
-  border: 1.5px solid rgba(201, 182, 255, 0.5);
-  background: rgba(139, 92, 246, 0.12);
-  color: #f3edff;
+  border: 1.5px solid rgba(216, 192, 160, 0.5);
+  background: rgba(216, 192, 160, 0.12);
+  color: #f4ece0;
   font-family: var(--font-poster);
   font-size: 0.95rem;
   font-weight: 700;
@@ -310,24 +311,24 @@
 }
 .exp-btn:hover {
   transform: translateY(-1px);
-  background: rgba(139, 92, 246, 0.26);
-  border-color: rgba(201, 182, 255, 0.9);
+  background: rgba(216, 192, 160, 0.26);
+  border-color: rgba(216, 192, 160, 0.9);
 }
 .exp-btn--primary {
-  background: #f3edff;
-  border-color: #f3edff;
-  color: #12091f;
-  box-shadow: 0 0 34px -6px rgba(196, 181, 253, 0.75);
+  background: #f4ece0;
+  border-color: #f4ece0;
+  color: #0e1930;
+  box-shadow: 0 0 34px -6px rgba(230, 207, 168, 0.75);
 }
 .exp-btn--primary:hover {
   background: #ffffff;
   border-color: #ffffff;
-  color: #12091f;
+  color: #0e1930;
 }
 .exp-btn--ghost {
   background: transparent;
-  border-color: rgba(201, 182, 255, 0.28);
-  color: rgba(243, 237, 255, 0.78);
+  border-color: rgba(216, 192, 160, 0.28);
+  color: rgba(244, 236, 224, 0.78);
 }
 
 /* ── Controls ─────────────────────────────────────────── */
@@ -338,7 +339,7 @@
   display: flex;
   flex-direction: column;
   gap: 0.55rem;
-  background: linear-gradient(180deg, transparent, rgba(6, 4, 15, 0.9) 55%);
+  background: linear-gradient(180deg, transparent, rgba(13, 23, 41, 0.9) 55%);
 }
 .exp-controls-row {
   display: flex;
@@ -372,19 +373,19 @@
   height: 2.35rem;
   flex: none;
   border-radius: 999px;
-  border: 1.5px solid rgba(201, 182, 255, 0.55);
-  background: rgba(139, 92, 246, 0.16);
-  color: #f3edff;
+  border: 1.5px solid rgba(216, 192, 160, 0.55);
+  background: rgba(216, 192, 160, 0.16);
+  color: #f4ece0;
   cursor: pointer;
   transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
 }
 .exp-iconbtn:hover {
-  background: rgba(139, 92, 246, 0.34);
-  border-color: rgba(201, 182, 255, 0.95);
+  background: rgba(216, 192, 160, 0.34);
+  border-color: rgba(216, 192, 160, 0.95);
   transform: translateY(-1px);
 }
 .exp-iconbtn:focus-visible {
-  outline: 2px solid var(--exp-lav);
+  outline: 2px solid var(--exp-sand);
   outline-offset: 2px;
 }
 .exp-step-label {
@@ -397,15 +398,15 @@
   font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: rgba(243, 237, 255, 0.52);
+  color: rgba(244, 236, 224, 0.52);
 }
 .exp-step-label b {
-  color: #f8f4ff;
+  color: #fbf6ec;
   font-weight: 800;
 }
 .exp-step-label i {
   font-style: normal;
-  color: var(--exp-lav);
+  color: var(--exp-sand);
 }
 .exp-time {
   margin-inline-start: auto;
@@ -414,7 +415,7 @@
   font-weight: 600;
   letter-spacing: 0.1em;
   font-variant-numeric: tabular-nums;
-  color: rgba(243, 237, 255, 0.48);
+  color: rgba(244, 236, 224, 0.48);
 }
 .exp-progress {
   display: flex;
@@ -425,7 +426,7 @@
   touch-action: none;
 }
 .exp-progress:focus-visible {
-  outline: 2px solid var(--exp-lav);
+  outline: 2px solid var(--exp-sand);
   outline-offset: 4px;
   border-radius: 4px;
 }
@@ -435,7 +436,7 @@
   flex-basis: 0;
   height: 4px;
   border-radius: 999px;
-  background: rgba(243, 237, 255, 0.14);
+  background: rgba(244, 236, 224, 0.14);
   overflow: hidden;
   transition: height 0.2s ease;
 }
@@ -446,8 +447,8 @@
   position: absolute;
   inset: 0;
   border-radius: 999px;
-  background: linear-gradient(90deg, #8b5cf6, #d9c9ff);
-  box-shadow: 0 0 12px rgba(167, 139, 250, 0.85);
+  background: linear-gradient(90deg, #a98657, #e6cfa8);
+  box-shadow: 0 0 12px rgba(230, 207, 168, 0.7);
   transform-origin: left center;
   transform: scaleX(var(--p, 0));
 }
@@ -483,19 +484,19 @@
 }
 .exp-h2 {
   margin-top: 0.8rem;
-  font-family: var(--font-sans);
-  font-weight: 700;
+  font-family: var(--font-display), Georgia, serif;
+  font-weight: 600;
   font-size: clamp(1.9rem, 4.4vw, 3.2rem);
   line-height: 1.08;
   letter-spacing: -0.025em;
-  color: #f8f4ff;
+  color: #fbf6ec;
 }
 .exp-h2 .accent,
 .exp-teaser-title .accent {
   font-family: var(--font-display), Georgia, serif;
   font-style: italic;
   font-weight: 500;
-  color: var(--exp-lav);
+  color: var(--exp-sand);
 }
 .laam-exp[dir="rtl"] .exp-h2 .accent,
 .laam-exp[dir="rtl"] .exp-teaser-title .accent {
@@ -511,14 +512,14 @@
   position: relative;
   padding: 1.4rem 1.35rem 1.5rem;
   border-radius: 1.35rem;
-  border: 1px solid rgba(201, 182, 255, 0.16);
-  background: linear-gradient(180deg, rgba(23, 15, 43, 0.72), rgba(11, 6, 24, 0.82));
+  border: 1px solid rgba(216, 192, 160, 0.16);
+  background: linear-gradient(180deg, rgba(26, 41, 72, 0.72), rgba(13, 23, 41, 0.82));
   transition: border-color 0.3s ease, transform 0.3s ease, box-shadow 0.3s ease;
 }
 .exp-feature:hover {
-  border-color: rgba(201, 182, 255, 0.55);
+  border-color: rgba(216, 192, 160, 0.55);
   transform: translateY(-2px);
-  box-shadow: 0 18px 50px -24px rgba(139, 92, 246, 0.55);
+  box-shadow: 0 18px 50px -24px rgba(216, 192, 160, 0.55);
 }
 .exp-feature-icon {
   display: inline-flex;
@@ -527,23 +528,23 @@
   width: 2.9rem;
   height: 2.9rem;
   border-radius: 0.95rem;
-  border: 1px solid rgba(201, 182, 255, 0.3);
-  background: rgba(139, 92, 246, 0.14);
-  color: var(--exp-lav);
-  box-shadow: inset 0 0 22px -8px rgba(167, 139, 250, 0.7);
+  border: 1px solid rgba(216, 192, 160, 0.3);
+  background: rgba(216, 192, 160, 0.14);
+  color: var(--exp-sand);
+  box-shadow: inset 0 0 22px -8px rgba(216, 192, 160, 0.7);
 }
 .exp-feature h3 {
   margin-top: 1.05rem;
   font-size: 1.06rem;
   font-weight: 700;
   letter-spacing: -0.01em;
-  color: #f8f4ff;
+  color: #fbf6ec;
 }
 .exp-feature p {
   margin-top: 0.45rem;
   font-size: 0.88rem;
   line-height: 1.6;
-  color: rgba(243, 237, 255, 0.62);
+  color: rgba(244, 236, 224, 0.62);
 }
 
 /* ── System section + QR card ─────────────────────────── */
@@ -567,7 +568,7 @@
   max-width: 36rem;
   font-size: 0.98rem;
   line-height: 1.7;
-  color: rgba(243, 237, 255, 0.66);
+  color: rgba(244, 236, 224, 0.66);
 }
 .exp-system-actions {
   margin-top: 1.8rem;
@@ -581,9 +582,9 @@
   padding: 1.6rem 1.5rem 1.5rem;
   text-align: center;
   border-radius: 1.7rem;
-  border: 1.5px solid rgba(201, 182, 255, 0.5);
-  background: linear-gradient(180deg, rgba(23, 15, 43, 0.9), rgba(11, 6, 24, 0.96));
-  box-shadow: 0 0 0 1px rgba(139, 92, 246, 0.2), 0 0 70px -18px rgba(139, 92, 246, 0.7), 0 30px 70px -34px rgba(0, 0, 0, 0.9);
+  border: 1.5px solid rgba(216, 192, 160, 0.5);
+  background: linear-gradient(180deg, rgba(26, 41, 72, 0.9), rgba(13, 23, 41, 0.96));
+  box-shadow: 0 0 0 1px rgba(216, 192, 160, 0.2), 0 0 70px -18px rgba(216, 192, 160, 0.7), 0 30px 70px -34px rgba(0, 0, 0, 0.9);
 }
 .exp-qr-kicker {
   font-family: var(--font-poster);
@@ -591,23 +592,23 @@
   font-weight: 700;
   letter-spacing: 0.26em;
   text-transform: uppercase;
-  color: var(--exp-lav);
+  color: var(--exp-sand);
 }
 .exp-qr-frame {
   margin: 1.15rem auto 0;
   width: fit-content;
   padding: 1rem;
   border-radius: 1.2rem;
-  border: 1px solid rgba(201, 182, 255, 0.3);
-  background: rgba(8, 4, 18, 0.8);
-  box-shadow: inset 0 0 34px -10px rgba(167, 139, 250, 0.6);
+  border: 1px solid rgba(216, 192, 160, 0.3);
+  background: rgba(13, 23, 41, 0.8);
+  box-shadow: inset 0 0 34px -10px rgba(216, 192, 160, 0.6);
   line-height: 0;
 }
 .exp-qr-text {
   margin-top: 1.05rem;
   font-size: 0.86rem;
   line-height: 1.55;
-  color: rgba(243, 237, 255, 0.64);
+  color: rgba(244, 236, 224, 0.64);
 }
 .exp-qr-link {
   display: inline-flex;
@@ -619,7 +620,7 @@
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--exp-lav);
+  color: var(--exp-sand);
   transition: color 0.2s ease;
 }
 .exp-qr-link:hover {
@@ -630,13 +631,13 @@
   text-align: center;
   font-size: 0.82rem;
   letter-spacing: 0.06em;
-  color: rgba(243, 237, 255, 0.5);
+  color: rgba(244, 236, 224, 0.5);
 }
 .exp-back a {
   transition: color 0.2s ease;
 }
 .exp-back a:hover {
-  color: var(--exp-lav);
+  color: var(--exp-sand);
 }
 
 /* ── Storyboard (reduced motion fallback) ─────────────── */
@@ -653,16 +654,16 @@
 .exp-board-card {
   padding: 0.9rem;
   border-radius: 1.2rem;
-  border: 1px solid rgba(201, 182, 255, 0.18);
-  background: linear-gradient(180deg, rgba(23, 15, 43, 0.7), rgba(11, 6, 24, 0.85));
+  border: 1px solid rgba(216, 192, 160, 0.18);
+  background: linear-gradient(180deg, rgba(26, 41, 72, 0.7), rgba(13, 23, 41, 0.85));
 }
 .exp-board-art {
   aspect-ratio: 1000 / 760;
   overflow: hidden;
   border-radius: 0.85rem;
   background:
-    radial-gradient(ellipse 56% 50% at 50% 46%, rgba(124, 58, 237, 0.26), transparent 68%),
-    #070412;
+    radial-gradient(ellipse 56% 50% at 50% 46%, rgba(216, 192, 160, 0.26), transparent 68%),
+    #0d1729;
 }
 .exp-board-art svg {
   display: block;
@@ -681,19 +682,19 @@
   font-family: var(--font-poster);
   font-size: 0.8rem;
   font-weight: 800;
-  color: var(--exp-lav);
+  color: var(--exp-sand);
   font-variant-numeric: tabular-nums;
 }
 .exp-board-cap p {
   font-size: 1rem;
   font-weight: 600;
   line-height: 1.35;
-  color: #f7f3ff;
+  color: #fbf6ec;
 }
 .exp-board-cap p em {
   font-family: var(--font-display), Georgia, serif;
   font-weight: 500;
-  color: var(--exp-lav);
+  color: var(--exp-sand);
 }
 
 /* ── Home teaser ──────────────────────────────────────── */
@@ -702,11 +703,11 @@
   z-index: 10;
   overflow: hidden;
   background:
-    radial-gradient(ellipse 55% 60% at 30% 50%, rgba(124, 58, 237, 0.34), transparent 70%),
-    radial-gradient(ellipse 45% 50% at 80% 80%, rgba(167, 139, 250, 0.16), transparent 72%),
-    #06040f;
-  border-block: 1px solid rgba(201, 182, 255, 0.14);
-  color: #f3edff;
+    radial-gradient(ellipse 55% 60% at 30% 50%, rgba(216, 192, 160, 0.16), transparent 70%),
+    radial-gradient(ellipse 45% 50% at 80% 80%, rgba(201, 111, 67, 0.1), transparent 72%),
+    #0e1930;
+  border-block: 1px solid rgba(216, 192, 160, 0.14);
+  color: #f4ece0;
 }
 .exp-teaser-inner {
   margin: 0 auto;
@@ -727,10 +728,10 @@
   order: 2;
   border-radius: 1.6rem;
   overflow: hidden;
-  border: 1px solid rgba(201, 182, 255, 0.2);
+  border: 1px solid rgba(216, 192, 160, 0.2);
   background:
-    radial-gradient(ellipse 56% 52% at 50% 46%, rgba(124, 58, 237, 0.3), transparent 68%),
-    #070412;
+    radial-gradient(ellipse 56% 52% at 50% 46%, rgba(216, 192, 160, 0.3), transparent 68%),
+    #0d1729;
   aspect-ratio: 1000 / 700;
 }
 @media (min-width: 900px) {
@@ -754,20 +755,20 @@
 }
 .exp-teaser-title {
   margin-top: 0.9rem;
-  font-family: var(--font-sans);
-  font-weight: 700;
+  font-family: var(--font-display), Georgia, serif;
+  font-weight: 600;
   font-size: clamp(2.1rem, 5vw, 3.8rem);
   line-height: 1.03;
   letter-spacing: -0.03em;
-  color: #f8f4ff;
-  text-shadow: 0 0 40px rgba(139, 92, 246, 0.45);
+  color: #fbf6ec;
+  text-shadow: 0 0 40px rgba(216, 192, 160, 0.45);
 }
 .exp-teaser-text {
   margin-top: 1rem;
   max-width: 30rem;
   font-size: 0.98rem;
   line-height: 1.68;
-  color: rgba(243, 237, 255, 0.66);
+  color: rgba(244, 236, 224, 0.66);
 }
 .exp-teaser-actions {
   margin-top: 1.6rem;
@@ -781,7 +782,7 @@
   font-weight: 600;
   letter-spacing: 0.18em;
   text-transform: uppercase;
-  color: rgba(243, 237, 255, 0.45);
+  color: rgba(244, 236, 224, 0.45);
 }
 
 /* ============================================================
