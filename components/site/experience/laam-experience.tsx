@@ -26,6 +26,7 @@ type Props = {
   copy: ExperienceCopy;
   scenes: StoryScene[];
   qrValue: string;
+  stamps?: number;
 };
 
 const pad2 = (n: number) => String(n).padStart(2, "0");
@@ -50,7 +51,7 @@ function AccentText({ text }: { text: string }) {
   );
 }
 
-export function LaamExperience({ locale, copy, scenes, qrValue }: Props) {
+export function LaamExperience({ locale, copy, scenes, qrValue, stamps = 10 }: Props) {
   const starts = useMemo(() => {
     const durations = scenes.map((scene) => scene.duration * 1000);
     return durations.map((_, i) => ({
@@ -313,7 +314,7 @@ export function LaamExperience({ locale, copy, scenes, qrValue }: Props) {
               <div className="exp-board-art">
                 <svg viewBox="0 0 1000 760" role="img" aria-label={sc.label}>
                   <Defs />
-                  <Scene id={sc.id} qrValue={qrValue} />
+                  <Scene id={sc.id} qrValue={qrValue} stamps={stamps} />
                 </svg>
               </div>
               <div className="exp-board-cap">
@@ -363,7 +364,7 @@ export function LaamExperience({ locale, copy, scenes, qrValue }: Props) {
           >
             <Defs />
             <g key={`${scene.id}-${nonce}`} className="exp-scene">
-              <Scene id={scene.id} qrValue={qrValue} />
+              <Scene id={scene.id} qrValue={qrValue} stamps={stamps} />
             </g>
           </svg>
 

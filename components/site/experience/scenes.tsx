@@ -387,6 +387,7 @@ function Coupon({
   days = 7,
   dots = 12,
   filled = 6,
+  foot,
   className = "exp-a-pop",
 }: {
   x: number;
@@ -399,10 +400,12 @@ function Coupon({
   days?: number;
   dots?: number;
   filled?: number;
+  foot?: string;
   className?: string;
 }) {
   const n = 13;
   const path = `M 18 0 L ${w - 18} 0 Q ${w} 0 ${w} 18 L ${w} ${h / 2 - n} A ${n} ${n} 0 0 0 ${w} ${h / 2 + n} L ${w} ${h - 18} Q ${w} ${h} ${w - 18} ${h} L 18 ${h} Q 0 ${h} 0 ${h - 18} L 0 ${h / 2 + n} A ${n} ${n} 0 0 0 0 ${h / 2 - n} L 0 18 Q 0 0 18 0 Z`;
+  const footY = dots > 0 ? 180 : h - 60;
   return (
     <g transform={`translate(${x} ${y})`}>
       <g className={className} style={d(delay)}>
@@ -415,19 +418,21 @@ function Coupon({
           {head2}
         </text>
         <line x1={32} y1={118} x2={w - 32} y2={118} stroke={LAV} strokeOpacity={0.42} strokeWidth={1.6} strokeDasharray="2 7" />
-        {Array.from({ length: dots }).map((_, i) => (
-          <circle
-            key={i}
-            cx={46 + i * ((w - 92) / (dots - 1))}
-            cy={142}
-            r={5}
-            fill={i < filled ? "#e9dcff" : "#3b2d63"}
-            className={i < filled ? "exp-a-dot" : undefined}
-            style={d(delay + 0.55 + i * 0.08)}
-          />
-        ))}
-        <text x={w / 2} y={180} textAnchor="middle" fontSize={14} fontWeight={700} fill={LAV} letterSpacing="0.24em">
-          {days} DAYS
+        {dots > 0
+          ? Array.from({ length: dots }).map((_, i) => (
+              <circle
+                key={i}
+                cx={46 + i * ((w - 92) / (dots - 1))}
+                cy={142}
+                r={5}
+                fill={i < filled ? "#e9dcff" : "#3b2d63"}
+                className={i < filled ? "exp-a-dot" : undefined}
+                style={d(delay + 0.55 + i * 0.08)}
+              />
+            ))
+          : null}
+        <text x={w / 2} y={footY} textAnchor="middle" fontSize={14} fontWeight={700} fill={LAV} letterSpacing="0.24em">
+          {foot ?? `${days} DAYS`}
         </text>
       </g>
     </g>
@@ -1203,8 +1208,136 @@ function SceneSystem({ qrValue }: { qrValue: string }) {
   );
 }
 
+function Pill({ cx, cy, text, delay = 0 }: { cx: number; cy: number; text: string; delay?: number }) {
+  const w = Math.max(150, Math.round(text.length * 11.2 + 48));
+  return (
+    <g transform={`translate(${cx - w / 2} ${cy - 17})`}>
+      <g className="exp-a-pop" style={d(delay)}>
+        <rect width={w} height={34} rx={17} fill="#150e2c" stroke={LAV} strokeWidth={2} filter="url(#exp-glow-sm)" />
+        <text x={w / 2} y={23} textAnchor="middle" fontSize={14} fontWeight={700} fill={LAV} letterSpacing="0.18em">
+          {text}
+        </text>
+      </g>
+    </g>
+  );
+}
+
+function SceneStamp({
+  filled = 1,
+  total = 10,
+  chip,
+  chipDelay = 1,
+  burst = false,
+  step = 0.2,
+}: {
+  filled?: number;
+  total?: number;
+  chip?: string;
+  chipDelay?: number;
+  burst?: boolean;
+  step?: number;
+}) {
+  const cols = 5;
+  const count = Math.max(1, total);
+  const rows = Math.ceil(count / cols);
+  const r = rows > 2 ? 30 : 38;
+  const gapX = 106;
+  const gapY = 2 * r + 38;
+  const firstCy = 82 + 26 + r;
+  const cardH = firstCy + (rows - 1) * gapY + r + 34;
+  const cardY = Math.round(320 - cardH / 2);
+  const done = Math.max(0, Math.min(filled, count));
+  const stars = [
+    [132, 132, 20, 1.6],
+    [884, 128, 15, 1.75],
+    [114, 430, 14, 1.9],
+    [892, 424, 22, 2.05],
+    [196, 84, 12, 2.2],
+    [816, 78, 13, 2.32],
+  ] as const;
+  return (
+    <>
+      <Lamp x={500} top={36} floor={600} spread={330} delay={0.02} />
+      <Card x={220} y={cardY} w={560} h={cardH} r={28} delay={0.12}>
+        <text x={40} y={54} fontSize={15} fontWeight={700} fill={LAV} letterSpacing="0.24em">
+          LAAM CLUB
+        </text>
+        <text x={520} y={60} textAnchor="end" className="exp-poster">
+          <tspan fontSize={36} fontWeight={800} fill="#f8f4ff">
+            {done}
+          </tspan>
+          <tspan fontSize={22} fontWeight={700} fill={LAV} dx={6}>
+            / {count}
+          </tspan>
+        </text>
+        <line x1={40} y1={82} x2={520} y2={82} stroke={LAV} strokeOpacity={0.3} strokeWidth={1.4} />
+        {Array.from({ length: count }).map((_, i) => {
+          const cx = 68 + (i % cols) * gapX;
+          const cy = firstCy + Math.floor(i / cols) * gapY;
+          return (
+            <g key={i} transform={`translate(${cx} ${cy})`}>
+              {i < done ? (
+                <g className="exp-a-pop" style={d(0.5 + i * step)}>
+                  <circle r={r} fill="url(#exp-btn)" stroke={LINE} strokeWidth={2.4} filter="url(#exp-glow-sm)" />
+                  <path
+                    d={`M ${-r * 0.38} ${r * 0.04} l ${r * 0.28} ${r * 0.28} l ${r * 0.52} ${-r * 0.6}`}
+                    fill="none"
+                    stroke="#1a0f33"
+                    strokeWidth={Math.max(5, r * 0.17)}
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </g>
+              ) : (
+                <circle r={r} fill="#130c28" stroke="rgba(239,230,255,0.28)" strokeWidth={2.4} strokeDasharray="7 7" />
+              )}
+            </g>
+          );
+        })}
+      </Card>
+      {burst
+        ? stars.map(([x, y, size, dl], i) => (
+            <g key={i} transform={`translate(${x} ${y})`}>
+              <g className="exp-a-star" style={d(dl)}>
+                <g filter="url(#exp-glow-sm)">
+                  <StarPolygon r={size} fill="#f8f4ff" />
+                </g>
+              </g>
+            </g>
+          ))
+        : null}
+      {chip ? <Pill cx={500} cy={cardY + cardH + 46} text={chip} delay={chipDelay} /> : null}
+    </>
+  );
+}
+
+function SceneFree() {
+  const stars = [
+    [232, 208, 18, 0.7],
+    [772, 196, 14, 0.85],
+    [206, 462, 13, 1.0],
+    [798, 452, 20, 1.15],
+    [500, 118, 12, 1.3],
+  ] as const;
+  return (
+    <>
+      <Lamp x={500} top={56} floor={640} spread={290} delay={0.02} />
+      {stars.map(([x, y, size, dl], i) => (
+        <g key={i} transform={`translate(${x} ${y})`}>
+          <g className="exp-a-star" style={d(dl)}>
+            <g filter="url(#exp-glow-sm)">
+              <StarPolygon r={size} fill="#f8f4ff" />
+            </g>
+          </g>
+        </g>
+      ))}
+      <Coupon x={280} y={236} w={440} h={248} delay={0.35} head1="FREE WRAP" head2="on us" dots={0} foot="ON YOUR NEXT VISIT" />
+    </>
+  );
+}
+
 /* ── Switcher ────────────────────────────────────────── */
-export function SceneArt({ id, qrValue }: { id: SceneId; qrValue: string }) {
+export function SceneArt({ id, qrValue, stamps = 10 }: { id: SceneId; qrValue: string; stamps?: number }) {
   switch (id) {
     case "shop":
       return <SceneShop />;
@@ -1248,6 +1381,14 @@ export function SceneArt({ id, qrValue }: { id: SceneId; qrValue: string }) {
       return <SceneOrders />;
     case "system":
       return <SceneSystem qrValue={qrValue} />;
+    case "stamp":
+      return <SceneStamp filled={1} total={stamps} chip="+1 STAMP" chipDelay={1.05} />;
+    case "stamps":
+      return <SceneStamp filled={Math.min(5, stamps)} total={stamps} step={0.2} />;
+    case "fullcard":
+      return <SceneStamp filled={stamps} total={stamps} step={0.14} burst chip="REWARD UNLOCKED" chipDelay={2.35} />;
+    case "free":
+      return <SceneFree />;
     default:
       return null;
   }
