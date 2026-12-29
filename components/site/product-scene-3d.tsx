@@ -9,16 +9,16 @@
 import type { CSSProperties } from "react";
 
 const EMBERS = [
-  { x: 250, y: 600, size: 5, dur: 7, delay: 0, dx: -34 },
-  { x: 286, y: 620, size: 4, dur: 9, delay: 1.4, dx: 24 },
-  { x: 320, y: 594, size: 6, dur: 8, delay: 0.6, dx: -18 },
-  { x: 352, y: 616, size: 4, dur: 10, delay: 2.2, dx: 32 },
-  { x: 386, y: 602, size: 5, dur: 7.5, delay: 3, dx: -26 },
-  { x: 300, y: 648, size: 3, dur: 11, delay: 4.1, dx: 18 },
-  { x: 338, y: 640, size: 4, dur: 8.6, delay: 5, dx: -28 },
-  { x: 366, y: 650, size: 3, dur: 9.8, delay: 1.9, dx: 22 },
-  { x: 268, y: 652, size: 4, dur: 12, delay: 3.7, dx: 14 },
-  { x: 410, y: 628, size: 3, dur: 10.5, delay: 5.8, dx: -16 },
+  { x: 232, y: 580, size: 5, dur: 7, delay: 0, dx: -34 },
+  { x: 262, y: 592, size: 4, dur: 9, delay: 1.4, dx: 24 },
+  { x: 292, y: 576, size: 6, dur: 8, delay: 0.6, dx: -18 },
+  { x: 330, y: 590, size: 4, dur: 10, delay: 2.2, dx: 32 },
+  { x: 362, y: 578, size: 5, dur: 7.5, delay: 3, dx: -26 },
+  { x: 286, y: 600, size: 3, dur: 11, delay: 4.1, dx: 18 },
+  { x: 316, y: 596, size: 4, dur: 8.6, delay: 5, dx: -28 },
+  { x: 346, y: 598, size: 3, dur: 9.8, delay: 1.9, dx: 22 },
+  { x: 250, y: 600, size: 4, dur: 12, delay: 3.7, dx: 14 },
+  { x: 398, y: 584, size: 3, dur: 10.5, delay: 5.8, dx: -16 },
 ] as const;
 
 const BARS = [218, 250, 282, 358, 390, 422] as const;
@@ -31,7 +31,7 @@ export function ProductScene3D() {
 
       <svg
         className="product-grill"
-        viewBox="0 0 640 760"
+        viewBox="-30 0 700 760"
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
         preserveAspectRatio="xMidYMid meet"
@@ -85,23 +85,23 @@ export function ProductScene3D() {
           </clipPath>
         </defs>
 
-        <ellipse cx="320" cy="365" rx="288" ry="330" fill="url(#psHalo)" />
+        <ellipse cx="320" cy="352" rx="330" ry="350" fill="url(#psHalo)" />
 
-        {/* Rotating compass rings */}
+        {/* Big rotating compass rings — wrap the spit from top to bottom */}
         <g className="ps-ring">
-          <circle cx="320" cy="372" r="252" stroke="url(#psGold)" strokeWidth="2" strokeDasharray="3 16" strokeLinecap="round" opacity="0.75" />
-          <circle cx="320" cy="372" r="252" stroke="#f7d58b" strokeWidth="1" strokeDasharray="120 260" opacity="0.55" />
+          <circle cx="320" cy="352" r="318" stroke="url(#psGold)" strokeWidth="2" strokeDasharray="3 18" strokeLinecap="round" opacity="0.75" />
+          <circle cx="320" cy="352" r="318" stroke="#f7d58b" strokeWidth="1" strokeDasharray="150 320" opacity="0.55" />
         </g>
         <g className="ps-ring-rev">
-          <circle cx="320" cy="372" r="278" stroke="#d6a23a" strokeWidth="1" strokeDasharray="1 22" opacity="0.45" />
-          <circle cx="320" cy="100" r="4" fill="#f7d58b" opacity="0.9" />
-          <circle cx="596" cy="372" r="3" fill="#f7d58b" opacity="0.7" />
-          <circle cx="44" cy="372" r="3" fill="#f7d58b" opacity="0.7" />
+          <circle cx="320" cy="352" r="346" stroke="#d6a23a" strokeWidth="1" strokeDasharray="1 24" opacity="0.45" />
+          <circle cx="320" cy="6" r="4" fill="#f7d58b" opacity="0.9" />
+          <circle cx="666" cy="352" r="3" fill="#f7d58b" opacity="0.7" />
+          <circle cx="-26" cy="352" r="3" fill="#f7d58b" opacity="0.7" />
         </g>
 
         {/* Broiler cabinet */}
-        <rect x="186" y="104" width="268" height="438" rx="30" fill="#120e0b" fillOpacity="0.72" stroke="#d6a23a" strokeOpacity="0.28" strokeWidth="2" />
-        <rect x="196" y="114" width="248" height="418" rx="24" fill="#1c130d" fillOpacity="0.65" />
+        <rect x="186" y="104" width="268" height="520" rx="30" fill="#120e0b" fillOpacity="0.72" stroke="#d6a23a" strokeOpacity="0.28" strokeWidth="2" />
+        <rect x="196" y="114" width="248" height="500" rx="24" fill="#1c130d" fillOpacity="0.65" />
         <g className="ps-bars">
           {BARS.map((x, i) => (
             <rect
@@ -110,14 +110,23 @@ export function ProductScene3D() {
               x={x}
               y="140"
               width="10"
-              height="360"
+              height="440"
               rx="5"
               fill="url(#psBar)"
               style={{ animationDelay: `${i * 0.28}s` } as CSSProperties}
             />
           ))}
         </g>
-        <rect x="186" y="104" width="268" height="438" rx="30" stroke="url(#psGold)" strokeOpacity="0.35" strokeWidth="1.5" />
+        <rect x="186" y="104" width="268" height="520" rx="30" stroke="url(#psGold)" strokeOpacity="0.35" strokeWidth="1.5" />
+
+        {/* Fire bed inside the grill, behind the spit */}
+        <ellipse className="ps-fire-glow" cx="320" cy="566" rx="168" ry="62" fill="url(#psFireGlow)" />
+        <g className="ps-flames" transform="translate(-12 -52)">
+          <path className="ps-flame ps-flame-a" d="M236 642c-6-34 10-58 22-78 4 22 18 30 16 54 10-10 12-26 10-40 22 24 24 46 14 66Z" fill="url(#psFlame)" />
+          <path className="ps-flame ps-flame-b" d="M286 650c-8-42 16-62 28-90 10 26 26 42 22 68 12-8 14-22 14-36 18 26 18 44 8 58Z" fill="url(#psFlame)" />
+          <path className="ps-flame ps-flame-c" d="M344 646c-10-36 12-58 26-84 6 22 22 34 18 56 12-12 12-24 10-38 20 22 22 46 12 66Z" fill="url(#psFlame)" />
+          <path className="ps-flame ps-flame-d" d="M398 642c-6-28 10-46 20-64 4 18 16 26 14 44 8-8 10-20 8-32 20 20 22 38 14 52Z" fill="url(#psFlame)" />
+        </g>
 
         {/* Rotating shawarma spit */}
         <g className="ps-spit">
@@ -165,16 +174,9 @@ export function ProductScene3D() {
           />
         </g>
 
-        {/* Flame bed + drip tray */}
-        <ellipse className="ps-fire-glow" cx="320" cy="600" rx="180" ry="70" fill="url(#psFireGlow)" />
-        <g className="ps-flames">
-          <path className="ps-flame ps-flame-a" d="M236 642c-6-34 10-58 22-78 4 22 18 30 16 54 10-10 12-26 10-40 22 24 24 46 14 66Z" fill="url(#psFlame)" />
-          <path className="ps-flame ps-flame-b" d="M286 650c-8-42 16-62 28-90 10 26 26 42 22 68 12-8 14-22 14-36 18 26 18 44 8 58Z" fill="url(#psFlame)" />
-          <path className="ps-flame ps-flame-c" d="M344 646c-10-36 12-58 26-84 6 22 22 34 18 56 12-12 12-24 10-38 20 22 22 46 12 66Z" fill="url(#psFlame)" />
-          <path className="ps-flame ps-flame-d" d="M398 642c-6-28 10-46 20-64 4 18 16 26 14 44 8-8 10-20 8-32 20 20 22 38 14 52Z" fill="url(#psFlame)" />
-        </g>
-        <ellipse cx="320" cy="648" rx="168" ry="20" fill="#1a120d" stroke="#d6a23a" strokeOpacity="0.3" strokeWidth="2" />
-        <ellipse cx="320" cy="646" rx="118" ry="9" fill="#f97316" opacity="0.28" />
+        {/* Grill base plate — fire stays inside the cabinet, not on the floor */}
+        <ellipse cx="320" cy="636" rx="168" ry="18" fill="#1a120d" stroke="#d6a23a" strokeOpacity="0.3" strokeWidth="2" />
+        <ellipse cx="320" cy="634" rx="118" ry="8" fill="#f97316" opacity="0.28" />
 
         {/* Embers */}
         <g className="ps-embers">

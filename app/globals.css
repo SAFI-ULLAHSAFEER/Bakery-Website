@@ -4109,12 +4109,12 @@ footer a[href*="axcisltd"]:hover span {
 }
 
 .ps-ring {
-  transform-origin: 320px 372px;
+  transform-origin: 320px 352px;
   animation: psSpin 48s linear infinite;
 }
 
 .ps-ring-rev {
-  transform-origin: 320px 372px;
+  transform-origin: 320px 352px;
   animation: psSpin 34s linear infinite reverse;
 }
 
@@ -4172,7 +4172,7 @@ footer a[href*="axcisltd"]:hover span {
 }
 
 .ps-glints {
-  transform-origin: 320px 372px;
+  transform-origin: 320px 352px;
   animation: psGlint 4.5s ease-in-out infinite;
 }
 
