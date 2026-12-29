@@ -43,10 +43,15 @@ export function TrackStage({ status, channel, labels }: TrackStageProps) {
   const destination = channel === "DELIVERY" ? labels.door : labels.counter;
   const percent = status === "CANCELLED" ? 0 : state.progress;
   const cooking = status === "PREPARING";
+  const ready = status === "READY" || status === "COLLECTED";
   const done = status === "COLLECTED";
 
   return (
-    <div className={`track-stage track-stage--${status.toLowerCase()} ${cooking ? "is-cooking" : ""} ${done ? "is-done" : ""}`}>
+    <div
+      className={`track-stage track-stage--${status.toLowerCase()} ${cooking ? "is-cooking" : ""} ${
+        ready ? "is-ready" : ""
+      } ${done ? "is-done" : ""}`}
+    >
       <div className="track-stage-head">
         <div>
           <p className="track-stage-eyebrow">
@@ -78,11 +83,15 @@ export function TrackStage({ status, channel, labels }: TrackStageProps) {
           <span className="track-building b4" />
         </div>
 
+        {/* Kitchen station — chef slicing shawarma while the order is preparing */}
         <div className="track-kitchen">
           <div className="track-kitchen-sign">{labels.kitchen}</div>
           <div className="track-grill">
-            <span className="track-cone" />
             <span className="track-skewer" />
+            <span className="track-cone" />
+            <span className="track-slice m1" />
+            <span className="track-slice m2" />
+            <span className="track-slice m3" />
             <span className="track-flame f1" />
             <span className="track-flame f2" />
             <span className="track-flame f3" />
@@ -102,8 +111,28 @@ export function TrackStage({ status, channel, labels }: TrackStageProps) {
           <span className="track-steam st3" />
         </div>
 
-        <div className="track-window">
-          <span className="track-order-check">
+        {/* Order ticket waiting on the counter for a new order */}
+        <div className="track-ticket">
+          <span className="track-ticket-line l1" />
+          <span className="track-ticket-line l2" />
+          <span className="track-ticket-line l3" />
+        </div>
+
+        {/* Ready station — fresh bread and wrap waiting on the tray */}
+        <div className="track-bread-station">
+          <span className="track-ready-glow" />
+          <div className="track-bread-tray" />
+          <span className="track-pita p1" />
+          <span className="track-pita p2" />
+          <span className="track-pita p3" />
+          <span className="track-wrap" />
+          <span className="track-bread-steam bs1" />
+          <span className="track-bread-steam bs2" />
+          <span className="track-bread-steam bs3" />
+          <span className="track-ready-spark rs1" />
+          <span className="track-ready-spark rs2" />
+          <span className="track-ready-spark rs3" />
+          <span className="track-ready-check">
             <Check className="h-4 w-4" />
           </span>
         </div>
@@ -115,28 +144,7 @@ export function TrackStage({ status, channel, labels }: TrackStageProps) {
           <span className="track-dest-label">{destination}</span>
         </div>
 
-        <div className="track-road">
-          <span className="track-road-line" />
-        </div>
-
-        <div className="track-rider">
-          <svg viewBox="0 0 96 58" className="track-scooter" role="presentation">
-            <circle cx="22" cy="44" r="10" fill="#0f1a33" stroke="#d8c0a0" strokeWidth="3" />
-            <circle cx="72" cy="44" r="10" fill="#0f1a33" stroke="#d8c0a0" strokeWidth="3" />
-            <circle cx="22" cy="44" r="3" fill="#d8c0a0" />
-            <circle cx="72" cy="44" r="3" fill="#d8c0a0" />
-            <path d="M14 38 L32 22 L52 22 L66 40 Z" fill="#e33b2e" />
-            <path d="M58 22 L68 12 L76 14" fill="none" stroke="#d8c0a0" strokeWidth="4" strokeLinecap="round" />
-            <rect x="34" y="6" width="22" height="18" rx="4" fill="#f3e6cf" stroke="#0f1a33" strokeWidth="2" />
-            <path d="M38 12 H52 M38 17 H48" stroke="#e33b2e" strokeWidth="2.4" strokeLinecap="round" />
-            <circle cx="49" cy="3" r="6" fill="#f1c9a5" />
-            <path d="M42 3 Q49 -4 57 3 Z" fill="#e33b2e" />
-            <path d="M44 18 L36 30" stroke="#0f1a33" strokeWidth="4" strokeLinecap="round" />
-          </svg>
-          <span className="track-speed sp1" />
-          <span className="track-speed sp2" />
-          <span className="track-speed sp3" />
-        </div>
+        <div className="track-counter" />
 
         <div className="track-confetti">
           {Array.from({ length: 10 }).map((_, i) => (
@@ -147,10 +155,16 @@ export function TrackStage({ status, channel, labels }: TrackStageProps) {
 
       <div className="track-progress-row">
         <span className="track-progress-label">{labels.progress}</span>
-        <div className="track-progress" role="progressbar" aria-valuenow={percent} aria-valuemin={0} aria-valuemax={100}>
+        <div
+          className={`track-progress ${cooking ? "is-loading" : ""}`}
+          role="progressbar"
+          aria-valuenow={percent}
+          aria-valuemin={0}
+          aria-valuemax={100}
+        >
           <span className="track-progress-fill" style={{ width: `${percent}%` }} />
         </div>
-        <span className="track-progress-pct">{percent}%</span>
+        <span className={`track-progress-pct ${cooking ? "is-loading" : ""}`}>{percent}%</span>
       </div>
     </div>
   );
