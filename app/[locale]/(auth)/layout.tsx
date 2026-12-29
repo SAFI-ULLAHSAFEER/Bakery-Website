@@ -6,7 +6,7 @@ import { LanguageSwitcher } from "@/components/site/language-switcher";
 import { getDictionary, isLocale } from "@/lib/i18n";
 import { SiteMotion3D } from "@/components/site/site-motion-3d";
 import { PageStage } from "@/components/site/page-stage";
-import { AuthScene3DClient } from "@/components/site/layout-clients";
+import { AuthLogoSceneClient } from "@/components/site/layout-clients";
 
 export default async function AuthLayout({
   children,
@@ -27,7 +27,7 @@ export default async function AuthLayout({
         <span className="auth-aurora-blob auth-aurora-blob--blue" />
         <span className="auth-aurora-grid" />
       </div>
-      <AuthScene3DClient />
+      <AuthLogoSceneClient />
       <SiteMotion3D />
       <header className="relative z-20 border-b border-laam-sand/15 bg-navy/85 backdrop-blur">
         <div className="container-page flex h-[72px] items-center justify-between">

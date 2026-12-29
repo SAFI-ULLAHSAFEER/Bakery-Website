@@ -48,8 +48,8 @@ export const BgScene3DClient = dynamic(
   { ssr: false }
 );
 
-export const AuthScene3DClient = dynamic(
-  () => import("@/components/site/auth-scene-3d").then(m => ({ default: m.AuthScene3D })),
+export const AuthLogoSceneClient = dynamic(
+  () => import("@/components/site/auth-logo-scene").then(m => ({ default: m.AuthLogoScene })),
   { ssr: false }
 );
 
