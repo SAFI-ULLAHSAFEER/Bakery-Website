@@ -16,286 +16,304 @@ function Layer({ id, z, children }: { id: string; z: number; children: ReactNode
   );
 }
 
+/* Grilled chicken shawarma strips laid across the khubz */
+const CHICKEN_PIECES = [
+  { cx: 158, cy: 204, rx: 32, ry: 17, rot: -8, fill: "#B65A34" },
+  { cx: 212, cy: 196, rx: 34, ry: 18, rot: -3, fill: "#C46B3E" },
+  { cx: 266, cy: 202, rx: 34, ry: 17, rot: 3, fill: "#A94F2C" },
+  { cx: 316, cy: 200, rx: 32, ry: 17, rot: 8, fill: "#C46B3E" },
+  { cx: 186, cy: 236, rx: 28, ry: 14, rot: 5, fill: "#A94F2C" },
+  { cx: 244, cy: 240, rx: 29, ry: 14, rot: -3, fill: "#B65A34" },
+  { cx: 302, cy: 236, rx: 27, ry: 14, rot: 8, fill: "#C46B3E" },
+] as const;
+
+const chickenHighlight = (cx: number, cy: number, rx: number, ry: number) =>
+  `M${(cx - rx * 0.52).toFixed(1)} ${(cy - ry * 0.28).toFixed(1)}c${(rx * 0.34).toFixed(1)} -${(ry * 0.58).toFixed(1)} ${(rx * 0.82).toFixed(1)} -${(ry * 0.58).toFixed(1)} ${(rx * 1.16).toFixed(1)} -${(ry * 0.08).toFixed(1)}`;
+
+const PICKLES = [
+  { cx: 196, cy: 216, rot: -18, fill: "#7F9440", inner: "#A9BD6D", delay: "0.1s" },
+  { cx: 240, cy: 206, rot: 8, fill: "#8C9F4B", inner: "#B3C476", delay: "0.35s" },
+  { cx: 288, cy: 214, rot: -8, fill: "#7F9440", inner: "#A9BD6D", delay: "0.6s" },
+  { cx: 334, cy: 210, rot: 14, fill: "#8C9F4B", inner: "#B3C476", delay: "0.8s" },
+  { cx: 214, cy: 236, rot: 5, fill: "#7F9440", inner: "#A9BD6D", delay: "0.15s" },
+  { cx: 266, cy: 236, rot: -6, fill: "#8C9F4B", inner: "#B3C476", delay: "0.45s" },
+  { cx: 312, cy: 234, rot: 10, fill: "#7F9440", inner: "#A9BD6D", delay: "0.7s" },
+  { cx: 174, cy: 230, rot: -4, fill: "#8C9F4B", inner: "#B3C476", delay: "0.9s" },
+] as const;
+
+const TOMATOES = [
+  { cx: 226, cy: 198, delay: "0.2s" },
+  { cx: 300, cy: 200, delay: "0.4s" },
+  { cx: 352, cy: 222, delay: "0.65s" },
+  { cx: 242, cy: 226, delay: "0.85s" },
+] as const;
+
+const FRIES = [
+  { x: 168, y: 208, rot: 76, len: 110, fill: "#E8AD45", hi: "#F4C96F" },
+  { x: 214, y: 199, rot: 97, len: 122, fill: "#EFB74F", hi: "#F6D07E" },
+  { x: 260, y: 205, rot: 82, len: 126, fill: "#E8AD45", hi: "#F4C96F" },
+  { x: 306, y: 208, rot: 100, len: 116, fill: "#EFB74F", hi: "#F6D07E" },
+  { x: 336, y: 224, rot: 72, len: 96, fill: "#E8AD45", hi: "#F4C96F" },
+  { x: 238, y: 228, rot: 90, len: 104, fill: "#EFB74F", hi: "#F6D07E" },
+] as const;
+
 export function ShawarmaStack({ className }: { className?: string }) {
   return (
     <div className={className ? `shawarma-art ${className}` : "shawarma-art"} aria-hidden>
       <span className="shawarma-glow" />
 
       <Layer id="khubz" z={1}>
-        <ellipse cx="240" cy="306" rx="174" ry="22" fill="#2b160e" opacity="0.16" />
-        <ellipse className="sh-heat" cx="240" cy="288" rx="124" ry="12" fill="#F6A640" />
+        <ellipse cx="240" cy="296" rx="174" ry="20" fill="#2b160e" opacity="0.16" />
+        <ellipse className="sh-heat" cx="240" cy="210" rx="180" ry="86" fill="#F6A640" />
         <path
-          d="M58 268c-10-22 8-44 50-58 46-16 104-22 160-20 60 2 114 12 146 30 24 14 30 34 16 50-16 18-54 30-104 36-60 8-136 8-190 0-40-6-68-18-78-38Z"
+          d="M70 206c0-46 66-76 170-78 106-2 178 26 178 72 0 48-70 78-176 80-104 2-172-26-172-74Z"
           fill="#E9BD80"
           stroke="#3A1D0E"
           strokeWidth="5"
           strokeLinejoin="round"
         />
-        <path
-          d="M78 252c30 14 78 21 142 22 82 1 152-8 198-26"
-          fill="none"
-          stroke="#C88B46"
-          strokeWidth="9"
-          strokeLinecap="round"
-          opacity="0.75"
-        />
-        <g fill="#B57534" opacity="0.45">
-          <ellipse cx="136" cy="238" rx="16" ry="6" transform="rotate(-12 136 238)" />
-          <ellipse cx="196" cy="224" rx="10" ry="4" transform="rotate(-6 196 224)" />
-          <ellipse cx="292" cy="228" rx="15" ry="6" transform="rotate(8 292 228)" />
-          <ellipse cx="356" cy="244" rx="12" ry="5" transform="rotate(12 356 244)" />
-          <ellipse cx="172" cy="278" rx="9" ry="4" />
-          <ellipse cx="330" cy="280" rx="11" ry="4" transform="rotate(-4 330 280)" />
+        <ellipse cx="243" cy="204" rx="134" ry="52" fill="#F2D3A0" opacity="0.72" />
+        <ellipse cx="243" cy="204" rx="134" ry="52" fill="none" stroke="#C88B46" strokeWidth="6" opacity="0.45" />
+        <g fill="#B57534" opacity="0.42">
+          <ellipse cx="132" cy="186" rx="17" ry="6" transform="rotate(-14 132 186)" />
+          <ellipse cx="196" cy="152" rx="10" ry="4" transform="rotate(-6 196 152)" />
+          <ellipse cx="292" cy="146" rx="14" ry="5" transform="rotate(6 292 146)" />
+          <ellipse cx="360" cy="168" rx="12" ry="5" transform="rotate(12 360 168)" />
+          <ellipse cx="376" cy="224" rx="10" ry="4" transform="rotate(8 376 224)" />
+          <ellipse cx="316" cy="262" rx="12" ry="4" transform="rotate(-4 316 262)" />
+          <ellipse cx="216" cy="268" rx="10" ry="4" />
+          <ellipse cx="146" cy="244" rx="12" ry="5" transform="rotate(-10 146 244)" />
         </g>
         <g fill="#F8E6C2" opacity="0.85">
-          <ellipse cx="150" cy="252" rx="3" ry="1.6" transform="rotate(-18 150 252)" />
-          <ellipse cx="228" cy="242" rx="3" ry="1.6" transform="rotate(10 228 242)" />
-          <ellipse cx="318" cy="250" rx="3" ry="1.6" transform="rotate(-8 318 250)" />
-          <ellipse cx="384" cy="258" rx="3" ry="1.6" transform="rotate(14 384 258)" />
-          <ellipse cx="250" cy="268" rx="3" ry="1.6" transform="rotate(20 250 268)" />
+          <ellipse cx="166" cy="168" rx="3.4" ry="1.8" transform="rotate(-16 166 168)" />
+          <ellipse cx="258" cy="150" rx="3.4" ry="1.8" transform="rotate(8 258 150)" />
+          <ellipse cx="346" cy="196" rx="3.4" ry="1.8" transform="rotate(-6 346 196)" />
+          <ellipse cx="118" cy="218" rx="3.4" ry="1.8" transform="rotate(12 118 218)" />
+          <ellipse cx="286" cy="266" rx="3.4" ry="1.8" transform="rotate(18 286 266)" />
         </g>
         <g fill="none" stroke="#FBF3E0" strokeWidth="5" strokeLinecap="round">
-          <path className="sh-steam" style={delayStyle("--sd", "0s")} d="M128 236c-10-12 8-20 2-32 6-10 2-18 6-26" />
-          <path className="sh-steam" style={delayStyle("--sd", "1.1s")} d="M356 240c-10-12 8-20 2-32 6-10 2-18 6-26" />
+          <path className="sh-steam" style={delayStyle("--sd", "0s")} d="M132 150c-10-12 8-20 2-32 6-10 2-18 6-26" />
+          <path className="sh-steam" style={delayStyle("--sd", "1.1s")} d="M356 148c-10-12 8-20 2-32 6-10 2-18 6-26" />
         </g>
       </Layer>
 
       <Layer id="chicken" z={2}>
-        <ellipse className="sh-heat" cx="250" cy="256" rx="132" ry="10" fill="#F97316" />
-        <g stroke="#3A1D0E" strokeWidth="4" strokeLinejoin="round">
-          <path
-            d="M116 250c0-18 24-30 56-32 34-2 56 10 88 12 40 2 72-6 106-2 28 3 42 14 38 26-4 12-24 20-54 20-36 0-58-10-90-10-38 0-56 10-92 10-34 0-52-8-52-24Z"
-            fill="#B65A34"
-          />
-          <path
-            d="M146 235c4-15 28-23 56-23 30 0 48 10 76 12 32 2 62-6 88 0 18 4 24 14 18 21-6 7-24 11-48 10-32-1-52-9-82-8-32 1-48 8-76 7-22-1-35-9-32-19Z"
-            fill="#C46B3E"
-          />
-          <path
-            d="M196 219c6-11 24-17 48-16 24 1 40 8 62 9 22 1 42-4 58 0 12 3 14 11 6 15-10 5-28 5-50 4-26-1-42-7-66-7-20 0-34 5-50 4-14-1-14-6-8-9Z"
-            fill="#A94F2C"
-          />
-        </g>
-        <g className="sh-gloss" fill="none" stroke="#F0A870" strokeWidth="5" strokeLinecap="round">
-          <path d="M158 252c32 4 56-2 84-3" />
-          <path d="M300 236c24 2 44 0 62-4" />
-          <path d="M224 224c20 2 38-2 58-2" />
-        </g>
-        <g fill="#7A3820" opacity="0.45">
-          <ellipse cx="188" cy="242" rx="6" ry="3" />
-          <ellipse cx="322" cy="244" rx="7" ry="3" />
-          <ellipse cx="264" cy="216" rx="5" ry="2.5" />
-        </g>
+        <ellipse className="sh-heat" cx="240" cy="218" rx="142" ry="40" fill="#F97316" />
+        {CHICKEN_PIECES.map((p, i) => (
+          <g key={i} data-sh-piece>
+            <g transform={`rotate(${p.rot} ${p.cx} ${p.cy})`}>
+              <g className="sh-bop" style={delayStyle("--bd", `${(i * 0.27).toFixed(2)}s`)}>
+                <ellipse cx={p.cx} cy={p.cy} rx={p.rx} ry={p.ry} fill={p.fill} stroke="#3A1D0E" strokeWidth="3.5" />
+                <path d={chickenHighlight(p.cx, p.cy, p.rx, p.ry)} fill="none" stroke="#F0A870" strokeWidth="4.5" strokeLinecap="round" opacity="0.85" />
+                <ellipse cx={p.cx + p.rx * 0.32} cy={p.cy + p.ry * 0.3} rx={p.rx * 0.2} ry={p.ry * 0.24} fill="#7A3820" opacity="0.42" />
+              </g>
+            </g>
+          </g>
+        ))}
         <g fill="#FFD9A0">
-          <circle className="sh-ember" style={emberStyle("0s", "-12px")} cx="170" cy="242" r="3.2" />
-          <circle className="sh-ember" style={emberStyle("0.6s", "10px")} cx="232" cy="236" r="2.6" />
-          <circle className="sh-ember" style={emberStyle("1.1s", "-6px")} cx="298" cy="240" r="3.4" />
-          <circle className="sh-ember" style={emberStyle("1.6s", "14px")} cx="356" cy="238" r="2.8" />
-          <circle className="sh-ember" style={emberStyle("0.35s", "8px")} cx="392" cy="232" r="2.4" />
+          <circle className="sh-ember" style={emberStyle("0s", "-12px")} cx="176" cy="204" r="3.2" />
+          <circle className="sh-ember" style={emberStyle("0.6s", "10px")} cx="236" cy="192" r="2.6" />
+          <circle className="sh-ember" style={emberStyle("1.1s", "-6px")} cx="296" cy="198" r="3.4" />
+          <circle className="sh-ember" style={emberStyle("1.6s", "14px")} cx="342" cy="204" r="2.8" />
+          <circle className="sh-ember" style={emberStyle("0.35s", "8px")} cx="264" cy="232" r="2.4" />
         </g>
       </Layer>
 
       <Layer id="sauce" z={3}>
         <g fill="none" strokeLinecap="round" strokeLinejoin="round">
           <path
-            d="M136 235c28 15 50 1 78 7 30 6 46 20 78 14 32-6 50-20 76-16"
+            d="M136 208c14 15 28 15 42 0s28-15 42 0 28 15 42 0 28-15 42 0 28 15 42 0 28-15 42 0"
             stroke="#FBF3E0"
-            strokeWidth="13"
+            strokeWidth="10"
           />
           <path
             className="sh-pour"
-            d="M136 235c28 15 50 1 78 7 30 6 46 20 78 14 32-6 50-20 76-16"
+            d="M136 208c14 15 28 15 42 0s28-15 42 0 28 15 42 0 28-15 42 0 28 15 42 0 28-15 42 0"
             stroke="#FFFDF4"
-            strokeWidth="5"
+            strokeWidth="4.5"
           />
           <path
-            d="M160 218c26 12 46 0 72 6 26 6 44 18 72 12 24-5 40-16 62-13"
+            d="M160 232c12 11 24 11 36 0s24-11 36 0 24 11 36 0 24-11 36 0 24 11 36 0"
             stroke="#F7E8C8"
-            strokeWidth="8"
+            strokeWidth="7"
             opacity="0.95"
           />
           <path
             className="sh-pour sh-pour--slow"
-            d="M160 218c26 12 46 0 72 6 26 6 44 18 72 12 24-5 40-16 62-13"
+            d="M160 232c12 11 24 11 36 0s24-11 36 0 24 11 36 0 24-11 36 0 24 11 36 0"
             stroke="#FFF8E6"
-            strokeWidth="3.5"
+            strokeWidth="3"
           />
         </g>
         <g fill="#FBF3E0">
-          <circle className="sh-drop" style={delayStyle("--dd", "0s")} cx="205" cy="230" r="4" />
-          <circle className="sh-drop" style={delayStyle("--dd", "0.5s")} cx="268" cy="250" r="3.5" />
-          <circle className="sh-drop" style={delayStyle("--dd", "0.95s")} cx="330" cy="233" r="4.5" />
-          <circle className="sh-drop" style={delayStyle("--dd", "1.3s")} cx="352" cy="247" r="3" />
-          <circle className="sh-drop" style={delayStyle("--dd", "0.25s")} cx="242" cy="238" r="2.5" />
+          <circle className="sh-drop" style={delayStyle("--dd", "0s")} cx="196" cy="246" r="4" />
+          <circle className="sh-drop" style={delayStyle("--dd", "0.5s")} cx="252" cy="250" r="3.5" />
+          <circle className="sh-drop" style={delayStyle("--dd", "0.95s")} cx="304" cy="244" r="4.5" />
+          <circle className="sh-drop" style={delayStyle("--dd", "1.3s")} cx="340" cy="238" r="3" />
+          <circle className="sh-drop" style={delayStyle("--dd", "0.25s")} cx="224" cy="238" r="2.5" />
         </g>
       </Layer>
 
       <Layer id="pickles" z={4}>
-        <g stroke="#3A1D0E" strokeWidth="3">
-          <g transform="rotate(-20 168 216)">
+        <g data-sh-piece>
+          <g transform="translate(176 196) rotate(-10)">
             <g className="sh-bop" style={delayStyle("--bd", "0s")}>
-              <ellipse cx="168" cy="216" rx="24" ry="11" fill="#7F9440" />
-              <ellipse cx="168" cy="216" rx="14" ry="5" fill="#A9BD6D" />
-            </g>
-          </g>
-          <g transform="rotate(12 226 204)">
-            <g className="sh-bop" style={delayStyle("--bd", "0.35s")}>
-              <ellipse cx="226" cy="204" rx="22" ry="10" fill="#8C9F4B" />
-              <ellipse cx="226" cy="204" rx="13" ry="4.5" fill="#B3C476" />
-            </g>
-          </g>
-          <g transform="rotate(-12 286 210)">
-            <g className="sh-bop" style={delayStyle("--bd", "0.7s")}>
-              <ellipse cx="286" cy="210" rx="23" ry="10" fill="#7F9440" />
-              <ellipse cx="286" cy="210" rx="13" ry="5" fill="#A9BD6D" />
-            </g>
-          </g>
-          <g transform="rotate(22 342 216)">
-            <g className="sh-bop" style={delayStyle("--bd", "0.2s")}>
-              <ellipse cx="342" cy="216" rx="21" ry="9" fill="#8C9F4B" />
-              <ellipse cx="342" cy="216" rx="12" ry="4" fill="#B3C476" />
-            </g>
-          </g>
-          <g transform="rotate(8 206 232)">
-            <g className="sh-bop" style={delayStyle("--bd", "0.55s")}>
-              <ellipse cx="206" cy="232" rx="20" ry="9" fill="#7F9440" />
-              <ellipse cx="206" cy="232" rx="11" ry="4" fill="#A9BD6D" />
-            </g>
-          </g>
-          <g transform="rotate(-6 316 234)">
-            <g className="sh-bop" style={delayStyle("--bd", "0.9s")}>
-              <ellipse cx="316" cy="234" rx="20" ry="9" fill="#8C9F4B" />
-              <ellipse cx="316" cy="234" rx="11" ry="4" fill="#B3C476" />
+              <path
+                d="M-30 4c2-10 12-16 24-14 4-8 16-10 22-4 8-4 18 2 16 12 6 4 6 14-2 18-10 6-24 6-34 2-12 2-26-4-26-14Z"
+                fill="#7F9440"
+                stroke="#3A1D0E"
+                strokeWidth="3"
+                strokeLinejoin="round"
+              />
+              <path d="M-16 4c8 4 18 4 26 0s16-4 22 0" fill="none" stroke="#A9BD6D" strokeWidth="4" strokeLinecap="round" />
             </g>
           </g>
         </g>
+        <g data-sh-piece>
+          <g transform="translate(256 192) rotate(5)">
+            <g className="sh-bop" style={delayStyle("--bd", "0.25s")}>
+              <path
+                d="M-30 4c2-10 12-16 24-14 4-8 16-10 22-4 8-4 18 2 16 12 6 4 6 14-2 18-10 6-24 6-34 2-12 2-26-4-26-14Z"
+                fill="#8C9F4B"
+                stroke="#3A1D0E"
+                strokeWidth="3"
+                strokeLinejoin="round"
+              />
+              <path d="M-16 4c8 4 18 4 26 0s16-4 22 0" fill="none" stroke="#B3C476" strokeWidth="4" strokeLinecap="round" />
+            </g>
+          </g>
+        </g>
+        <g data-sh-piece>
+          <g transform="translate(330 202) rotate(-4)">
+            <g className="sh-bop" style={delayStyle("--bd", "0.5s")}>
+              <path
+                d="M-30 4c2-10 12-16 24-14 4-8 16-10 22-4 8-4 18 2 16 12 6 4 6 14-2 18-10 6-24 6-34 2-12 2-26-4-26-14Z"
+                fill="#7F9440"
+                stroke="#3A1D0E"
+                strokeWidth="3"
+                strokeLinejoin="round"
+              />
+              <path d="M-16 4c8 4 18 4 26 0s16-4 22 0" fill="none" stroke="#A9BD6D" strokeWidth="4" strokeLinecap="round" />
+            </g>
+          </g>
+        </g>
+
+        <g stroke="#3A1D0E" strokeWidth="3">
+          {PICKLES.map((p, i) => (
+            <g key={i} data-sh-piece>
+              <g transform={`rotate(${p.rot} ${p.cx} ${p.cy})`}>
+                <g className="sh-bop" style={delayStyle("--bd", p.delay)}>
+                  <ellipse cx={p.cx} cy={p.cy} rx="21" ry="9" fill={p.fill} />
+                  <ellipse cx={p.cx} cy={p.cy} rx="12" ry="4.5" fill={p.inner} stroke="none" />
+                </g>
+              </g>
+            </g>
+          ))}
+        </g>
+
+        {TOMATOES.map((t, i) => (
+          <g key={i} data-sh-piece>
+            <g className="sh-bop" style={delayStyle("--bd", t.delay)}>
+              <circle cx={t.cx} cy={t.cy} r="7.5" fill="#D14B36" stroke="#3A1D0E" strokeWidth="2.5" />
+              <ellipse cx={t.cx - 2.4} cy={t.cy - 2.4} rx="2.6" ry="1.8" fill="#F58A6C" />
+            </g>
+          </g>
+        ))}
       </Layer>
 
       <Layer id="fries" z={5}>
-        <g className="sh-fries" stroke="#3A1D0E" strokeWidth="4">
-          <g transform="translate(162 270) rotate(-42)">
-            <rect x="-10" y="-128" width="20" height="128" rx="10" fill="#E8AD45" />
-            <rect x="-3" y="-114" width="5" height="98" rx="2.5" fill="#F4C96F" stroke="none" />
-          </g>
-          <g transform="translate(204 276) rotate(-24)">
-            <rect x="-10" y="-146" width="20" height="146" rx="10" fill="#EFB74F" />
-            <rect x="-3" y="-132" width="5" height="112" rx="2.5" fill="#F6D07E" stroke="none" />
-          </g>
-          <g transform="translate(246 280) rotate(-8)">
-            <rect x="-10" y="-154" width="20" height="154" rx="10" fill="#E8AD45" />
-            <rect x="-3" y="-140" width="5" height="120" rx="2.5" fill="#F4C96F" stroke="none" />
-          </g>
-          <g transform="translate(288 278) rotate(8)">
-            <rect x="-10" y="-148" width="20" height="148" rx="10" fill="#EFB74F" />
-            <rect x="-3" y="-134" width="5" height="114" rx="2.5" fill="#F6D07E" stroke="none" />
-          </g>
-          <g transform="translate(330 272) rotate(24)">
-            <rect x="-10" y="-138" width="20" height="138" rx="10" fill="#E8AD45" />
-            <rect x="-3" y="-124" width="5" height="106" rx="2.5" fill="#F4C96F" stroke="none" />
-          </g>
-          <g transform="translate(366 266) rotate(42)">
-            <rect x="-10" y="-120" width="20" height="120" rx="10" fill="#EFB74F" />
-            <rect x="-3" y="-106" width="5" height="92" rx="2.5" fill="#F6D07E" stroke="none" />
-          </g>
+        <g className="sh-fries" stroke="#3A1D0E" strokeWidth="3.5">
+          {FRIES.map((f, i) => (
+            <g key={i} data-sh-piece>
+              <g transform={`translate(${f.x} ${f.y}) rotate(${f.rot})`}>
+                <rect x="-8" y={-f.len / 2} width="16" height={f.len} rx="8" fill={f.fill} />
+                <rect x="-2.5" y={-f.len / 2 + 12} width="5" height={f.len - 28} rx="2.5" fill={f.hi} stroke="none" />
+              </g>
+            </g>
+          ))}
         </g>
       </Layer>
 
       <Layer id="wrap" z={6}>
-        <ellipse cx="330" cy="312" rx="128" ry="16" fill="#2B160E" opacity="0.14" />
+        <ellipse cx="240" cy="296" rx="168" ry="18" fill="#2B160E" opacity="0.16" />
         <g className="sh-wrap-roll">
-          <g transform="rotate(-10 320 230)">
+          <g transform="rotate(-9 240 206)">
             <path
-              d="M212 202c6-26 28-42 56-45l124-15c32-4 56 16 60 44 4 28-16 52-46 56l-130 16c-30 4-56-16-60-44-2-7-2-10-4-12Z"
+              d="M104 208c0-34 32-54 78-56l112-2c44-1 78 22 82 56 4 34-28 56-72 58l-114 2c-48 1-86-22-86-58Z"
               fill="#EAC287"
               stroke="#3A1D0E"
               strokeWidth="5"
               strokeLinejoin="round"
             />
-            <path
-              d="M244 252c50 8 120 2 172-20"
-              fill="none"
-              stroke="#D9AC6C"
-              strokeWidth="8"
-              strokeLinecap="round"
-              opacity="0.7"
-            />
-            <path
-              d="M268 168c48 8 96 18 142 34"
-              fill="none"
-              stroke="#C8873F"
-              strokeWidth="7"
-              strokeLinecap="round"
-              opacity="0.9"
-            />
-            <path
-              d="M288 154c44 12 88 26 128 46"
-              fill="none"
-              stroke="#C8873F"
-              strokeWidth="3"
-              strokeLinecap="round"
-              opacity="0.5"
-            />
-            <path
-              d="M324 148c22 6 44 14 64 22"
-              fill="none"
-              stroke="#F6DBA8"
-              strokeWidth="6"
-              strokeLinecap="round"
-              opacity="0.75"
-            />
-            <path
-              className="sh-shine"
-              d="M300 162c36 6 72 16 104 32"
-              fill="none"
-              stroke="#FFF6DC"
-              strokeWidth="5"
-              strokeLinecap="round"
-            />
+            <path d="M126 238c42 14 118 16 186 2" fill="none" stroke="#D9AC6C" strokeWidth="9" strokeLinecap="round" opacity="0.75" />
+            <path d="M168 172c50-8 120-8 164 6" fill="none" stroke="#C8873F" strokeWidth="7" strokeLinecap="round" opacity="0.85" />
+            <path d="M186 158c42-5 92-3 132 8" fill="none" stroke="#C8873F" strokeWidth="3" strokeLinecap="round" opacity="0.5" />
+            <path d="M214 154c26-1 52 3 72 9" fill="none" stroke="#F6DBA8" strokeWidth="6" strokeLinecap="round" opacity="0.75" />
+            <path className="sh-shine" d="M196 162c34-3 70 0 104 10" fill="none" stroke="#FFF6DC" strokeWidth="5" strokeLinecap="round" />
 
-            <g stroke="#3A1D0E" strokeWidth="3.5">
-              <rect x="182" y="172" width="12" height="54" rx="6" fill="#E8AD45" transform="rotate(-38 188 199)" />
-              <rect x="196" y="158" width="11" height="50" rx="5.5" fill="#EFB74F" transform="rotate(-14 201 183)" />
+            <g stroke="#B26A32" strokeWidth="9" strokeLinecap="round" opacity="0.5">
+              <path d="M204 172l-20 66" />
+              <path d="M250 166l-24 80" />
+              <path d="M298 164l-26 84" />
+              <path d="M338 172l-22 68" />
             </g>
-            <ellipse cx="220" cy="215" rx="31" ry="45" fill="#8A4526" stroke="#3A1D0E" strokeWidth="4" transform="rotate(-10 220 215)" />
-            <ellipse cx="222" cy="216" rx="21" ry="34" fill="#B7653B" transform="rotate(-10 222 216)" />
-            <g fill="#FBF3E0">
-              <circle cx="220" cy="198" r="5" />
-              <circle cx="233" cy="214" r="3.5" />
-              <circle cx="214" cy="228" r="4" />
-            </g>
-            <g fill="#7F9440">
-              <circle cx="230" cy="228" r="6" />
-              <circle cx="212" cy="208" r="4.5" />
-            </g>
-            <circle cx="224" cy="238" r="5" fill="#E8AD45" />
-            <path d="M208 216c8 2 16 0 24-4" fill="none" stroke="#C46B3E" strokeWidth="6" strokeLinecap="round" />
 
-            <g transform="rotate(8 352 268)">
-              <rect x="286" y="236" width="140" height="62" rx="8" fill="#F7EDD9" stroke="#3A1D0E" strokeWidth="4" />
-              <rect x="286" y="251" width="140" height="10" fill="#D6A23A" />
-              <rect x="294" y="276" width="124" height="2" fill="#3A1D0E" opacity="0.14" />
+            <g transform="rotate(-2 177 208)">
+              <rect x="130" y="172" width="94" height="72" rx="7" fill="#F7EDD9" stroke="#3A1D0E" strokeWidth="4" />
+              <rect x="133" y="186" width="88" height="10" fill="#D6A23A" />
+              <rect x="140" y="230" width="74" height="2" fill="#3A1D0E" opacity="0.16" />
               <text
-                x="356"
-                y="291"
+                x="177"
+                y="217"
                 textAnchor="middle"
                 fontFamily="ui-sans-serif, system-ui, sans-serif"
-                fontSize="10"
+                fontSize="15"
                 fontWeight="800"
-                letterSpacing="3.4"
+                letterSpacing="3.2"
                 fill="#1A2948"
               >
                 LAAM
               </text>
             </g>
+
+            {/* Open end with fillings spilling out */}
+            <ellipse cx="364" cy="206" rx="13" ry="42" fill="#6B3018" stroke="#3A1D0E" strokeWidth="4" />
+            <path
+              d="M364 176c10-12 28-12 34 0 12-4 22 6 18 16-6 8-16 10-24 8-6 8-20 8-26 0-8 2-16-4-14-12 2-6 8-10 12-12Z"
+              fill="#7F9440"
+              stroke="#3A1D0E"
+              strokeWidth="3.5"
+              strokeLinejoin="round"
+            />
+            <path
+              d="M366 224c10-10 26-8 32 2 10-2 20 6 16 16-8 6-18 8-26 6-8 6-20 4-24-4-6-2-8-12 2-20Z"
+              fill="#8C9F4B"
+              stroke="#3A1D0E"
+              strokeWidth="3.5"
+              strokeLinejoin="round"
+            />
+            <circle cx="388" cy="202" r="9" fill="#D14B36" stroke="#3A1D0E" strokeWidth="3" />
+            <ellipse cx="385" cy="199" rx="3" ry="2" fill="#F58A6C" />
+            <ellipse cx="378" cy="228" rx="13" ry="10" fill="#B65A34" stroke="#3A1D0E" strokeWidth="3.5" transform="rotate(16 378 228)" />
+            <path d="M368 226c6-4 12-4 18-1" fill="none" stroke="#F0A870" strokeWidth="3.5" strokeLinecap="round" opacity="0.85" />
+            <g transform="translate(384 190) rotate(118)" stroke="#3A1D0E" strokeWidth="3">
+              <rect x="-6" y="-34" width="12" height="68" rx="6" fill="#EFB74F" />
+              <rect x="-1.5" y="-25" width="3" height="48" rx="1.5" fill="#F6D07E" stroke="none" />
+            </g>
+            <g transform="translate(382 228) rotate(64)" stroke="#3A1D0E" strokeWidth="3">
+              <rect x="-6" y="-32" width="12" height="64" rx="6" fill="#E8AD45" />
+              <rect x="-1.5" y="-23" width="3" height="44" rx="1.5" fill="#F4C96F" stroke="none" />
+            </g>
+            <path d="M356 186c10 10 12 28 4 42" fill="none" stroke="#FBF3E0" strokeWidth="8" strokeLinecap="round" />
+            <circle cx="362" cy="240" r="4" fill="#FBF3E0" />
           </g>
         </g>
-        <path d="M214 176c24-16 54-20 84-14" fill="none" stroke="#F8E3B8" strokeWidth="5" strokeLinecap="round" opacity="0.8" />
 
         {/* Steam rising off the finished wrap */}
         <g fill="none" stroke="#FBF3E0" strokeWidth="5" strokeLinecap="round">
-          <path className="sh-steam" style={delayStyle("--sd", "0.3s")} d="M246 130c-10-12 8-20 2-32 6-10 2-18 6-26" />
-          <path className="sh-steam" style={delayStyle("--sd", "1.2s")} d="M320 112c-10-14 8-22 2-36 6-10 2-20 6-28" />
-          <path className="sh-steam" style={delayStyle("--sd", "1.9s")} d="M398 124c-10-12 8-20 2-32 6-10 2-18 6-26" />
+          <path className="sh-steam" style={delayStyle("--sd", "0.3s")} d="M212 136c-10-12 8-20 2-32 6-10 2-18 6-26" />
+          <path className="sh-steam" style={delayStyle("--sd", "1.2s")} d="M292 128c-10-14 8-22 2-36 6-10 2-20 6-28" />
+          <path className="sh-steam" style={delayStyle("--sd", "1.9s")} d="M356 138c-10-12 8-20 2-32 6-10 2-18 6-26" />
         </g>
 
         {/* Twinkling sparkles around the wrapped shawarma */}

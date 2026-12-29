@@ -363,12 +363,12 @@ export function HomeMotion() {
             tl.to(s, { opacity: 1, x: 0, duration: 0.34 }, i === 0 ? 0.02 : i * span - 0.1);
           });
           const entrances = [
-            { x: 0, y: 130, rotation: -5, scale: 0.88 },
-            { x: -150, y: 30, rotation: -9, scale: 0.94 },
-            { x: 24, y: -140, rotation: 6, scale: 0.8 },
-            { x: 150, y: -30, rotation: 9, scale: 0.94 },
-            { x: -130, y: -150, rotation: -16, scale: 0.78 },
-            { x: 180, y: 70, rotation: 14, scale: 0.84 },
+            { x: 0, y: -64, rotation: -3, scale: 0.9 },
+            { x: -130, y: 26, rotation: -8, scale: 0.92 },
+            { x: 34, y: -96, rotation: 5, scale: 0.86 },
+            { x: 136, y: -20, rotation: 8, scale: 0.92 },
+            { x: -116, y: -118, rotation: -14, scale: 0.8 },
+            { x: 168, y: 42, rotation: 14, scale: 0.84 },
           ];
           layers.forEach((layer, i) => {
             if (!layer) return;
@@ -387,7 +387,24 @@ export function HomeMotion() {
               },
               i * span,
             );
+            const pieces = Array.from(layer.querySelectorAll<HTMLElement>("[data-sh-piece]"));
+            if (pieces.length) {
+              tl.fromTo(
+                pieces,
+                { autoAlpha: 0, y: -34, scale: 0.65 },
+                { autoAlpha: 1, y: 0, scale: 1, duration: 0.3, ease: "back.out(2)", stagger: 0.05 },
+                i * span + 0.06,
+              );
+            }
           });
+          const openLayers = layers.slice(0, -1).filter((el): el is HTMLElement => Boolean(el));
+          if (openLayers.length) {
+            tl.to(
+              openLayers,
+              { autoAlpha: 0, y: 30, scale: 0.86, duration: 0.3, stagger: 0.02, ease: "power2.in" },
+              (layers.length - 1) * span - 0.06,
+            );
+          }
           if (bar) tl.to(bar, { scaleX: 1, ease: "none", duration: total }, 0);
           if (ready) {
             tl.fromTo(

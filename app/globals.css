@@ -1408,16 +1408,16 @@ html.intro-lock body {
 
 .sh-fries {
   transform-box: fill-box;
-  transform-origin: 50% 100%;
+  transform-origin: 50% 50%;
   animation: shFries 2.4s ease-in-out infinite alternate;
 }
 
 @keyframes shFries {
   0% {
-    transform: rotate(-1.6deg);
+    transform: rotate(-1.1deg);
   }
   100% {
-    transform: rotate(1.6deg);
+    transform: rotate(1.1deg);
   }
 }
 
@@ -4266,6 +4266,16 @@ footer a[href*="axcisltd"]:hover span {
   animation: psSpitBob 4.8s ease-in-out infinite alternate;
 }
 
+.ps-meat-spin {
+  animation: psMeatSpin 2.4s linear infinite;
+}
+
+.ps-disc {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  animation: psFirePulse 2.6s ease-in-out infinite alternate;
+}
+
 .ps-sweep {
   animation: psSweep 6.8s cubic-bezier(0.45, 0, 0.25, 1) infinite;
 }
@@ -4337,6 +4347,12 @@ footer a[href*="axcisltd"]:hover span {
   }
   100% {
     transform: translateY(-6px);
+  }
+}
+
+@keyframes psMeatSpin {
+  to {
+    transform: translateX(-80px);
   }
 }
 
@@ -4454,6 +4470,8 @@ footer a[href*="axcisltd"]:hover span {
   .ps-ring-rev,
   .ps-bar,
   .ps-spit,
+  .ps-meat-spin,
+  .ps-disc,
   .ps-sweep,
   .ps-flame,
   .ps-fire-glow,

@@ -156,12 +156,29 @@ export function SiteIntro({
 
       layers.forEach((layer, index) => {
         const at = STEP_START + index * STEP_GAP;
+        const isWrap = index === layers.length - 1;
         tl.call(() => setLabel(index), undefined, at + 0.02);
         tl.call(() => setDot(index), undefined, at + 0.02);
+        if (isWrap && index > 0) {
+          tl.to(
+            layers.slice(0, index),
+            { opacity: 0, scale: 0.86, y: 28, duration: 0.3, ease: "power2.in", stagger: 0.015 },
+            at - 0.04,
+          );
+        }
         tl.to(layer, { y: 0, x: 0, opacity: 1, scale: 1, duration: 0.34, ease: "power2.in" }, at);
         tl.to(layer, { rotation: 0, duration: 0.45, ease: "back.out(2.2)" }, at + 0.24);
         tl.to(layer, { scaleY: 1.1, scaleX: 0.92, duration: 0.08, ease: "power2.out" }, at + 0.33)
           .to(layer, { scaleY: 1, scaleX: 1, duration: 0.22, ease: "back.out(2.4)" }, at + 0.41);
+        const pieces = Array.from(layer.querySelectorAll<HTMLElement>("[data-sh-piece]"));
+        if (pieces.length) {
+          tl.fromTo(
+            pieces,
+            { autoAlpha: 0, y: -30, scale: 0.6 },
+            { autoAlpha: 1, y: 0, scale: 1, duration: 0.3, ease: "back.out(2)", stagger: 0.045 },
+            at + 0.08,
+          );
+        }
         if (stage) {
           tl.to(stage, { scaleY: 0.91, scaleX: 1.04, duration: 0.08, ease: "power2.in" }, at + 0.26)
             .to(stage, { scaleY: 1.02, scaleX: 0.99, duration: 0.1, ease: "power1.inOut" }, at + 0.34)

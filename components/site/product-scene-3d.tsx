@@ -2,8 +2,9 @@
 
 /**
  * ProductScene3D — product-detail-only ambient backdrop.
- * A slowly turning shawarma spit over a glowing broiler with flickering flames,
- * rising smoke and drifting embers, framed by orbit rings.
+ * A layered shawarma cone slowly turning on a vertical skewer over a glowing
+ * broiler, with flickering flames behind, rising smoke, drifting embers and
+ * orbit rings.
  */
 
 import type { CSSProperties } from "react";
@@ -22,6 +23,21 @@ const EMBERS = [
 ] as const;
 
 const BARS = [218, 250, 282, 358, 390, 422] as const;
+
+/* Tapered shawarma cone silhouette, centred on x = 320 */
+const CONE_PATH =
+  "M320 112C276 112 244 128 240 158c-4 52 10 112 22 182 12 68 28 130 38 196 3 20 37 20 40 0 10-66 26-128 38-196 12-70 26-130 22-182-4-30-36-46-80-46Z";
+
+/* Wavy meat ribbons; each row repeats every 80px so the layer can scroll
+   seamlessly to suggest the cone turning on the skewer. */
+const WAVE_ROWS = Array.from({ length: 23 }, (_, i) => {
+  const y = 122 + i * 20;
+  const amp = 7 + (i % 3) * 2;
+  const dir = i % 2 === 0 ? -1 : 1;
+  let d = `M-170 ${y}q20 ${amp * dir} 40 0`;
+  for (let k = 0; k < 28; k += 1) d += "t40 0";
+  return { d, dark: i % 2 === 0 };
+});
 
 export function ProductScene3D() {
   return (
@@ -43,16 +59,24 @@ export function ProductScene3D() {
             <stop offset="100%" stopColor="#0b1526" stopOpacity="0" />
           </radialGradient>
           <linearGradient id="psMeat" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stopColor="#f7b96a" />
-            <stop offset="38%" stopColor="#d98536" />
-            <stop offset="72%" stopColor="#a3531f" />
-            <stop offset="100%" stopColor="#5f2b12" />
+            <stop offset="0%" stopColor="#f9b25a" />
+            <stop offset="36%" stopColor="#e07f30" />
+            <stop offset="70%" stopColor="#b4541f" />
+            <stop offset="100%" stopColor="#692d10" />
           </linearGradient>
-          <linearGradient id="psMeatTop" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stopColor="#f2ad5c" />
-            <stop offset="55%" stopColor="#c4712b" />
-            <stop offset="100%" stopColor="#743616" />
+          <linearGradient id="psConeShade" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stopColor="#120905" stopOpacity="0.9" />
+            <stop offset="20%" stopColor="#120905" stopOpacity="0" />
+            <stop offset="45%" stopColor="#ffe2b0" stopOpacity="0.24" />
+            <stop offset="60%" stopColor="#ffe2b0" stopOpacity="0" />
+            <stop offset="80%" stopColor="#120905" stopOpacity="0" />
+            <stop offset="100%" stopColor="#120905" stopOpacity="0.86" />
           </linearGradient>
+          <radialGradient id="psDisc" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stopColor="#f9cf6a" stopOpacity="0.46" />
+            <stop offset="60%" stopColor="#eeb949" stopOpacity="0.22" />
+            <stop offset="100%" stopColor="#eeb949" stopOpacity="0" />
+          </radialGradient>
           <linearGradient id="psSweep" x1="0" y1="0" x2="1" y2="0">
             <stop offset="0%" stopColor="#fff6dc" stopOpacity="0" />
             <stop offset="50%" stopColor="#fff6dc" stopOpacity="0.38" />
@@ -80,8 +104,7 @@ export function ProductScene3D() {
             <stop offset="100%" stopColor="#f97316" stopOpacity="0" />
           </radialGradient>
           <clipPath id="psMeatClip">
-            <path d="M320 112C278 124 266 158 272 198c4 30 20 52 48 60 28-8 44-30 48-60 6-40-6-74-48-86Z" />
-            <path d="M320 246c-72 8-96 52-94 122 2 62 18 114 42 160 20 38 34 54 52 60 18-6 32-22 52-60 24-46 40-98 42-160 2-70-22-114-94-122Z" />
+            <path d={CONE_PATH} />
           </clipPath>
         </defs>
 
@@ -119,6 +142,9 @@ export function ProductScene3D() {
         </g>
         <rect x="186" y="104" width="268" height="520" rx="30" stroke="url(#psGold)" strokeOpacity="0.35" strokeWidth="1.5" />
 
+        {/* Warm disc glowing behind the shawarma cone */}
+        <circle className="ps-disc" cx="320" cy="336" r="176" fill="url(#psDisc)" />
+
         {/* Fire bed inside the grill, behind the spit */}
         <ellipse className="ps-fire-glow" cx="320" cy="566" rx="168" ry="62" fill="url(#psFireGlow)" />
         <g className="ps-flames" transform="translate(-12 -52)">
@@ -128,50 +154,35 @@ export function ProductScene3D() {
           <path className="ps-flame ps-flame-d" d="M398 642c-6-28 10-46 20-64 4 18 16 26 14 44 8-8 10-20 8-32 20 20 22 38 14 52Z" fill="url(#psFlame)" />
         </g>
 
-        {/* Rotating shawarma spit */}
+        {/* Rotating shawarma cone on the vertical skewer */}
         <g className="ps-spit">
-          <rect x="315" y="46" width="10" height="86" rx="4" fill="url(#psGold)" />
-          <ellipse cx="320" cy="46" rx="18" ry="7" fill="#e8c27a" />
-          <rect x="316" y="560" width="8" height="74" rx="4" fill="url(#psGold)" opacity="0.85" />
+          <g transform="translate(0 8)">
+            <rect x="314" y="30" width="12" height="96" rx="5" fill="url(#psGold)" />
+            <ellipse cx="320" cy="32" rx="19" ry="7" fill="#e8c27a" />
+            <rect x="316" y="532" width="8" height="98" rx="4" fill="url(#psGold)" opacity="0.85" />
 
-          {/* top meat cap */}
-          <path d="M320 112C278 124 266 158 272 198c4 30 20 52 48 60 28-8 44-30 48-60 6-40-6-74-48-86Z" fill="url(#psMeatTop)" />
-          {/* main meat body */}
-          <path d="M320 246c-72 8-96 52-94 122 2 62 18 114 42 160 20 38 34 54 52 60 18-6 32-22 52-60 24-46 40-98 42-160 2-70-22-114-94-122Z" fill="url(#psMeat)" />
+            <path d={CONE_PATH} fill="url(#psMeat)" />
 
-          {/* charred ridges + rotation sheen clipped to meat */}
-          <g clipPath="url(#psMeatClip)">
-            {Array.from({ length: 15 }, (_, i) => {
-              const y = 150 + i * 31;
-              const w = 104 - Math.abs(i - 7) * 4;
-              return (
-                <path
-                  key={i}
-                  d={`M${320 - w} ${y} Q320 ${y + 18} ${320 + w} ${y}`}
-                  stroke={i % 2 === 0 ? "#6b2e12" : "#ffcf86"}
-                  strokeOpacity={i % 2 === 0 ? 0.72 : 0.34}
-                  strokeWidth={i % 2 === 0 ? 5 : 2.5}
-                  strokeLinecap="round"
-                />
-              );
-            })}
-            <ellipse cx="286" cy="300" rx="10" ry="46" fill="#7a3a16" opacity="0.3" transform="rotate(-8 286 300)" />
-            <ellipse cx="358" cy="430" rx="9" ry="52" fill="#5a260f" opacity="0.32" transform="rotate(9 358 430)" />
-            <rect className="ps-sweep" x="120" y="90" width="130" height="560" fill="url(#psSweep)" />
+            <g clipPath="url(#psMeatClip)">
+              <g className="ps-meat-spin">
+                {WAVE_ROWS.map((row, i) => (
+                  <path
+                    key={i}
+                    d={row.d}
+                    fill="none"
+                    stroke={row.dark ? "#5f260e" : "#ffe0a8"}
+                    strokeOpacity={row.dark ? 0.8 : 0.4}
+                    strokeWidth={row.dark ? 5.5 : 3}
+                    strokeLinecap="round"
+                  />
+                ))}
+              </g>
+              <rect x="230" y="100" width="180" height="480" fill="url(#psConeShade)" />
+              <rect className="ps-sweep" x="120" y="90" width="130" height="560" fill="url(#psSweep)" />
+            </g>
+
+            <path d={CONE_PATH} stroke="#ffd796" strokeOpacity="0.24" strokeWidth="2" />
           </g>
-
-          <path
-            d="M320 246c-72 8-96 52-94 122 2 62 18 114 42 160 20 38 34 54 52 60 18-6 32-22 52-60 24-46 40-98 42-160 2-70-22-114-94-122Z"
-            stroke="#ffd796"
-            strokeOpacity="0.22"
-            strokeWidth="2"
-          />
-          <path
-            d="M320 112C278 124 266 158 272 198c4 30 20 52 48 60 28-8 44-30 48-60 6-40-6-74-48-86Z"
-            stroke="#ffd796"
-            strokeOpacity="0.25"
-            strokeWidth="2"
-          />
         </g>
 
         {/* Grill base plate — fire stays inside the cabinet, not on the floor */}
