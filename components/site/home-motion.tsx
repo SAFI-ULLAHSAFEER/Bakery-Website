@@ -362,12 +362,29 @@ export function HomeMotion() {
           steps.forEach((s, i) => {
             tl.to(s, { opacity: 1, x: 0, duration: 0.34 }, i === 0 ? 0.02 : i * span - 0.1);
           });
+          const entrances = [
+            { x: 0, y: 130, rotation: -5, scale: 0.88 },
+            { x: -150, y: 30, rotation: -9, scale: 0.94 },
+            { x: 24, y: -140, rotation: 6, scale: 0.8 },
+            { x: 150, y: -30, rotation: 9, scale: 0.94 },
+            { x: -130, y: -150, rotation: -16, scale: 0.78 },
+            { x: 180, y: 70, rotation: 14, scale: 0.84 },
+          ];
           layers.forEach((layer, i) => {
             if (!layer) return;
+            const from = entrances[i] ?? { x: 0, y: 80, rotation: 0, scale: 0.9 };
             tl.fromTo(
               layer,
-              { autoAlpha: 0, y: 24, scale: 1.04 },
-              { autoAlpha: 1, y: 0, scale: 1, duration: 0.5 },
+              { autoAlpha: 0, ...from, transformOrigin: "50% 70%" },
+              {
+                autoAlpha: 1,
+                x: 0,
+                y: 0,
+                rotation: 0,
+                scale: 1,
+                duration: 0.52,
+                ease: "back.out(1.8)",
+              },
               i * span,
             );
           });
