@@ -1456,7 +1456,8 @@ export function SceneArt({ id, qrValue, stamps = 10 }: { id: SceneId; qrValue: s
 }
 
 /* ── Home teaser art (static hero frame of the story) ── */
-export function TeaserArt({ qrValue }: { qrValue: string }) {
+export function TeaserArt({ qrValue, scanLabel = "SCAN to join" }: { qrValue: string; scanLabel?: string }) {
+  const labelWidth = Math.max(216, scanLabel.length * 13 + 44);
   return (
     <>
       <ExpDefs />
@@ -1469,9 +1470,9 @@ export function TeaserArt({ qrValue }: { qrValue: string }) {
       <QrBadge cx={720} cy={530} size={118} value={qrValue} delay={0.7} />
       <g transform="translate(500 400)">
         <g className="exp-a-fade" style={d(0.9)}>
-          <rect x={-6} y={-30} width={216} height={56} rx={14} fill="#16264a" fillOpacity={0.9} stroke={LINE} strokeWidth={2.2} filter="url(#exp-glow)" />
-          <text x={102} y={6} textAnchor="middle" fontSize={21} fontWeight={700} fill="#f4ece0">
-            SCAN <tspan className="exp-serif" fill={SAND}>to join</tspan>
+          <rect x={-6} y={-30} width={labelWidth} height={56} rx={14} fill="#16264a" fillOpacity={0.9} stroke={LINE} strokeWidth={2.2} filter="url(#exp-glow)" />
+          <text x={(labelWidth - 12) / 2} y={6} textAnchor="middle" fontSize={21} fontWeight={700} fill="#f4ece0">
+            {scanLabel}
           </text>
         </g>
       </g>

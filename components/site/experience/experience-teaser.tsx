@@ -9,17 +9,19 @@ export function ExperienceTeaser({
   locale,
   copy,
   qrValue,
+  scanLabel,
 }: {
   locale: Locale;
   copy: ExperienceCopy;
   qrValue: string;
+  scanLabel?: string;
 }) {
   return (
     <section className="exp-teaser" aria-labelledby="exp-teaser-title">
       <div className="exp-teaser-inner">
         <div className="exp-teaser-art" aria-hidden>
           <svg viewBox="0 0 1000 700" preserveAspectRatio="xMidYMid slice">
-            <TeaserArt qrValue={qrValue} />
+            <TeaserArt qrValue={qrValue} scanLabel={scanLabel} />
           </svg>
         </div>
         <div className="exp-teaser-copy">

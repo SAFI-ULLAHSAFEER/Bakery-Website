@@ -1,40 +1,74 @@
 export const BUSINESS_TZ = "Indian/Mauritius";
 
-const dateFmt = new Intl.DateTimeFormat("en-GB", {
-  timeZone: BUSINESS_TZ,
-  day: "2-digit",
-  month: "short",
-  year: "numeric",
-});
+const INTL_LOCALES: Record<string, string> = { en: "en-GB", fr: "fr-MU", ar: "ar" };
 
-const dateTimeFmt = new Intl.DateTimeFormat("en-GB", {
-  timeZone: BUSINESS_TZ,
-  day: "2-digit",
-  month: "short",
-  year: "numeric",
-  hour: "2-digit",
-  minute: "2-digit",
-});
+const dateFmts = new Map<string, Intl.DateTimeFormat>();
+const dateTimeFmts = new Map<string, Intl.DateTimeFormat>();
+const timeFmts = new Map<string, Intl.DateTimeFormat>();
 
-const timeFmt = new Intl.DateTimeFormat("en-GB", {
-  timeZone: BUSINESS_TZ,
-  hour: "2-digit",
-  minute: "2-digit",
-});
-
-export function formatDate(date: Date | string | null | undefined) {
-  if (!date) return "—";
-  return dateFmt.format(new Date(date));
+function intlLocale(locale?: string) {
+  return (locale && INTL_LOCALES[locale]) || "en-GB";
 }
 
-export function formatDateTime(date: Date | string | null | undefined) {
-  if (!date) return "—";
-  return dateTimeFmt.format(new Date(date));
+function dateFmt(locale?: string) {
+  const key = intlLocale(locale);
+  let fmt = dateFmts.get(key);
+  if (!fmt) {
+    fmt = new Intl.DateTimeFormat(key, {
+      timeZone: BUSINESS_TZ,
+      day: "numeric",
+      month: "short",
+      year: "numeric",
+    });
+    dateFmts.set(key, fmt);
+  }
+  return fmt;
 }
 
-export function formatTime(date: Date | string | null | undefined) {
+function dateTimeFmt(locale?: string) {
+  const key = intlLocale(locale);
+  let fmt = dateTimeFmts.get(key);
+  if (!fmt) {
+    fmt = new Intl.DateTimeFormat(key, {
+      timeZone: BUSINESS_TZ,
+      day: "numeric",
+      month: "short",
+      year: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+    });
+    dateTimeFmts.set(key, fmt);
+  }
+  return fmt;
+}
+
+function timeFmt(locale?: string) {
+  const key = intlLocale(locale);
+  let fmt = timeFmts.get(key);
+  if (!fmt) {
+    fmt = new Intl.DateTimeFormat(key, {
+      timeZone: BUSINESS_TZ,
+      hour: "2-digit",
+      minute: "2-digit",
+    });
+    timeFmts.set(key, fmt);
+  }
+  return fmt;
+}
+
+export function formatDate(date: Date | string | null | undefined, locale?: string) {
   if (!date) return "—";
-  return timeFmt.format(new Date(date));
+  return dateFmt(locale).format(new Date(date));
+}
+
+export function formatDateTime(date: Date | string | null | undefined, locale?: string) {
+  if (!date) return "—";
+  return dateTimeFmt(locale).format(new Date(date));
+}
+
+export function formatTime(date: Date | string | null | undefined, locale?: string) {
+  if (!date) return "—";
+  return timeFmt(locale).format(new Date(date));
 }
 
 export function businessNow() {

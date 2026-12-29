@@ -22,7 +22,7 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
     <div>
       <section className="container-page grid items-center gap-10 pb-16 pt-28 lg:grid-cols-2 lg:pb-24 lg:pt-32">
         <div>
-          <p className="eyebrow lite-rise">LAAM · Est. Port Louis</p>
+          <p className="eyebrow lite-rise">{dict.about.eyebrow}</p>
           <h1 className="lite-rise mt-3 font-poster text-4xl font-extrabold uppercase leading-[0.95] tracking-[0.02em] text-laam-cream sm:text-5xl lg:text-6xl" style={delay(80)}>
             {dict.about.title}
           </h1>

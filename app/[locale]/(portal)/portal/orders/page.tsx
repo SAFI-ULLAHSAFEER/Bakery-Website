@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { getCurrentCustomer } from "@/lib/auth/session";
-import { getDictionary, isLocale } from "@/lib/i18n";
+import { fill, getDictionary, isLocale } from "@/lib/i18n";
 import { formatDate, formatDateTime } from "@/lib/dates";
 import { formatMoney } from "@/lib/money";
 import { buildOrderTrackPath } from "@/lib/services/tracking";
@@ -16,6 +16,18 @@ export default async function PortalOrdersPage({ params }: { params: Promise<{ l
   const customer = await getCurrentCustomer();
   if (!customer) redirect(`/${locale}/login`);
   const dict = getDictionary(locale);
+
+  const channelLabels: Record<string, string> = {
+    POS: dict.track.channelPos,
+    PICKUP: dict.track.channelPickup,
+    DELIVERY: dict.track.channelDelivery,
+  };
+  const statusLabels: Record<string, string> = {
+    PAID: dict.order.paid,
+    REFUNDED: dict.portal.statusRefunded,
+    CANCELLED: dict.track.statusCancelled,
+    DRAFT: dict.portal.statusDraft,
+  };
 
   const orders = await prisma.order.findMany({
     where: { customerId: customer.id },
@@ -37,17 +49,20 @@ export default async function PortalOrdersPage({ params }: { params: Promise<{ l
             <div key={order.id} className="rounded-2xl border border-ink/10 bg-white/60 p-5">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
-                  <p className="font-mono text-sm font-bold">{order.orderNo}</p>
+                  <p className="font-mono text-sm font-bold" dir="ltr">{order.orderNo}</p>
                   <p className="mt-0.5 text-xs text-ink/60">
-                    {formatDate(order.createdAt)} · {order.channel.toLowerCase()} · {order.items.length} items
+                    {formatDate(order.createdAt, locale)} · {channelLabels[order.channel] ?? order.channel} ·{" "}
+                    {fill(dict.portal.itemsCount, { count: order.items.length })}
                     {order.scheduledFor ? (
-                      <span className="block font-semibold text-pomegranate">Scheduled for {formatDateTime(order.scheduledFor)}</span>
+                      <span className="block font-semibold text-pomegranate">
+                        {dict.portal.scheduledFor} {formatDateTime(order.scheduledFor, locale)}
+                      </span>
                     ) : null}
                   </p>
                 </div>
                 <div className="flex items-center gap-3">
                   <Badge tone={order.status === "PAID" ? "olive" : order.status === "REFUNDED" ? "red" : "outline"}>
-                    {order.status}
+                    {statusLabels[order.status] ?? order.status}
                   </Badge>
                   <p className="text-sm font-bold">{formatMoney(Number(order.total))}</p>
                 </div>

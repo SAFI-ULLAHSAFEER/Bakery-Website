@@ -27,7 +27,7 @@ export function SiteFooter({ locale, dict }: { locale: Locale; dict: Dictionary 
             className="group inline-flex max-w-md flex-col rounded-[2rem] bg-laam-cream px-7 py-6 text-navy shadow-[0_28px_60px_-24px_rgba(8,12,24,0.85)] transition hover:bg-laam-sand sm:px-9 sm:py-7"
           >
             <span className="text-sm font-medium text-navy/70">
-              {locale === "fr" ? "Commandez maintenant." : locale === "ar" ? "اطلب الآن." : "Order fresh today."}
+              {dict.footer.orderFresh}
             </span>
             <span className="mt-2 inline-flex items-center gap-2 font-poster text-3xl font-extrabold uppercase tracking-[0.02em] sm:text-4xl">
               {dict.nav.orderNow}
@@ -36,7 +36,7 @@ export function SiteFooter({ locale, dict }: { locale: Locale; dict: Dictionary 
           </Link>
 
           <p className="font-display text-lg italic text-laam-sand sm:text-xl">
-            Authentic Middle Eastern · Made Fresh Daily
+            {dict.footer.authentic}
           </p>
         </div>
 
@@ -45,10 +45,11 @@ export function SiteFooter({ locale, dict }: { locale: Locale; dict: Dictionary 
           <p
             data-laam-yalla
             data-parallax="40"
+            dir={locale === "ar" ? "rtl" : "ltr"}
             className="footer-yalla font-poster text-[clamp(5.2rem,22vw,18rem)] font-extrabold uppercase leading-[0.82] tracking-[-0.025em] text-laam-cream"
           >
-            <span className="sr-only">YALLA!</span>
-            {["Y", "A", "L", "L", "A", "!"].map((letter, index) => (
+            <span className="sr-only">{dict.footer.yalla}</span>
+            {[...dict.footer.yalla].map((letter, index) => (
               <span
                 key={index}
                 aria-hidden
@@ -80,7 +81,7 @@ export function SiteFooter({ locale, dict }: { locale: Locale; dict: Dictionary 
                 LAAM
               </span>
               <span className="mt-0.5 block text-[9px] font-bold uppercase tracking-[0.22em] text-laam-sand">
-                Shawarma &amp; Falafel
+                {dict.common.brandSub}
               </span>
             </span>
           </Link>
@@ -110,7 +111,7 @@ export function SiteFooter({ locale, dict }: { locale: Locale; dict: Dictionary 
               className="inline-flex items-center gap-1 transition hover:text-laam-sand"
             >
               <MessageCircle className="h-3.5 w-3.5" aria-hidden />
-              WhatsApp
+              {dict.common.whatsapp}
             </a>
             <a
               href="https://www.google.com/maps?q=Plaine+Verte,+Port+Louis,+Mauritius"
@@ -119,7 +120,7 @@ export function SiteFooter({ locale, dict }: { locale: Locale; dict: Dictionary 
               className="inline-flex items-center gap-1 transition hover:text-laam-sand"
             >
               <MapPin className="h-3.5 w-3.5" aria-hidden />
-              Plaine Verte
+              {dict.footer.place}
             </a>
             <Link href={`/${locale}/privacy`} className="text-laam-cream/60 transition hover:text-laam-sand">
               {dict.footer.privacy}
@@ -133,15 +134,15 @@ export function SiteFooter({ locale, dict }: { locale: Locale; dict: Dictionary 
         </div>
 
         <div className="mt-6 flex flex-wrap items-center justify-between gap-3 text-[11px] font-semibold uppercase tracking-[0.16em] text-laam-sand/70">
-          <span>Plaine Verte · Port Louis · Mauritius</span>
-          <span>© {new Date().getFullYear()} LAAM · Shawarma &amp; Falafel</span>
+          <span>{dict.footer.cityLine}</span>
+          <span dir="ltr">© {new Date().getFullYear()} LAAM · Shawarma &amp; Falafel</span>
           <a
             href="https://axcisltd.co.uk/"
             target="_blank"
             rel="noreferrer"
             className="transition hover:text-laam-sand"
           >
-            Developed by <span className="text-laam-sand">AXCIS</span>
+            {dict.footer.developedBy} <span dir="ltr" className="text-laam-sand">AXCIS</span>
           </a>
         </div>
       </div>

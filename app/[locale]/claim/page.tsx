@@ -53,7 +53,7 @@ export default async function ClaimPage({
     <div className="min-h-dvh bg-navy text-laam-cream">
       <header className="border-b border-laam-sand/15 bg-navy/85 backdrop-blur-xl">
         <div className="container-page flex h-[72px] items-center justify-between">
-          <Logo href={`/${locale}`} light />
+          <Logo href={`/${locale}`} light sub={dict.common.brandSub} />
           <Link href={`/${locale}/portal`} className="text-xs font-semibold text-laam-sand hover:underline">
             {dict.claim.goPortal}
           </Link>

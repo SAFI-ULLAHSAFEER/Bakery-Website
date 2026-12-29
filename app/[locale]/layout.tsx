@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { notFound } from "next/navigation";
 import { Barlow_Condensed, Fraunces, Inter, IBM_Plex_Sans_Arabic } from "next/font/google";
 import "../globals.css";
-import { isLocale, dirFor, locales } from "@/lib/i18n";
+import { isLocale, dirFor, locales, getDictionary } from "@/lib/i18n";
 import { PwaRegister } from "@/components/pwa-register";
 import { SkipLink } from "@/components/site/skip-link";
 
@@ -66,6 +66,7 @@ export default async function LocaleLayout({
 }) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
+  const dict = getDictionary(locale);
 
   return (
     <html
@@ -75,7 +76,7 @@ export default async function LocaleLayout({
       suppressHydrationWarning
     >
       <body className="bg-navy text-laam-cream">
-        <SkipLink />
+        <SkipLink label={dict.common.skipToContent} />
         {children}
         <PwaRegister />
       </body>

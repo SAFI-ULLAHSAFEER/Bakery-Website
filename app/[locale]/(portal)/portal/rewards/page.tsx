@@ -17,6 +17,14 @@ export default async function RewardsPage({ params }: { params: Promise<{ locale
   if (!customer) redirect(`/${locale}/login`);
   const dict = getDictionary(locale);
 
+  const ruleNameLabels: Record<string, string> = {
+    WELCOME_10: dict.offers.ruleNames.welcome,
+    STAMP_10: dict.offers.ruleNames.stamps,
+    BIRTHDAY_15: dict.offers.ruleNames.birthday,
+    REFERRAL_100: dict.offers.ruleNames.referral,
+    EID_20: dict.offers.ruleNames.occasion,
+  };
+
   const rewards = await prisma.reward.findMany({
     where: { customerId: customer.id },
     include: { rule: true },
@@ -54,12 +62,12 @@ export default async function RewardsPage({ params }: { params: Promise<{ locale
                     <Gift className="h-5 w-5" />
                   </span>
                   <Badge tone={expired ? "outline" : reward.status === "AVAILABLE" ? "gold" : "olive"}>
-                    {expired ? dict.portal.expired : reward.status === "REDEEMED" ? dict.portal.redeemed : "Available"}
+                    {expired ? dict.portal.expired : reward.status === "REDEEMED" ? dict.portal.redeemed : dict.portal.available}
                   </Badge>
                 </div>
-                <p className="mt-4 font-display text-lg font-semibold">{reward.rule.name}</p>
-                <p className="mt-1 text-xs text-ink/60">{dict.portal.expires} {formatDate(reward.expiresAt)}</p>
-                <p className="mt-4 rounded-xl bg-cream px-4 py-2 text-center font-mono text-sm font-bold tracking-wider">
+                <p className="mt-4 font-display text-lg font-semibold">{ruleNameLabels[reward.rule.key] ?? reward.rule.name}</p>
+                <p className="mt-1 text-xs text-ink/60">{dict.portal.expires} {formatDate(reward.expiresAt, locale)}</p>
+                <p className="mt-4 rounded-xl bg-cream px-4 py-2 text-center font-mono text-sm font-bold tracking-wider" dir="ltr">
                   {reward.code}
                 </p>
               </div>

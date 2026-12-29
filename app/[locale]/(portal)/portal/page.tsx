@@ -53,6 +53,19 @@ export default async function PortalHomePage({ params }: { params: Promise<{ loc
     REFUND_REVERSAL: dict.portal.reasonRefund,
     ADJUSTMENT: dict.portal.reasonAdjustment,
   };
+  const ruleNameLabels: Record<string, string> = {
+    WELCOME_10: dict.offers.ruleNames.welcome,
+    STAMP_10: dict.offers.ruleNames.stamps,
+    BIRTHDAY_15: dict.offers.ruleNames.birthday,
+    REFERRAL_100: dict.offers.ruleNames.referral,
+    EID_20: dict.offers.ruleNames.occasion,
+  };
+  const statusLabels: Record<string, string> = {
+    PAID: dict.order.paid,
+    REFUNDED: dict.portal.statusRefunded,
+    CANCELLED: dict.track.statusCancelled,
+    DRAFT: dict.portal.statusDraft,
+  };
 
   return (
     <div className="space-y-6">
@@ -130,10 +143,10 @@ export default async function PortalHomePage({ params }: { params: Promise<{ loc
         </div>
         <div className="rounded-2xl border border-ink/10 bg-white/70 p-5">
           <p className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.18em] text-ink/60">
-            <TrendingUp className="h-3.5 w-3.5 text-olive" /> Visits
+            <TrendingUp className="h-3.5 w-3.5 text-olive" /> {dict.portal.visits}
           </p>
           <p className="mt-2 font-display text-4xl font-semibold">{customer.totalVisits}</p>
-          <p className="mt-1 text-xs text-ink/60">{formatMoney(Number(customer.totalSpend))} spent</p>
+          <p className="mt-1 text-xs text-ink/60">{formatMoney(Number(customer.totalSpend))} {dict.portal.spent}</p>
         </div>
       </div>
 
@@ -168,7 +181,7 @@ export default async function PortalHomePage({ params }: { params: Promise<{ loc
           </div>
           <div className="rounded-2xl border border-dashed border-olive/40 bg-olive/5 px-4 py-3 text-center">
             <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-olive">{dict.portal.referralCode}</p>
-            <p className="mt-1 font-mono text-lg font-bold tracking-wider text-ink">{customer.referralCode}</p>
+            <p className="mt-1 font-mono text-lg font-bold tracking-wider text-ink" dir="ltr">{customer.referralCode}</p>
           </div>
         </div>
         <p className="mt-3 text-xs text-ink/55">{dict.portal.referralShare}</p>
@@ -190,8 +203,8 @@ export default async function PortalHomePage({ params }: { params: Promise<{ loc
                     <Gift className="h-4 w-4" />
                   </span>
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-semibold">{reward.rule.name}</p>
-                    <p className="text-[11px] text-ink/60">{dict.portal.expires} {formatDate(reward.expiresAt)}</p>
+                    <p className="truncate text-sm font-semibold">{ruleNameLabels[reward.rule.key] ?? reward.rule.name}</p>
+                    <p className="text-[11px] text-ink/60">{dict.portal.expires} {formatDate(reward.expiresAt, locale)}</p>
                   </div>
                   <Badge tone="gold">{reward.code}</Badge>
                 </li>
@@ -215,7 +228,7 @@ export default async function PortalHomePage({ params }: { params: Promise<{ loc
                 <li key={entry.id} className="flex items-center justify-between rounded-xl px-2 py-2 text-sm odd:bg-cream/60">
                   <span className="text-ink/60">{reasonLabels[entry.reason] ?? entry.reason.replaceAll("_", " ").toLowerCase()}</span>
                   <span className="flex items-center gap-3 text-xs">
-                    <span className="text-ink/60">{formatDate(entry.createdAt)}</span>
+                    <span className="text-ink/60">{formatDate(entry.createdAt, locale)}</span>
                     <span className={entry.delta >= 0 ? "font-bold text-olive" : "font-bold text-pomegranate"}>
                       {entry.delta >= 0 ? "+" : ""}{entry.delta}
                     </span>
@@ -245,9 +258,9 @@ export default async function PortalHomePage({ params }: { params: Promise<{ loc
               <tbody>
                 {orders.map((order) => (
                   <tr key={order.id} className="border-b border-ink/5 last:border-0">
-                    <td className="py-2.5 font-mono text-xs">{order.orderNo}</td>
-                    <td className="py-2.5 text-xs text-ink/60">{formatDate(order.createdAt)}</td>
-                    <td className="py-2.5 text-xs"><Badge tone="outline">{order.status}</Badge></td>
+                    <td className="py-2.5 font-mono text-xs" dir="ltr">{order.orderNo}</td>
+                    <td className="py-2.5 text-xs text-ink/60">{formatDate(order.createdAt, locale)}</td>
+                    <td className="py-2.5 text-xs"><Badge tone="outline">{statusLabels[order.status] ?? order.status}</Badge></td>
                     <td className="py-2.5 text-end text-sm font-semibold">{formatMoney(Number(order.total))}</td>
                   </tr>
                 ))}

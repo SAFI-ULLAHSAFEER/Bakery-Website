@@ -56,8 +56,10 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
     categoryName: pick(product.category.nameEn, product.category.nameFr, product.category.nameAr),
   }));
 
-  const ribbonA = ["Chicken Shawarma", "Shawarma Platter", "Falafel Wrap", "Fresh Daily"];
-  const ribbonB = ["Plaine Verte", "Port Louis", "Made Fresh"];
+  const ribbonA = dict.home.ribbonA;
+  const ribbonB = dict.home.ribbonB;
+  const bgRepeat = (text: string, times: number) => `${text}\u00a0·\u00a0`.repeat(times);
+  const naturalDir = locale === "ar" ? "rtl" : "ltr";
 
   const storySteps = [dict.home.buildStep1, dict.home.buildStep2, dict.home.buildStep6];
   const buildSteps = [
@@ -93,23 +95,27 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         {/* Drifting background words */}
         <div aria-hidden className="hero-kinetic hero-kinetic--left top-1/2 -z-10 -translate-y-1/2" data-parallax="70">
           <span className="text-[clamp(10rem,42vw,36rem)] font-extrabold tracking-[-0.04em] text-laam-cream/[0.045]">
-            SHAWARMA&nbsp;&nbsp;FALAFEL
+            {dict.home.bgShawarma}
           </span>
         </div>
         <div aria-hidden className="hero-kinetic hero-kinetic--right bottom-[15%] -z-10" data-parallax="44">
-          <span className="text-[clamp(6rem,22vw,18rem)] font-extrabold tracking-[0.08em] text-laam-sand/[0.055]">
-            LAAM&nbsp;·&nbsp;LAAM&nbsp;·&nbsp;LAAM&nbsp;·&nbsp;LAAM&nbsp;·
+          <span
+            dir="ltr"
+            className="text-[clamp(6rem,22vw,18rem)] font-extrabold tracking-[0.08em] text-laam-sand/[0.055]"
+          >
+            {bgRepeat(dict.home.bgLaam, 4)}
           </span>
         </div>
 
         {/* Spinning circular badge */}
         <div className="absolute end-6 top-20 z-30 hidden md:block" aria-hidden data-depth="46" data-depth-rot="-8">
-          <SpinBadge text="LAAM · SHAWARMA & FALAFEL · PORT LOUIS ·" size={148} />
+          <SpinBadge text={`LAAM · ${dict.common.brandSub} · ${dict.footer.place} ·`} size={148} />
         </div>
 
         <div className="relative mx-auto my-auto flex w-full max-w-[84rem] flex-col items-center justify-center py-6 sm:py-10">
           <h1
             aria-label="LAAM"
+            dir="ltr"
             data-depth="18"
             data-depth-rot="7"
             data-scroll-out="0.14"
@@ -145,7 +151,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
           className="relative z-10 mx-auto grid w-full max-w-[84rem] items-end gap-5 sm:grid-cols-3"
         >
           <p className="lite-rise max-w-xs font-poster text-xl font-bold uppercase leading-[1.05] tracking-[0.02em] text-laam-cream sm:text-2xl">
-            Fresh wraps &amp; falafel, rolled daily.
+            {dict.home.heroTagline}
           </p>
 
           <div className="lite-rise flex flex-col items-center gap-3" style={delay(220)}>
@@ -159,7 +165,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
             />
             <div aria-hidden className="hidden flex-col items-center gap-1.5 sm:flex">
               <span className="text-[9px] font-extrabold uppercase tracking-[0.38em] text-laam-sand/80">
-                Scroll
+                {dict.home.scroll}
               </span>
               <div className="scroll-indicator-line">
                 <span className="scroll-indicator-dot" />
@@ -239,8 +245,11 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
           className="hero-kinetic hero-kinetic--right top-1/2 -z-10 -translate-y-1/2"
           data-parallax="60"
         >
-          <span className="text-[clamp(7rem,24vw,20rem)] font-extrabold tracking-[0.02em] text-laam-cream/[0.035]">
-            YALLA&nbsp;·&nbsp;YALLA&nbsp;·&nbsp;YALLA&nbsp;·
+          <span
+            dir={naturalDir}
+            className="text-[clamp(7rem,24vw,20rem)] font-extrabold tracking-[0.02em] text-laam-cream/[0.035]"
+          >
+            {bgRepeat(dict.home.bgYalla, 3)}
           </span>
         </div>
 
@@ -310,8 +319,11 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
          ===================================================================== */}
       <section id="menu" className="relative isolate overflow-hidden">
         <div aria-hidden className="hero-kinetic hero-kinetic--left top-16 -z-10" data-parallax="80">
-          <span className="text-[clamp(5rem,15vw,11rem)] font-extrabold tracking-[0.04em] text-laam-cream/[0.04]">
-            SHORT&nbsp;MENU&nbsp;·&nbsp;SHORT&nbsp;MENU&nbsp;·&nbsp;SHORT&nbsp;MENU&nbsp;·
+          <span
+            dir={naturalDir}
+            className="text-[clamp(5rem,15vw,11rem)] font-extrabold tracking-[0.04em] text-laam-cream/[0.04]"
+          >
+            {bgRepeat(dict.home.bgMenu, 3)}
           </span>
         </div>
         <BrandDoodles variant="navy" />
@@ -320,16 +332,18 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
           <div className="relative mx-auto w-full max-w-[84rem] px-4 sm:px-8">
             <div className="flex flex-wrap items-end justify-between gap-4">
               <div>
-                <p className="text-[11px] font-bold uppercase tracking-[0.28em] text-laam-sand">3 favorites</p>
+                <p className="text-[11px] font-bold uppercase tracking-[0.28em] text-laam-sand">
+                  {dict.menu.kicker}
+                </p>
                 <h2
                   data-split-lines
                   className="mt-2 font-poster text-5xl font-extrabold uppercase leading-[0.9] text-laam-cream sm:text-7xl"
                 >
-                  Our Short Menu
+                  {dict.home.menuTitle}
                 </h2>
               </div>
               <p className="max-w-xs text-sm leading-relaxed text-laam-cream/65">
-                Three favourites, made fresh to order. No long list — just the good stuff.
+                {dict.home.menuText}
               </p>
             </div>
           </div>
@@ -425,7 +439,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       {/* =====================================================================
           03b — LAAM EXPERIENCE TEASER (animated story)
          ===================================================================== */}
-      <ExperienceTeaser locale={locale} copy={getExperience(locale).copy} qrValue={experienceQrTarget(locale)} />
+      <ExperienceTeaser locale={locale} copy={getExperience(locale).copy} qrValue={experienceQrTarget(locale)} scanLabel={dict.home.scanJoin} />
 
       {/* =====================================================================
           04 — STORY (#story)
@@ -442,14 +456,13 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
               data-split-lines
               className="mt-3 font-poster text-5xl font-extrabold uppercase leading-[0.92] text-laam-cream sm:text-7xl"
             >
-              Simple. Fresh. Rolled.
+              {dict.home.storyHeadline}
             </h2>
             <p
               data-laam-words
               className="mt-6 max-w-lg font-display text-xl leading-relaxed text-laam-cream/85 sm:text-2xl"
             >
-              Warm stone-oven khubz, slow-roasted shawarma, and crispy golden falafel made fresh every
-              morning. Short menu, real spices, zero shortcuts.
+              {dict.home.storyText}
             </p>
 
             <ol data-laam-stagger className="mt-8 max-w-md border-t border-laam-sand/20">
@@ -467,7 +480,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
             </ol>
 
             <p className="mt-7 font-display text-2xl font-semibold italic text-laam-sand sm:text-3xl">
-              One wrap is never enough.
+              {dict.home.storyNote}
             </p>
           </div>
 
@@ -485,10 +498,10 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
                   </div>
                   <div className="mt-5 flex flex-wrap items-center justify-between gap-2">
                     <p className="font-poster text-2xl font-extrabold uppercase tracking-[0.06em] text-navy">
-                      Fresh daily · Halal
+                      {dict.home.stampFresh}
                     </p>
                     <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-gold-dark">
-                      Plaine Verte · Port Louis
+                      {dict.home.stampPlace}
                     </p>
                   </div>
                 </div>
@@ -506,8 +519,11 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
          ===================================================================== */}
       <section id="visit" className="relative isolate overflow-hidden text-laam-cream">
         <div aria-hidden className="hero-kinetic hero-kinetic--right top-6 -z-10" data-parallax="80">
-          <span className="text-[clamp(5rem,15vw,11rem)] font-extrabold tracking-[0.04em] text-laam-sand/[0.055]">
-            VISIT&nbsp;US&nbsp;·&nbsp;VISIT&nbsp;US&nbsp;·&nbsp;VISIT&nbsp;US&nbsp;·&nbsp;VISIT&nbsp;US&nbsp;·
+          <span
+            dir={naturalDir}
+            className="text-[clamp(5rem,15vw,11rem)] font-extrabold tracking-[0.04em] text-laam-sand/[0.055]"
+          >
+            {bgRepeat(dict.home.bgVisit, 4)}
           </span>
         </div>
 
@@ -523,11 +539,11 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
                   data-split-lines
                   className="mt-2 font-poster text-5xl font-extrabold uppercase leading-[0.92] text-laam-cream sm:text-7xl"
                 >
-                  Find Us in Plaine Verte
+                  {dict.home.visitTitle}
                 </h2>
               </div>
               <div data-laam-disc className="hidden shrink-0 lg:block" aria-hidden>
-                <SpinBadge text="LAAM · PLAINE VERTE · PORT LOUIS ·" size={118} />
+                <SpinBadge text={`LAAM · ${dict.footer.cityLine} ·`} size={118} />
               </div>
             </div>
             <p className="mt-4 text-base text-laam-cream/75">{dict.contact.addressValue}</p>
@@ -545,15 +561,15 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
                 data-hours-row
                 className="flex items-baseline justify-between gap-4 font-poster text-2xl font-extrabold uppercase tracking-[0.02em] sm:text-3xl"
               >
-                <span className="text-laam-cream/70">Sat – Thu</span>
-                <span className="tabular-nums">10:00 → 22:00</span>
+                <span className="text-laam-cream/70">{dict.home.hoursDays1}</span>
+                <span className="tabular-nums" dir="ltr">{dict.home.hoursTime1}</span>
               </div>
               <div
                 data-hours-row
                 className="flex items-baseline justify-between gap-4 font-poster text-2xl font-extrabold uppercase tracking-[0.02em] sm:text-3xl"
               >
-                <span className="text-laam-cream/70">Fri</span>
-                <span className="tabular-nums">14:00 → 22:00</span>
+                <span className="text-laam-cream/70">{dict.home.hoursDays2}</span>
+                <span className="tabular-nums" dir="ltr">{dict.home.hoursTime2}</span>
               </div>
             </div>
 
@@ -575,7 +591,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
                 className="inline-flex items-center gap-2 rounded-full border border-laam-sand/55 px-5 py-2.5 text-sm font-bold text-laam-cream transition-colors hover:bg-laam-sand hover:text-navy-deep"
               >
                 <MessageCircle className="h-4 w-4" />
-                WhatsApp
+                {dict.common.whatsapp}
               </a>
               <a
                 href={`tel:${(process.env.NEXT_PUBLIC_BUSINESS_PHONE?.trim() || "+23057862535").replace(/[^+0-9]/g, "")}`}

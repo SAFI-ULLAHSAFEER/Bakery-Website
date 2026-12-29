@@ -51,7 +51,7 @@ export default async function MenuPage({ params }: { params: Promise<{ locale: s
       <section className="relative isolate overflow-hidden px-4 pb-10 pt-28 sm:px-8 sm:pt-32">
         <BrandDoodles variant="navy" />
         <div className="relative mx-auto max-w-[76rem]">
-          <p className="text-[11px] font-bold uppercase tracking-[0.28em] text-laam-sand">3 favorites</p>
+          <p className="text-[11px] font-bold uppercase tracking-[0.28em] text-laam-sand">{dict.menu.kicker}</p>
           <h1 className="mt-2 font-poster text-5xl font-extrabold uppercase leading-[0.9] text-laam-cream sm:text-7xl">
             {dict.menu.title}
           </h1>

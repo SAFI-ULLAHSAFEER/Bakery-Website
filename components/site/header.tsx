@@ -78,11 +78,11 @@ export function SiteHeader({
             />
           </span>
           <span className="hidden pr-1 leading-none sm:block">
-            <span className="block font-poster text-[20px] font-extrabold uppercase tracking-[0.06em] text-navy">
+            <span dir="ltr" className="block font-poster text-[20px] font-extrabold uppercase tracking-[0.06em] text-navy">
               LAAM
             </span>
             <span className="block text-[7.5px] font-bold uppercase tracking-[0.22em] text-navy/70">
-              Shawarma &amp; Falafel
+              {dict.common.brandSub}
             </span>
           </span>
         </Link>

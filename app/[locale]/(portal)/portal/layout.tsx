@@ -35,7 +35,7 @@ export default async function PortalLayout({
     <div className="min-h-dvh bg-cream bg-grain text-ink">
       <header className="sticky top-0 z-40 border-b border-ink/5 bg-cream/85 backdrop-blur-xl">
         <div className="container-page flex h-[72px] items-center justify-between gap-3">
-          <Logo href={`/${locale}`} />
+          <Logo href={`/${locale}`} sub={dict.common.brandSub} />
           <div className="flex items-center gap-2">
             <LanguageSwitcher locale={locale} className="hidden sm:flex" />
             <form action={logoutCustomerAction}>

@@ -31,7 +31,7 @@ export default async function LoginPage({
         className="auth-seal pointer-events-none absolute -right-4 -top-7 hidden h-[92px] w-[92px] items-center justify-center rounded-full border border-laam-sand/45 bg-navy shadow-[0_20px_44px_-14px_rgba(4,8,18,0.9)] sm:flex"
       >
         <span className="auth-seal-glow" />
-        <SpinBadge size={88} text="LAAM · LOYALTY CLUB · " />
+        <SpinBadge size={88} text={`LAAM · ${dict.nav.loyalty} · `} />
       </div>
       <p className="eyebrow">LAAM</p>
       <h1 className="mt-3 font-poster text-3xl font-extrabold uppercase leading-[0.95] tracking-[0.02em] text-navy">{dict.auth.loginTitle}</h1>

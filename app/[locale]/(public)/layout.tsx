@@ -48,6 +48,7 @@ export default async function PublicLayout({
         ]}
         readyLabel={dict.home.buildReady}
         skipLabel={dict.intro.skip}
+        tagline={dict.intro.tagline}
       />
       <PageCurtainClient />
       <SiteHeader locale={locale} dict={dict} customerName={customer?.name ?? null} />

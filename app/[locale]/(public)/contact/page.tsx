@@ -32,10 +32,10 @@ export default async function ContactPage({ params }: { params: Promise<{ locale
         <div className="mt-10 grid gap-5 lg:grid-cols-[0.9fr_1.1fr]">
           <div className="space-y-3">
             {[
-              { icon: MapPin, label: dict.contact.addressTitle, value: dict.contact.addressValue },
-              { icon: Clock, label: dict.contact.hoursTitle, value: dict.contact.hoursValue },
-              { icon: Phone, label: dict.contact.phoneTitle, value: phone },
-              { icon: Mail, label: dict.contact.emailTitle, value: email },
+              { icon: MapPin, label: dict.contact.addressTitle, value: dict.contact.addressValue, ltr: false },
+              { icon: Clock, label: dict.contact.hoursTitle, value: dict.contact.hoursValue, ltr: locale !== "ar" },
+              { icon: Phone, label: dict.contact.phoneTitle, value: phone, ltr: true },
+              { icon: Mail, label: dict.contact.emailTitle, value: email, ltr: true },
             ].map((item, index) => (
               <div
                 key={item.label}
@@ -49,7 +49,7 @@ export default async function ContactPage({ params }: { params: Promise<{ locale
                 </span>
                 <div>
                   <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-laam-sand">{item.label}</p>
-                  <p className="mt-1 text-sm font-medium text-laam-cream/90">{item.value}</p>
+                  <p className="mt-1 text-sm font-medium text-laam-cream/90" dir={item.ltr ? "ltr" : undefined}>{item.value}</p>
                 </div>
               </div>
             ))}

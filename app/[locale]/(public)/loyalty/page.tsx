@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { Cake, Gift, QrCode, Sparkles, Users } from "lucide-react";
-import { getDictionary, isLocale } from "@/lib/i18n";
+import { fill, getDictionary, isLocale } from "@/lib/i18n";
 import { getLoyaltySettings } from "@/lib/settings";
 import { StampRow } from "@/components/site/stamp-row";
 import { ButtonLink } from "@/components/ui/button";
@@ -44,9 +44,9 @@ export default async function LoyaltyPage({ params }: { params: Promise<{ locale
             <ButtonLink href={`/${locale}/login`} variant="outline" size="lg">{dict.loyalty.members}</ButtonLink>
           </div>
           <div className="lite-rise mt-8 flex flex-wrap gap-x-8 gap-y-3 text-sm text-laam-cream/75" style={delay(280)}>
-            <span className="flex items-center gap-2"><Cake className="h-4 w-4 text-laam-sand" /> {settings.welcomeDiscountPct}% welcome</span>
-            <span className="flex items-center gap-2"><Users className="h-4 w-4 text-laam-sand" /> {settings.referralPoints} pts per referral</span>
-            <span className="flex items-center gap-2"><Gift className="h-4 w-4 text-laam-sand" /> {settings.birthdayDiscountPct}% birthday</span>
+            <span className="flex items-center gap-2"><Cake className="h-4 w-4 text-laam-sand" /> {fill(dict.loyalty.welcomeShort, { pct: settings.welcomeDiscountPct })}</span>
+            <span className="flex items-center gap-2"><Users className="h-4 w-4 text-laam-sand" /> {fill(dict.loyalty.referralShort, { points: settings.referralPoints })}</span>
+            <span className="flex items-center gap-2"><Gift className="h-4 w-4 text-laam-sand" /> {fill(dict.loyalty.birthdayShort, { pct: settings.birthdayDiscountPct })}</span>
           </div>
         </div>
 
@@ -128,10 +128,23 @@ export default async function LoyaltyPage({ params }: { params: Promise<{ locale
           {dict.contact.title} · <Link href={`/${locale}/contact`} className="font-semibold text-laam-sand hover:underline">{dict.nav.contact}</Link>
         </p>
         <p className="mt-4 pb-4 text-center text-xs text-laam-cream/55">
-          By joining you agree to our{" "}
-          <Link href={`/${locale}/terms`} className="underline hover:text-laam-sand">Terms</Link>
-          {" "}and{" "}
-          <Link href={`/${locale}/privacy`} className="underline hover:text-laam-sand">Privacy Policy</Link>.
+          {dict.loyalty.legalNote.split(/\{(terms|privacy)\}/).map((part, index) => {
+            if (part === "terms") {
+              return (
+                <Link key={index} href={`/${locale}/terms`} className="underline hover:text-laam-sand">
+                  {dict.footer.terms}
+                </Link>
+              );
+            }
+            if (part === "privacy") {
+              return (
+                <Link key={index} href={`/${locale}/privacy`} className="underline hover:text-laam-sand">
+                  {dict.footer.privacy}
+                </Link>
+              );
+            }
+            return part;
+          })}
         </p>
       </section>
     </div>

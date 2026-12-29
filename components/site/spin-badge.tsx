@@ -48,7 +48,7 @@ export function SpinBadge({
         fill="rgba(216,192,160,0.9)"
         fontFamily="var(--font-poster)"
         textAnchor="start"
-        style={{ textTransform: "uppercase" }}
+        style={{ textTransform: "uppercase", direction: "ltr", unicodeBidi: "isolate" }}
       >
         <textPath href={`#${id}`} startOffset="0%">
           {text}

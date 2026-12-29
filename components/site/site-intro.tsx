@@ -14,10 +14,12 @@ export function SiteIntro({
   steps,
   readyLabel,
   skipLabel,
+  tagline,
 }: {
   steps: string[];
   readyLabel: string;
   skipLabel: string;
+  tagline: string;
 }) {
   const rootRef = useRef<HTMLDivElement>(null);
   const pathname = usePathname();
@@ -220,12 +222,12 @@ export function SiteIntro({
               className="h-full w-full scale-[1.28] object-cover object-center"
             />
           </span>
-          <span data-intro-wordmark className="site-intro-wordmark font-poster text-4xl font-extrabold uppercase tracking-[0.14em] text-laam-sand">
+          <span data-intro-wordmark dir="ltr" className="site-intro-wordmark font-poster text-4xl font-extrabold uppercase tracking-[0.14em] text-laam-sand">
             LAAM
           </span>
         </div>
         <p data-intro-tagline className="site-intro-tagline">
-          Shawarma &amp; Falafel · Authentic Flavors
+          {tagline}
         </p>
 
         <div data-intro-stage className="site-intro-stage">
