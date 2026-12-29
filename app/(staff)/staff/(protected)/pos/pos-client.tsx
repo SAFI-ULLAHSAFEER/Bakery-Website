@@ -19,6 +19,7 @@ import {
   XCircle,
 } from "lucide-react";
 import {
+  cancelPosOrderAction,
   lookupCustomerAction,
   posCheckoutAction,
   posQuoteAction,
@@ -115,6 +116,9 @@ export function PosClient({
   const [quoting, setQuoting] = useState(false);
   const [idempotencyKey, setIdempotencyKey] = useState(() => crypto.randomUUID());
   const [receipt, setReceipt] = useState<PosCheckoutState["outcome"] | null>(null);
+  const [receiptCancelled, setReceiptCancelled] = useState(false);
+  const [cancelError, setCancelError] = useState<string | null>(null);
+  const [cancellingReceipt, startCancelReceipt] = useTransition();
 
   function handleLookup(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -139,6 +143,8 @@ export function PosClient({
       setCheckoutState(result);
       if (result.outcome) {
         setReceipt(result.outcome);
+        setReceiptCancelled(false);
+        setCancelError(null);
         setCart([]);
         setCustomer(null);
         setQuery("");
@@ -151,6 +157,26 @@ export function PosClient({
         setIdempotencyKey(crypto.randomUUID());
         scrollToTop();
       }
+    });
+  }
+
+  function cancelPlacedOrder() {
+    if (!receipt || receiptCancelled || cancellingReceipt) return;
+    if (
+      !window.confirm(
+        `Cancel order ${receipt.orderNo}? It will be removed from the kitchen, marked CANCELLED, shown as cancelled in reports, and any loyalty earned on it will be reversed.`
+      )
+    ) {
+      return;
+    }
+    startCancelReceipt(async () => {
+      const result = await cancelPosOrderAction(receipt.orderId);
+      if (result.error) {
+        setCancelError(result.error);
+        return;
+      }
+      setCancelError(null);
+      setReceiptCancelled(true);
     });
   }
 
@@ -262,12 +288,18 @@ export function PosClient({
       <div className="mx-auto max-w-lg px-4 py-10">
         <div className="rounded-[2rem] border border-ink/10 bg-white p-7 shadow-[var(--shadow-soft)]">
           <div className="text-center">
-            <p className="eyebrow">Payment received</p>
+            <p className="eyebrow">{receiptCancelled ? "Order cancelled" : "Payment received"}</p>
             <h1 className="mt-2 font-display text-3xl font-semibold">{formatMoney(receipt.total)}</h1>
             <p className="mt-1 font-mono text-sm text-ink/65">{receipt.orderNo}</p>
-            <p className="mt-4 inline-flex items-center gap-2 rounded-full bg-olive/10 px-3.5 py-1.5 text-xs font-semibold text-olive">
-              <ChefHat className="h-3.5 w-3.5" /> Sent to the kitchen — chef board updated
-            </p>
+            {receiptCancelled ? (
+              <p className="mt-4 inline-flex items-center gap-2 rounded-full bg-pomegranate/10 px-3.5 py-1.5 text-xs font-semibold text-pomegranate">
+                <XCircle className="h-3.5 w-3.5" /> Cancelled — removed from kitchen and marked in reports
+              </p>
+            ) : (
+              <p className="mt-4 inline-flex items-center gap-2 rounded-full bg-olive/10 px-3.5 py-1.5 text-xs font-semibold text-olive">
+                <ChefHat className="h-3.5 w-3.5" /> Sent to the kitchen — chef board updated
+              </p>
+            )}
           </div>
           <div className="mt-6 space-y-2 border-y border-dashed border-ink/15 py-4 text-sm">
             <div className="flex justify-between text-ink/60"><span>Cashier</span><span className="font-medium text-ink">{staffName}</span></div>
@@ -280,7 +312,7 @@ export function PosClient({
             ) : null}
             <div className="flex justify-between text-base font-bold"><span>Total</span><span>{formatMoney(receipt.total)}</span></div>
           </div>
-          {receipt.stampsEarned ? (
+          {!receiptCancelled && receipt.stampsEarned ? (
             <div className="mt-4 rounded-2xl bg-olive/10 p-4 text-sm text-olive">
               <p className="font-semibold">Loyalty applied</p>
               <p className="mt-1 text-xs">
@@ -291,7 +323,7 @@ export function PosClient({
               {receipt.welcomeRewardCode ? <p className="mt-2 font-mono text-xs font-bold">Welcome reward: {receipt.welcomeRewardCode}</p> : null}
             </div>
           ) : null}
-          {receipt.claimPath ? (
+          {!receiptCancelled && receipt.claimPath ? (
             <div className="mt-4 flex items-center gap-3 rounded-2xl border border-dashed border-saffron/70 bg-saffron/10 p-3">
               <QRCodeSVG
                 value={`${window.location.origin}${receipt.claimPath}`}
@@ -307,7 +339,7 @@ export function PosClient({
                 </p>
               </div>
             </div>
-          ) : registerUrls[branchId] ? (
+          ) : !receiptCancelled && registerUrls[branchId] ? (
             <div className="mt-4 flex items-center gap-3 rounded-2xl border border-dashed border-ink/15 p-3">
               <QRCodeSVG value={registerUrls[branchId]} size={84} level="M" bgColor="#ffffff" fgColor="#1A1614" />
               <div>
@@ -318,10 +350,31 @@ export function PosClient({
               </div>
             </div>
           ) : null}
-          <div className="mt-6 flex gap-3 print:hidden">
-            <button type="button" onClick={() => window.print()} className={buttonClass("outline", "md", "flex-1")}>
-              <Printer className="h-4 w-4" /> Print
-            </button>
+          {receiptCancelled ? (
+            <p className="mt-4 rounded-2xl bg-pomegranate/10 p-3 text-center text-xs leading-relaxed text-pomegranate">
+              This order is cancelled. Payment is marked refunded and loyalty earned on it has been reversed. It will show as
+              CANCELLED in reports.
+            </p>
+          ) : null}
+          {cancelError ? (
+            <p className="mt-4 rounded-xl bg-red-50 px-3 py-2 text-center text-xs text-red-700">{cancelError}</p>
+          ) : null}
+          <div className="mt-6 flex flex-wrap gap-3 print:hidden">
+            {!receiptCancelled ? (
+              <>
+                <button type="button" onClick={() => window.print()} className={buttonClass("outline", "md", "flex-1")}>
+                  <Printer className="h-4 w-4" /> Print
+                </button>
+                <button
+                  type="button"
+                  onClick={cancelPlacedOrder}
+                  disabled={cancellingReceipt}
+                  className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full border border-pomegranate/40 bg-white px-4 py-2.5 text-sm font-semibold text-pomegranate transition hover:bg-pomegranate/5 disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  <XCircle className="h-4 w-4" /> {cancellingReceipt ? "Cancelling…" : "Cancel order"}
+                </button>
+              </>
+            ) : null}
             <button type="button" onClick={() => setReceipt(null)} className={buttonClass("primary", "md", "flex-1")}>
               New sale
             </button>

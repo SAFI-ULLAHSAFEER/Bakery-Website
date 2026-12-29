@@ -1,10 +1,11 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { getCurrentStaff } from "@/lib/auth/session";
 import { can } from "@/lib/auth/rbac";
 import { rateLimit, requestIp, tooManyMessage } from "@/lib/rate-limit";
-import { createPosOrder, quoteOrder } from "@/lib/services/orders";
+import { cancelOrder, createPosOrder, quoteOrder } from "@/lib/services/orders";
 import { resolveCustomerToken } from "@/lib/services/qr";
 import { buildOrderClaimPath } from "@/lib/services/claims";
 import { normalizeMobile } from "@/lib/mobile";
@@ -28,6 +29,7 @@ export type PosLookupState = { error?: string; customer?: PosCustomer };
 export type PosCheckoutState = {
   error?: string;
   outcome?: {
+    orderId: string;
     orderNo: string;
     total: number;
     subtotal: number;
@@ -184,6 +186,7 @@ export async function posCheckoutAction(_prev: PosCheckoutState, formData: FormD
 
     return {
       outcome: {
+        orderId: outcome.orderId,
         orderNo: outcome.orderNo,
         total: outcome.total,
         subtotal,
@@ -201,6 +204,41 @@ export async function posCheckoutAction(_prev: PosCheckoutState, formData: FormD
   } catch (error) {
     return { error: error instanceof Error ? error.message : "Checkout failed." };
   }
+}
+
+export type PosCancelState = { error?: string; success?: string };
+
+export async function cancelPosOrderAction(orderId: string): Promise<PosCancelState> {
+  const staff = await getCurrentStaff();
+  if (!staff || !(can(staff, "pos") || can(staff, "kitchen") || can(staff, "orders"))) {
+    return { error: "Session expired. Sign in again." };
+  }
+  if (typeof orderId !== "string" || !orderId) return { error: "Order not found." };
+
+  const order = await prisma.order.findUnique({
+    where: { id: orderId },
+    select: { id: true, orderNo: true, status: true, fulfillmentStatus: true, branchId: true },
+  });
+  if (!order) return { error: "Order not found." };
+  if (order.status !== "PAID") return { error: "This order is already cancelled or refunded." };
+  if (order.fulfillmentStatus === "COLLECTED") {
+    return { error: "This order was already handed over and cannot be cancelled." };
+  }
+  if (staff.role !== "OWNER" && !staff.branches.some((b) => b.branchId === order.branchId)) {
+    return { error: "This order belongs to another branch." };
+  }
+
+  try {
+    await cancelOrder({ orderId: order.id, staffId: staff.id, reason: "Cancelled from till" });
+  } catch (error) {
+    return { error: error instanceof Error ? error.message : "Cancel failed." };
+  }
+
+  revalidatePath("/staff/kitchen");
+  revalidatePath("/admin/orders");
+  revalidatePath("/admin/reports");
+  revalidatePath("/admin");
+  return { success: `Order ${order.orderNo} cancelled.` };
 }
 
 export type PosQuoteState = {
