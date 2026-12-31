@@ -10,7 +10,7 @@ import { formatDate } from "@/lib/dates";
 import { StampRow } from "@/components/site/stamp-row";
 import { Badge } from "@/components/ui/badge";
 import { ButtonLink } from "@/components/ui/button";
-import { welcomeActiveCutoff } from "@/lib/security/welcome";
+import { redeemableRewardWhere, welcomeAlreadyUsed } from "@/lib/security/welcome";
 
 export const dynamic = "force-dynamic";
 
@@ -22,14 +22,15 @@ export default async function PortalHomePage({ params }: { params: Promise<{ loc
   const dict = getDictionary(locale);
   const settings = await getLoyaltySettings();
 
+  // Mirrors the redeem-path guard: a welcome offer the customer can no longer
+  // spend must not sit in the wallet looking like money they are owed.
   const [rewards, orders, recentStamps] = await Promise.all([
     prisma.reward.findMany({
-      where: {
+      where: redeemableRewardWhere({
         customerId: customer.id,
-        status: "AVAILABLE",
-        expiresAt: { gt: new Date() },
-        OR: [{ rule: { type: { not: "WELCOME" } } }, { issuedAt: { gte: welcomeActiveCutoff() } }],
-      },
+        totalVisits: customer.totalVisits,
+        welcomeUsed: await welcomeAlreadyUsed(prisma, customer.id),
+      }),
       include: { rule: true },
       orderBy: { expiresAt: "asc" },
     }),

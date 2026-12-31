@@ -11,7 +11,7 @@ import { buildOrderClaimPath } from "@/lib/services/claims";
 import { normalizeMobile } from "@/lib/mobile";
 import { round2 } from "@/lib/money";
 import type { PaymentProvider } from "@prisma/client";
-import { welcomeActiveCutoff } from "@/lib/security/welcome";
+import { redeemableRewardWhere, welcomeAlreadyUsed } from "@/lib/security/welcome";
 
 export type PosCustomer = {
   id: string;
@@ -51,21 +51,21 @@ function field(fd: FormData, key: string) {
 }
 
 async function customerPayload(customerId: string): Promise<PosCustomer | null> {
-  const customer = await prisma.customer.findUnique({
-    where: { id: customerId },
-    include: {
-      rewards: {
-        where: {
-          status: "AVAILABLE",
-          expiresAt: { gt: new Date() },
-          OR: [{ rule: { type: { not: "WELCOME" } } }, { issuedAt: { gte: welcomeActiveCutoff() } }],
-        },
-        include: { rule: true },
-        orderBy: { expiresAt: "asc" },
-      },
-    },
-  });
+  const customer = await prisma.customer.findUnique({ where: { id: customerId } });
   if (!customer || customer.deletedAt) return null;
+
+  const rewards = await prisma.reward.findMany({
+    // The till redeems through discountForReward, so the list must not offer a
+    // welcome discount that path is going to refuse.
+    where: redeemableRewardWhere({
+      customerId,
+      totalVisits: customer.totalVisits,
+      welcomeUsed: await welcomeAlreadyUsed(prisma, customerId),
+    }),
+    include: { rule: true },
+    orderBy: { expiresAt: "asc" },
+  });
+
   return {
     id: customer.id,
     name: customer.name,
@@ -74,7 +74,7 @@ async function customerPayload(customerId: string): Promise<PosCustomer | null> 
     stampsBalance: customer.stampsBalance,
     pointsBalance: customer.pointsBalance,
     totalVisits: customer.totalVisits,
-    rewards: customer.rewards.map((reward) => ({ id: reward.id, code: reward.code, name: reward.rule.name })),
+    rewards: rewards.map((reward) => ({ id: reward.id, code: reward.code, name: reward.rule.name })),
   };
 }
 

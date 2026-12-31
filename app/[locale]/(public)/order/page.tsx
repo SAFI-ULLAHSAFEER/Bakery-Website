@@ -4,7 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { getCurrentCustomer } from "@/lib/auth/session";
 import { getDictionary, isLocale } from "@/lib/i18n";
 import { BUSINESS_TZ, businessDateParts } from "@/lib/dates";
-import { welcomeActiveCutoff } from "@/lib/security/welcome";
+import { redeemableRewardWhere, welcomeAlreadyUsed } from "@/lib/security/welcome";
 import { OrderClient } from "./order-client";
 
 export const dynamic = "force-dynamic";
@@ -21,14 +21,17 @@ export default async function OrderPage({ params }: { params: Promise<{ locale: 
   const dict = getDictionary(locale);
   const customer = await getCurrentCustomer();
 
+  // The checkout refuses a used welcome offer, so never list one the customer
+  // cannot actually redeem — otherwise it reads as a discount they are owed.
+  const welcomeUsed = customer ? await welcomeAlreadyUsed(prisma, customer.id) : false;
+
   const rewards = customer
     ? await prisma.reward.findMany({
-        where: {
+        where: redeemableRewardWhere({
           customerId: customer.id,
-          status: "AVAILABLE",
-          expiresAt: { gt: new Date() },
-          OR: [{ rule: { type: { not: "WELCOME" } } }, { issuedAt: { gte: welcomeActiveCutoff() } }],
-        },
+          totalVisits: customer.totalVisits,
+          welcomeUsed,
+        }),
         include: { rule: true },
         orderBy: { expiresAt: "asc" },
       })
