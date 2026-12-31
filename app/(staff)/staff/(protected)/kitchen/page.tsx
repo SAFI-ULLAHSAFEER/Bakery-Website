@@ -12,6 +12,7 @@ import { buttonClass } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { KitchenAutoRefresh } from "./kitchen-auto-refresh";
 import { KitchenCancelOrder } from "./cancel-order";
+import { KitchenMoveBack } from "./move-back";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Kitchen · Staff" };
@@ -81,7 +82,7 @@ export default async function KitchenPage() {
 
       {orders.length ? (
         <div className="mt-6 grid gap-4 lg:grid-cols-3">
-          {COLUMNS.map((column) => {
+          {COLUMNS.map((column, columnIndex) => {
             const columnOrders = orders
               .filter((order) => order.fulfillmentStatus === column.key)
               .sort((a, b) => dueTime(a) - dueTime(b));
@@ -176,6 +177,9 @@ export default async function KitchenPage() {
                               {column.key === "PENDING" ? "Start preparing" : column.key === "PREPARING" ? "Mark ready" : "Collected"}
                             </button>
                           </form>
+                          {columnIndex > 0 ? (
+                            <KitchenMoveBack orderId={order.id} toLabel={COLUMNS[columnIndex - 1].title} />
+                          ) : null}
                           <KitchenCancelOrder orderId={order.id} orderNo={order.orderNo} />
                         </article>
                       );

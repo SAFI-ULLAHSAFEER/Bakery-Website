@@ -16,6 +16,19 @@ const NEXT_STATUS: Partial<Record<FulfillmentStatus, FulfillmentStatus>> = {
   READY: "COLLECTED",
 };
 
+const PREV_STATUS: Partial<Record<FulfillmentStatus, FulfillmentStatus>> = {
+  PREPARING: "PENDING",
+  READY: "PREPARING",
+};
+
+const COLUMN_LABEL: Record<FulfillmentStatus, string> = {
+  PENDING: "New orders",
+  PREPARING: "Preparing",
+  READY: "Ready",
+  COLLECTED: "Collected",
+  CANCELLED: "Cancelled",
+};
+
 export async function advanceKitchenAction(formData: FormData): Promise<void> {
   const staff = await getCurrentStaff();
   if (!staff || !can(staff, "kitchen")) return;
@@ -81,6 +94,59 @@ export async function advanceKitchenAction(formData: FormData): Promise<void> {
   }
 
   revalidatePath("/staff/kitchen");
+}
+
+/** Puts a ticket back one column when the wrong button was pressed — no cancel, no lost order. */
+export async function revertKitchenAction(_prev: AdminState, formData: FormData): Promise<AdminState> {
+  const staff = await getCurrentStaff();
+  if (!staff || !can(staff, "kitchen")) return { error: "Session expired. Sign in again." };
+
+  const orderId = formData.get("orderId");
+  if (typeof orderId !== "string" || !orderId) return { error: "Order not found." };
+
+  const order = await prisma.order.findUnique({
+    where: { id: orderId },
+    select: { id: true, orderNo: true, status: true, fulfillmentStatus: true, branchId: true },
+  });
+  if (!order) return { error: "Order not found." };
+
+  const back = PREV_STATUS[order.fulfillmentStatus];
+  if (!back) {
+    return {
+      error:
+        order.fulfillmentStatus === "CANCELLED"
+          ? `${order.orderNo} is cancelled — restore it from Orders instead.`
+          : `${order.orderNo} is already in ${COLUMN_LABEL[order.fulfillmentStatus]}.`,
+    };
+  }
+  if (order.status !== "PAID") return { error: `${order.orderNo} is ${order.status.toLowerCase()}, not paid.` };
+
+  const branchIds = await visibleBranchIds(staff);
+  if (branchIds && !branchIds.includes(order.branchId)) return { error: "This branch is outside your access." };
+
+  const cleared = back === "PENDING" ? { preparingAt: null } : { readyAt: null };
+  const updated = await prisma.order.updateMany({
+    where: { id: order.id, status: "PAID", fulfillmentStatus: order.fulfillmentStatus },
+    data: { fulfillmentStatus: back, ...cleared },
+  });
+  if (!updated.count) return { error: `${order.orderNo} changed on another screen — refresh and try again.` };
+
+  await prisma.auditLog
+    .create({
+      data: {
+        actorType: "STAFF",
+        actorId: staff.id,
+        action: "order.fulfillment_revert",
+        entity: "Order",
+        entityId: order.id,
+        data: { from: order.fulfillmentStatus, to: back, by: staff.name },
+      },
+    })
+    .catch(() => undefined);
+
+  revalidatePath("/staff/kitchen");
+  revalidatePath("/admin/orders");
+  return { success: `${order.orderNo} moved back to ${COLUMN_LABEL[back]}.` };
 }
 
 export async function cancelKitchenOrderAction(
