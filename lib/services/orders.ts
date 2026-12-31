@@ -1,6 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import type { PaymentProvider, Prisma } from "@prisma/client";
-import { awardForOrder, discountForReward, redeemReward } from "@/lib/services/loyalty";
+import { awardForOrder, discountForReward, releaseOrderOffers, redeemReward } from "@/lib/services/loyalty";
 import { chargePayment } from "@/lib/providers";
 import { notifyOrder } from "@/lib/services/order-notify";
 import { juiceLive, refundJuiceOrder } from "@/lib/providers/juice";
@@ -689,8 +689,9 @@ export async function refundOrder(input: { orderId: string; staffId: string; rea
     });
     await tx.order.update({ where: { id: order.id }, data: { status: "REFUNDED" } });
     await tx.payment.updateMany({ where: { orderId: order.id }, data: { status: "REFUNDED" } });
-    await tx.redemption.updateMany({ where: { orderId: order.id, revertedAt: null }, data: { revertedAt: new Date() } });
     await reverseLoyaltyForOrder(tx, { order, staffId: input.staffId, reason: input.reason });
+    // Reversing the visit first is what makes a spent welcome offer spendable again.
+    await releaseOrderOffers(tx, order.id);
 
     await tx.auditLog.create({
       data: {
@@ -749,8 +750,8 @@ export async function cancelOrder(input: {
     });
     // Only money actually taken becomes a refund; an unpaid counter order has nothing to return.
     await tx.payment.updateMany({ where: { orderId: order.id, status: "PAID" }, data: { status: "REFUNDED" } });
-    await tx.redemption.updateMany({ where: { orderId: order.id, revertedAt: null }, data: { revertedAt: new Date() } });
     await reverseLoyaltyForOrder(tx, { order, staffId: input.staffId ?? null, reason: input.reason });
+    await releaseOrderOffers(tx, order.id);
 
     await tx.auditLog.create({
       data: {

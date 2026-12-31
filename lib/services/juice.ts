@@ -1,10 +1,9 @@
 import { prisma } from "@/lib/prisma";
-import { awardForOrder, type AwardResult } from "@/lib/services/loyalty";
+import { awardForOrder, releaseOrderOffers, type AwardResult } from "@/lib/services/loyalty";
 import { notifyOrder } from "@/lib/services/order-notify";
 import { createJuiceCheckout, juiceLive } from "@/lib/providers/juice";
 import { buildJuiceReturnUrl, buildJuiceSandboxPath } from "@/lib/services/payment-tokens";
 import type { Prisma } from "@prisma/client";
-import { welcomeExpired } from "@/lib/security/welcome";
 
 export type JuiceOrderSummary = {
   id: string;
@@ -197,36 +196,7 @@ export async function cancelJuiceOrder(input: { orderId?: string; orderNo?: stri
       data: { status: "FAILED" },
     });
 
-    const usage = await tx.couponUsage.findUnique({ where: { orderId: order.id } });
-    if (usage) {
-      await tx.couponUsage.delete({ where: { id: usage.id } });
-      await tx.coupon.update({ where: { id: usage.couponId }, data: { usedCount: { decrement: 1 } } });
-    }
-
-    const redemptions = await tx.redemption.findMany({ where: { orderId: order.id, revertedAt: null } });
-    for (const redemption of redemptions) {
-      await tx.redemption.update({ where: { id: redemption.id }, data: { revertedAt: new Date() } });
-      const reward = await tx.reward.findUnique({
-        where: { id: redemption.rewardId },
-        include: { rule: true, customer: { select: { totalVisits: true } } },
-      });
-      if (!reward) continue;
-      const now = Date.now();
-      const welcomeBlocked =
-        reward.rule.type === "WELCOME" &&
-        (reward.customer.totalVisits > 0 || welcomeExpired(reward.issuedAt, reward.expiresAt, now));
-      if (reward.expiresAt.getTime() <= now || welcomeBlocked) {
-        await tx.reward.updateMany({
-          where: { id: reward.id, status: "REDEEMED" },
-          data: { status: "EXPIRED" },
-        });
-      } else {
-        await tx.reward.updateMany({
-          where: { id: reward.id, status: "REDEEMED" },
-          data: { status: "AVAILABLE", redeemedAt: null },
-        });
-      }
-    }
+    await releaseOrderOffers(tx, order.id);
 
     await tx.auditLog.create({
       data: {

@@ -271,6 +271,55 @@ export async function redeemReward(
   return { code: reward.code, discount };
 }
 
+/**
+ * Gives back what an order consumed once the order itself is undone: the coupon
+ * use and every reward whose own validity window is still open. Call this after
+ * the loyalty reversal — a welcome offer is judged on the visit count, and the
+ * cancelled order must already be off that count.
+ */
+export async function releaseOrderOffers(tx: Tx, orderId: string) {
+  const now = Date.now();
+
+  const usage = await tx.couponUsage.findUnique({ where: { orderId } });
+  if (usage) {
+    await tx.couponUsage.delete({ where: { id: usage.id } });
+    await tx.coupon.update({ where: { id: usage.couponId }, data: { usedCount: { decrement: 1 } } });
+  }
+
+  const redemptions = await tx.redemption.findMany({
+    where: { orderId, revertedAt: null },
+    select: { id: true, rewardId: true },
+  });
+  for (const redemption of redemptions) {
+    const reward = await tx.reward.findUnique({
+      where: { id: redemption.rewardId },
+      include: { rule: true, customer: { select: { totalVisits: true } } },
+    });
+    const welcomeBlocked =
+      reward &&
+      reward.rule.type === "WELCOME" &&
+      (reward.customer.totalVisits > 0 || welcomeExpired(reward.issuedAt, reward.expiresAt, now));
+    const dead = !reward || reward.expiresAt.getTime() <= now || welcomeBlocked;
+
+    if (dead) {
+      await tx.redemption.update({ where: { id: redemption.id }, data: { revertedAt: new Date(now) } });
+      if (reward) {
+        await tx.reward.updateMany({ where: { id: reward.id, status: "REDEEMED" }, data: { status: "EXPIRED" } });
+      }
+      continue;
+    }
+
+    // A reward holds at most one redemption row, so the spent record has to go
+    // before the spendable one can be redeemed again.
+    await tx.redemption.delete({ where: { id: redemption.id } });
+    await tx.reward.updateMany({
+      where: { id: reward.id, status: "REDEEMED" },
+      data: { status: "AVAILABLE", redeemedAt: null },
+    });
+  }
+  return redemptions.length;
+}
+
 export async function adjustLoyalty(input: {
   customerId: string;
   stampsDelta?: number;
