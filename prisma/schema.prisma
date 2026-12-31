@@ -314,6 +314,11 @@ model Order {
   scheduledFor   DateTime?
   idempotencyKey String?      @unique
   paidAt         DateTime?
+  cancelledAt    DateTime?
+  cancelReason   String?
+  cancelledBy    String?
+  customerName   String?
+  customerMobile String?
   createdAt      DateTime     @default(now())
   updatedAt      DateTime     @updatedAt
 
@@ -331,6 +336,8 @@ model Order {
   @@index([branchId, createdAt])
   @@index([customerId, createdAt])
   @@index([status, createdAt])
+  @@index([status, cancelledAt])
+  @@index([fulfillmentStatus, readyAt])
 }
 
 model OrderItem {

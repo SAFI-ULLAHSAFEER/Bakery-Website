@@ -67,12 +67,6 @@ export async function registerAction(_prev: AuthState, formData: FormData): Prom
   const deviceFp = field(formData, "deviceFp");
   const signals = await readWelcomeSignals({ deviceFingerprint: deviceFp, ip });
   const deviceKey = signals.fingerprintHash ?? signals.deviceHash ?? ip;
-  const deviceLimit = await rateLimit(`register:device:${deviceKey}`, {
-    limit: 3,
-    windowMs: 24 * 60 * 60 * 1000,
-    lockMs: 24 * 60 * 60 * 1000,
-  });
-  if (!deviceLimit.ok) return { error: tooManyMessage(deviceLimit.retryAfter) };
 
   if (!mobile) return { error: "Enter a valid Mauritian mobile number (8 digits)." };
   if (!name || name.length < 2) return { error: "Enter your full name." };
@@ -83,6 +77,15 @@ export async function registerAction(_prev: AuthState, formData: FormData): Prom
   if (!parsed.success) {
     return { error: WEAK_PASSWORD_MESSAGE };
   }
+
+  // Counted only once the form is well formed, so a typo cannot use up the
+  // anti-abuse attempts of a genuine customer.
+  const deviceLimit = await rateLimit(`register:device:${deviceKey}`, {
+    limit: 5,
+    windowMs: 60 * 60 * 1000,
+    lockMs: 30 * 60 * 1000,
+  });
+  if (!deviceLimit.ok) return { error: tooManyMessage(deviceLimit.retryAfter) };
 
   const existing = await prisma.customer.findFirst({
     where: email ? { OR: [{ mobile }, { email }] } : { mobile },

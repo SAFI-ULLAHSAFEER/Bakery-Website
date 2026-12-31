@@ -111,6 +111,7 @@ export function PosClient({
   const [coupon, setCoupon] = useState("");
   const [rewardId, setRewardId] = useState("");
   const [notes, setNotes] = useState("");
+  const [schedule, setSchedule] = useState("");
   const [cashReceived, setCashReceived] = useState("");
   const [quote, setQuote] = useState<PosQuoteState | null>(null);
   const [quoting, setQuoting] = useState(false);
@@ -151,6 +152,7 @@ export function PosClient({
         setCoupon("");
         setRewardId("");
         setNotes("");
+        setSchedule("");
         setCashReceived("");
         setPayment("CASH");
         setQuote(null);
@@ -575,6 +577,10 @@ export function PosClient({
           <p className="text-[11px] text-ink/60">
             Both are optional. Rewards only appear after you select a customer.
           </p>
+
+          <Field label="Collect later" htmlFor="scheduledFor" hint="Optional — leave empty for a now order. WhatsApp and phone orders should use this.">
+            <Input id="scheduledFor" name="scheduledFor" type="datetime-local" value={schedule} onChange={(event) => setSchedule(event.target.value)} />
+          </Field>
 
           <Field label="Kitchen notes" htmlFor="notes">
             <Textarea id="notes" name="notes" className="min-h-16" value={notes} onChange={(event) => setNotes(event.target.value)} />

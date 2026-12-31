@@ -149,6 +149,19 @@ export async function posCheckoutAction(_prev: PosCheckoutState, formData: FormD
   const notes = field(formData, "notes") || null;
   const idempotencyKey = field(formData, "idempotencyKey") || crypto.randomUUID();
 
+  // Phone orders and WhatsApp orders are keyed in here, so the till needs the
+  // same collect date the website form collects.
+  const scheduleRaw = field(formData, "scheduledFor");
+  let scheduledFor: Date | null = null;
+  if (scheduleRaw) {
+    const [datePart, timePart] = scheduleRaw.split("T");
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(datePart ?? "") || !/^\d{2}:\d{2}$/.test(timePart ?? "")) {
+      return { error: "Choose a valid collect date and time." };
+    }
+    scheduledFor = new Date(`${datePart}T${timePart}:00+04:00`);
+    if (Number.isNaN(scheduledFor.getTime())) return { error: "Choose a valid collect date and time." };
+  }
+
   let items: { productId: string; quantity: number }[];
   try {
     const parsed = JSON.parse(field(formData, "items") || "[]") as { productId?: string; quantity?: number }[];
@@ -179,6 +192,7 @@ export async function posCheckoutAction(_prev: PosCheckoutState, formData: FormD
       couponCode,
       rewardId,
       notes,
+      scheduledFor,
       idempotencyKey,
     });
 

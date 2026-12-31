@@ -71,6 +71,14 @@ export function formatTime(date: Date | string | null | undefined, locale?: stri
   return timeFmt(locale).format(new Date(date));
 }
 
+/** Says when an order is due in the words staff and customers actually read. */
+export function formatCollectLabel(date: Date, now: Date = new Date(), locale?: string) {
+  const time = formatTime(date, locale);
+  if (isSameBusinessDay(date, now)) return `today ${time}`;
+  if (isSameBusinessDay(date, addDays(now, 1))) return `tomorrow ${time}`;
+  return `${formatDate(date, locale)} · ${time}`;
+}
+
 export function businessNow() {
   return new Date();
 }

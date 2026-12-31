@@ -55,24 +55,38 @@ export default async function AdminDashboardPage() {
       _count: { _all: true },
     }),
     prisma.order.findMany({
-      where: { status: "PAID", paidAt: { gte: today }, readyAt: { not: null }, ...orderBranch },
-      select: { paidAt: true, readyAt: true, collectedAt: true },
+      where: {
+        status: "PAID",
+        readyAt: { not: null },
+        OR: [{ paidAt: { gte: today } }, { paidAt: null, createdAt: { gte: today } }],
+        ...orderBranch,
+      },
+      select: { paidAt: true, createdAt: true, readyAt: true, collectedAt: true },
       take: 300,
     }),
     prisma.order.count({
       where: {
         status: "PAID",
         fulfillmentStatus: { in: ["PENDING", "PREPARING"] },
-        paidAt: { lt: new Date(businessNow().getTime() - 15 * 60 * 1000) },
+        OR: [{ scheduledFor: null }, { scheduledFor: { lte: businessNow() } }],
+        AND: [
+          {
+            OR: [
+              { paidAt: { lt: new Date(businessNow().getTime() - 15 * 60 * 1000) } },
+              { paidAt: null, createdAt: { lt: new Date(businessNow().getTime() - 15 * 60 * 1000) } },
+            ],
+          },
+        ],
         ...orderBranch,
       },
     }),
   ]);
   const queueCount = (status: "PENDING" | "PREPARING" | "READY") =>
     kitchenQueue.find((row) => row.fulfillmentStatus === status)?._count._all ?? 0;
-  const prepSamples = kitchenTimings.filter((row) => row.paidAt && row.readyAt);
+  const startedAt = (row: { paidAt: Date | null; createdAt: Date }) => row.paidAt ?? row.createdAt;
+  const prepSamples = kitchenTimings.filter((row) => row.readyAt && startedAt(row) <= row.readyAt);
   const avgPrep = prepSamples.length
-    ? Math.round(prepSamples.reduce((sum, row) => sum + (row.readyAt!.getTime() - row.paidAt!.getTime()) / 60000, 0) / prepSamples.length)
+    ? Math.round(prepSamples.reduce((sum, row) => sum + (row.readyAt!.getTime() - startedAt(row).getTime()) / 60000, 0) / prepSamples.length)
     : null;
   const handoverSamples = kitchenTimings.filter((row) => row.readyAt && row.collectedAt);
   const avgHandover = handoverSamples.length

@@ -133,6 +133,8 @@ export async function placeOrderAction(_prev: CheckoutState, formData: FormData)
   if (!branch) return { error: "Online ordering is unavailable right now." };
 
   const deferPayment = payment === "JUICE";
+  // The website's cash option means "pay when I collect", not "money received".
+  const payAtCollection = payment === "CASH";
   const baseUrl = deferPayment ? await requestBaseUrl() : undefined;
 
   try {
@@ -152,6 +154,7 @@ export async function placeOrderAction(_prev: CheckoutState, formData: FormData)
       scheduledFor,
       idempotencyKey,
       deferPayment,
+      payAtCollection,
       locale,
       baseUrl,
     });

@@ -228,6 +228,7 @@ async function persistOrder(input: {
   customerEmail?: string | null;
   deliveryAddress?: string | null;
   deferPayment?: boolean;
+  payAtCollection?: boolean;
   locale?: string;
   baseUrl?: string;
 }): Promise<OrderOutcome> {
@@ -320,6 +321,20 @@ async function persistOrder(input: {
     const branch = await tx.branch.findUniqueOrThrow({ where: { id: input.branchId } });
     const orderNo = makeOrderNo(branch.code);
     const paid = charge.status === "PAID";
+    // A counter order is accepted and queued for the kitchen, but no money has
+    // changed hands, so the payment row stays PENDING and paidAt stays null.
+    const moneyTaken = paid && !input.payAtCollection;
+
+    let snapshotName = input.customerNameSnapshot ?? null;
+    let snapshotMobile = input.customerMobileSnapshot ?? null;
+    if (!snapshotName && input.customerId) {
+      const holder = await tx.customer.findUnique({
+        where: { id: input.customerId },
+        select: { name: true, mobile: true },
+      });
+      snapshotName = holder?.name ?? null;
+      snapshotMobile = snapshotMobile ?? holder?.mobile ?? null;
+    }
 
     const notesParts = [input.notes?.trim()].filter(Boolean);
     if (input.deliveryAddress) notesParts.push(`Deliver to: ${input.deliveryAddress}`);
@@ -343,8 +358,10 @@ async function persistOrder(input: {
         couponCode,
         notes: notesParts.length ? notesParts.join("\n") : null,
         scheduledFor: input.scheduledFor ?? null,
+        customerName: snapshotName,
+        customerMobile: snapshotMobile,
         idempotencyKey: input.idempotencyKey,
-        paidAt: paid ? new Date() : null,
+        paidAt: moneyTaken ? new Date() : null,
         items: {
           create: priced.map((item) => ({
             productId: item.productId,
@@ -358,11 +375,11 @@ async function persistOrder(input: {
           create: {
             provider: input.paymentProvider,
             mode: charge.mode,
-            status: paid ? "PAID" : "PENDING",
+            status: moneyTaken ? "PAID" : "PENDING",
             amount: total,
             providerRef: charge.providerRef,
             rawPayload: { sandbox: charge.mode === "SANDBOX" },
-            paidAt: paid ? new Date() : null,
+            paidAt: moneyTaken ? new Date() : null,
           },
         },
       },
@@ -528,6 +545,7 @@ export async function createPosOrder(input: {
   couponCode?: string | null;
   rewardId?: string | null;
   notes?: string | null;
+  scheduledFor?: Date | null;
   idempotencyKey: string;
 }) {
   if (!input.customerId && (input.rewardId || input.couponCode)) {
@@ -544,6 +562,7 @@ export async function createPosOrder(input: {
     couponCode: input.couponCode,
     rewardId: input.rewardId,
     notes: input.notes,
+    scheduledFor: input.scheduledFor ?? null,
     idempotencyKey: input.idempotencyKey,
   });
 }
@@ -564,6 +583,7 @@ export async function createOnlineOrder(input: {
   scheduledFor?: Date | null;
   idempotencyKey: string;
   deferPayment?: boolean;
+  payAtCollection?: boolean;
   locale?: string;
   baseUrl?: string;
 }) {
@@ -581,6 +601,7 @@ export async function createOnlineOrder(input: {
     deliveryFee,
     scheduledFor: input.scheduledFor ?? null,
     idempotencyKey: input.idempotencyKey,
+    payAtCollection: input.payAtCollection,
     customerNameSnapshot: input.customerId ? null : input.customerName,
     customerMobileSnapshot: input.customerId ? null : input.customerMobile,
     customerEmail: input.customerId ? null : input.customerEmail ?? null,
@@ -593,7 +614,7 @@ export async function createOnlineOrder(input: {
 
 async function reverseLoyaltyForOrder(
   tx: Prisma.TransactionClient,
-  input: { order: { id: string; customerId: string | null; total: Prisma.Decimal }; staffId: string; reason: string }
+  input: { order: { id: string; customerId: string | null; total: Prisma.Decimal }; staffId: string | null; reason: string }
 ) {
   const { order } = input;
   if (!order.customerId) return;
@@ -686,7 +707,12 @@ export async function refundOrder(input: { orderId: string; staffId: string; rea
   });
 }
 
-export async function cancelOrder(input: { orderId: string; staffId: string; reason: string }) {
+export async function cancelOrder(input: {
+  orderId: string;
+  staffId?: string | null;
+  actorName?: string | null;
+  reason: string;
+}) {
   const existing = await prisma.order.findUnique({
     where: { id: input.orderId },
     include: { payments: true },
@@ -701,6 +727,11 @@ export async function cancelOrder(input: { orderId: string; staffId: string; rea
     await refundJuiceOrder(existing.orderNo, Number(existing.total));
   }
 
+  const staff = input.staffId
+    ? await prisma.staffUser.findUnique({ where: { id: input.staffId }, select: { name: true } })
+    : null;
+  const actorName = staff?.name ?? input.actorName ?? "System";
+
   return prisma.$transaction(async (tx) => {
     const order = await tx.order.findUnique({ where: { id: input.orderId } });
     if (!order) throw new Error("Order not found.");
@@ -708,23 +739,67 @@ export async function cancelOrder(input: { orderId: string; staffId: string; rea
 
     await tx.order.update({
       where: { id: order.id },
-      data: { status: "CANCELLED", fulfillmentStatus: "CANCELLED" },
+      data: {
+        status: "CANCELLED",
+        fulfillmentStatus: "CANCELLED",
+        cancelledAt: new Date(),
+        cancelReason: input.reason,
+        cancelledBy: actorName,
+      },
     });
-    await tx.payment.updateMany({ where: { orderId: order.id }, data: { status: "REFUNDED" } });
+    // Only money actually taken becomes a refund; an unpaid counter order has nothing to return.
+    await tx.payment.updateMany({ where: { orderId: order.id, status: "PAID" }, data: { status: "REFUNDED" } });
     await tx.redemption.updateMany({ where: { orderId: order.id, revertedAt: null }, data: { revertedAt: new Date() } });
-    await reverseLoyaltyForOrder(tx, { order, staffId: input.staffId, reason: input.reason });
+    await reverseLoyaltyForOrder(tx, { order, staffId: input.staffId ?? null, reason: input.reason });
 
     await tx.auditLog.create({
       data: {
-        actorType: "STAFF",
-        actorId: input.staffId,
+        actorType: input.staffId ? "STAFF" : "SYSTEM",
+        actorId: input.staffId ?? null,
         action: "order.cancel",
         entity: "Order",
         entityId: order.id,
-        data: { amount: Number(order.total), reason: input.reason },
+        data: { amount: Number(order.total), reason: input.reason, by: actorName },
       },
     });
 
     return order;
   });
+}
+
+/**
+ * Orders nobody came back for. Measured from the last thing the shop promised
+ * or did — the booked collect time, when the food was marked ready, when it was
+ * paid for — so an advance order is never cancelled before its own due date.
+ */
+export async function cancelUncollectedOrders(graceDays = 7) {
+  const cutoff = new Date(Date.now() - graceDays * 24 * 60 * 60 * 1000);
+  const candidates = await prisma.order.findMany({
+    where: {
+      status: "PAID",
+      channel: { in: ["PICKUP", "DELIVERY"] },
+      fulfillmentStatus: { in: ["PENDING", "PREPARING", "READY"] },
+      collectedAt: null,
+      createdAt: { lt: cutoff },
+    },
+    select: { id: true, orderNo: true, scheduledFor: true, readyAt: true, paidAt: true, createdAt: true },
+    take: 200,
+  });
+
+  let cancelled = 0;
+  for (const order of candidates) {
+    const due = [order.scheduledFor, order.readyAt, order.paidAt, order.createdAt].reduce(
+      (best, date) => (date && (!best || date.getTime() > best.getTime()) ? date : best),
+      null as Date | null
+    );
+    if (!due || due.getTime() > cutoff.getTime()) continue;
+    await cancelOrder({
+      orderId: order.id,
+      staffId: null,
+      actorName: "System",
+      reason: `Auto-cancelled after ${graceDays} days uncollected`,
+    });
+    cancelled++;
+  }
+  return { checked: candidates.length, cancelled };
 }

@@ -7,6 +7,7 @@ import { can } from "@/lib/auth/rbac";
 import { visibleBranchIds } from "@/lib/auth/scope";
 import { notifyOrderFulfillment } from "@/lib/services/order-notify";
 import { cancelOrder } from "@/lib/services/orders";
+import type { AdminState } from "@/app/actions/admin";
 import type { FulfillmentStatus } from "@prisma/client";
 
 const NEXT_STATUS: Partial<Record<FulfillmentStatus, FulfillmentStatus>> = {
@@ -44,6 +45,22 @@ export async function advanceKitchenAction(formData: FormData): Promise<void> {
   });
   if (!updated.count) return;
 
+  // A website order taken as "pay at the counter" holds no money until the food is
+  // handed over, so collecting it is the moment that cash becomes real.
+  if (next === "COLLECTED") {
+    await prisma
+      .$transaction(async (tx) => {
+        const pending = await tx.payment.findFirst({
+          where: { orderId: order.id, status: "PENDING" },
+          select: { id: true },
+        });
+        if (!pending) return;
+        await tx.payment.update({ where: { id: pending.id }, data: { status: "PAID", paidAt: now } });
+        await tx.order.update({ where: { id: order.id }, data: { paidAt: now } });
+      })
+      .catch((error) => console.error("Counter payment settle failed", error));
+  }
+
   await prisma.auditLog
     .create({
       data: {
@@ -66,22 +83,33 @@ export async function advanceKitchenAction(formData: FormData): Promise<void> {
   revalidatePath("/staff/kitchen");
 }
 
-export async function cancelKitchenOrderAction(formData: FormData): Promise<void> {
+export async function cancelKitchenOrderAction(
+  _prev: AdminState,
+  formData: FormData
+): Promise<AdminState> {
   const staff = await getCurrentStaff();
-  if (!staff || !can(staff, "kitchen")) return;
+  if (!staff || !can(staff, "kitchen")) return { error: "Session expired. Sign in again." };
 
   const orderId = formData.get("orderId");
-  if (typeof orderId !== "string" || !orderId) return;
+  if (typeof orderId !== "string" || !orderId) return { error: "Order not found." };
 
   const order = await prisma.order.findUnique({
     where: { id: orderId },
-    select: { id: true, status: true, fulfillmentStatus: true, branchId: true },
+    select: { id: true, orderNo: true, status: true, fulfillmentStatus: true, branchId: true },
   });
-  if (!order || order.status !== "PAID") return;
-  if (order.fulfillmentStatus === "COLLECTED" || order.fulfillmentStatus === "CANCELLED") return;
+  if (!order) return { error: "Order not found." };
+  if (order.status === "CANCELLED" || order.fulfillmentStatus === "CANCELLED") {
+    return { success: `${order.orderNo} is already cancelled.` };
+  }
+  if (order.fulfillmentStatus === "COLLECTED") {
+    return { error: `${order.orderNo} was already marked collected — use Refund in Orders instead.` };
+  }
+  if (order.status !== "PAID") {
+    return { error: `${order.orderNo} is ${order.status.toLowerCase()}, not paid, so there is nothing to cancel.` };
+  }
 
   const branchIds = await visibleBranchIds(staff);
-  if (branchIds && !branchIds.includes(order.branchId)) return;
+  if (branchIds && !branchIds.includes(order.branchId)) return { error: "This branch is outside your access." };
 
   const reasonField = formData.get("reason");
   const reason =
@@ -92,12 +120,12 @@ export async function cancelKitchenOrderAction(formData: FormData): Promise<void
   try {
     await cancelOrder({ orderId: order.id, staffId: staff.id, reason });
   } catch (error) {
-    console.error("Kitchen cancel failed", error);
-    return;
+    return { error: error instanceof Error ? error.message : "Cancel failed." };
   }
 
   revalidatePath("/staff/kitchen");
   revalidatePath("/admin/orders");
   revalidatePath("/admin/reports");
   revalidatePath("/admin");
+  return { success: `${order.orderNo} cancelled — loyalty reversed and shown as CANCELLED in reports.` };
 }

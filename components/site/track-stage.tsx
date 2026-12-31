@@ -18,9 +18,12 @@ type TrackStageProps = {
     etaPreparing: string;
     etaReady: string;
     etaCollected: string;
+    booked: string;
     progress: string;
     delivery: string;
   };
+  /** Booked collect time chosen by the customer — replaces the guessed ETA. */
+  bookedFor?: string;
 };
 
 const STATE: Record<
@@ -34,12 +37,13 @@ const STATE: Record<
   CANCELLED: { progress: 0, headline: "pending", eta: "etaPending" },
 };
 
-export function TrackStage({ status, channel, labels }: TrackStageProps) {
+export function TrackStage({ status, channel, labels, bookedFor }: TrackStageProps) {
   const state = STATE[status] ?? STATE.PENDING;
   const headlineKey = state.headline;
   const etaKey = state.eta;
   const headline = labels[headlineKey as keyof typeof labels];
   const eta = labels[etaKey as keyof typeof labels];
+  const showsBooking = Boolean(bookedFor) && status !== "READY" && status !== "COLLECTED" && status !== "CANCELLED";
   const destination = channel === "DELIVERY" ? labels.door : labels.counter;
   const percent = status === "CANCELLED" ? 0 : state.progress;
   const cooking = status === "PREPARING";
@@ -61,8 +65,8 @@ export function TrackStage({ status, channel, labels }: TrackStageProps) {
           <p className="track-stage-headline">{headline}</p>
         </div>
         <div className="track-eta">
-          <span>{labels.eta}</span>
-          <strong>{eta}</strong>
+          <span>{showsBooking ? labels.booked : labels.eta}</span>
+          <strong>{showsBooking ? bookedFor : eta}</strong>
         </div>
       </div>
 

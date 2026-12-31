@@ -5,7 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { getCurrentStaff } from "@/lib/auth/session";
 import { can } from "@/lib/auth/rbac";
 import { visibleBranchIds } from "@/lib/auth/scope";
-import { businessNow, formatTime } from "@/lib/dates";
+import { businessNow, formatCollectLabel, formatTime } from "@/lib/dates";
 import { advanceKitchenAction } from "@/app/actions/kitchen";
 import { Badge } from "@/components/ui/badge";
 import { buttonClass } from "@/components/ui/button";
@@ -21,6 +21,10 @@ const COLUMNS = [
   { key: "PREPARING", title: "Preparing", hint: "Mark ready when plated", icon: ChefHat, tone: "ink" as const },
   { key: "READY", title: "Ready", hint: "Hand over and complete", icon: PackageCheck, tone: "olive" as const },
 ];
+
+function dueTime(order: { scheduledFor: Date | null; paidAt: Date | null; createdAt: Date }) {
+  return order.scheduledFor?.getTime() ?? order.paidAt?.getTime() ?? order.createdAt.getTime();
+}
 
 export default async function KitchenPage() {
   const staff = await getCurrentStaff();
@@ -78,7 +82,9 @@ export default async function KitchenPage() {
       {orders.length ? (
         <div className="mt-6 grid gap-4 lg:grid-cols-3">
           {COLUMNS.map((column) => {
-            const columnOrders = orders.filter((order) => order.fulfillmentStatus === column.key);
+            const columnOrders = orders
+              .filter((order) => order.fulfillmentStatus === column.key)
+              .sort((a, b) => dueTime(a) - dueTime(b));
             const Icon = column.icon;
             return (
               <section key={column.key} className="rounded-2xl border border-ink/10 bg-white/60 p-4">
@@ -95,11 +101,13 @@ export default async function KitchenPage() {
                     columnOrders.map((order) => {
                       const started = order.paidAt ?? order.createdAt;
                       const minutes = Math.max(0, Math.round((now - started.getTime()) / 60000));
-                      const late = column.key !== "READY" && minutes >= 15;
+                      const advance = order.scheduledFor ? order.scheduledFor.getTime() > now : false;
+                      const collect = order.scheduledFor ? formatCollectLabel(order.scheduledFor, new Date(now)) : null;
+                      const late = column.key !== "READY" && !advance && minutes >= 15;
                       const nameFromNotes = order.notes?.match(/^Customer:\s*(.+)$/m)?.[1]?.trim() ?? null;
                       const mobileFromNotes = order.notes?.match(/^Mobile:\s*(.+)$/m)?.[1]?.trim() ?? null;
-                      const customerName = order.customer?.name ?? nameFromNotes;
-                      const customerMobile = order.customer?.mobile ?? mobileFromNotes;
+                      const customerName = order.customer?.name ?? order.customerName ?? nameFromNotes;
+                      const customerMobile = order.customer?.mobile ?? order.customerMobile ?? mobileFromNotes;
                       const displayNotes = order.notes
                         ? order.notes
                             .split("\n")
@@ -117,9 +125,16 @@ export default async function KitchenPage() {
                               </p>
                             </div>
                             <span
-                              className={`flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold ${late ? "bg-pomegranate/10 text-pomegranate" : "bg-cream text-ink/60"}`}
+                              className={`flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold ${
+                                advance
+                                  ? "bg-ink/8 text-ink/75"
+                                  : late
+                                    ? "bg-pomegranate/10 text-pomegranate"
+                                    : "bg-cream text-ink/60"
+                              }`}
                             >
-                              <Clock className="h-3 w-3" /> {minutes} min
+                              <Clock className="h-3 w-3" />
+                              {advance ? collect : `${minutes} min`}
                             </span>
                           </div>
                           <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg bg-cream/80 px-2.5 py-1.5 text-xs">
@@ -145,14 +160,12 @@ export default async function KitchenPage() {
                             ))}
                           </ul>
                           <p className="mt-2 text-[11px] text-ink/55">
-                            Paid {formatTime(started)}
-                            {order.scheduledFor
-                              ? ` · collect ${new Intl.DateTimeFormat("en-GB", {
-                                  timeZone: "Indian/Mauritius",
-                                  hour: "2-digit",
-                                  minute: "2-digit",
-                                }).format(order.scheduledFor)}`
-                              : ""}
+                            {order.paidAt
+                              ? `Paid ${formatTime(order.paidAt)}`
+                              : order.channel === "POS"
+                                ? `Taken ${formatTime(order.createdAt)}`
+                                : "Pay at counter"}
+                            {collect ? ` · collect ${collect}` : ""}
                           </p>
                           {displayNotes ? (
                             <p className="mt-2 rounded-lg bg-cream/70 px-2 py-1.5 text-xs text-ink/70">{displayNotes}</p>

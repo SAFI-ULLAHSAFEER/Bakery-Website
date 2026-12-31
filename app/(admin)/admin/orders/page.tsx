@@ -37,7 +37,9 @@ export default async function AdminOrdersPage({
       ...(status && status !== "ALL" ? { status: status as never } : {}),
     },
     include: { customer: true, branch: true, items: true, staff: true },
-    orderBy: { createdAt: "desc" },
+    // The CANCELLED tab is used to review recent cancellations, so it leads on
+    // the cancellation moment instead of dropping old-but-recently-cancelled rows.
+    orderBy: status === "CANCELLED" ? [{ cancelledAt: "desc" }, { createdAt: "desc" }] : [{ createdAt: "desc" }],
     take: 80,
   });
 
@@ -91,7 +93,11 @@ export default async function AdminOrdersPage({
                   <span className="min-w-0 truncate font-semibold">
                     {order.customer ? (
                       <Link href={`/admin/customers/${order.customer.id}`} className="hover:text-pomegranate">{order.customer.name}</Link>
-                    ) : "Walk-in"}
+                    ) : order.customerName ? (
+                      `${order.customerName} (guest)`
+                    ) : (
+                      "Walk-in"
+                    )}
                   </span>
                   <span className="shrink-0 font-semibold">{formatMoney(Number(order.total))}</span>
                 </div>
@@ -102,6 +108,16 @@ export default async function AdminOrdersPage({
                 {order.scheduledFor ? (
                   <p className="mt-1 text-[11px] font-semibold text-pomegranate">For {formatDateTime(order.scheduledFor)}</p>
                 ) : null}
+                {!order.paidAt && order.status !== "CANCELLED" ? (
+                  <p className="mt-1 text-[11px] font-semibold text-gold-dark">Pay at counter</p>
+                ) : null}
+                {order.status === "CANCELLED" && order.cancelledAt ? (
+                  <p className="mt-1 text-[11px] leading-snug text-ink/60">
+                    Cancelled {formatDateTime(order.cancelledAt)}
+                    {order.cancelledBy ? ` · ${order.cancelledBy}` : ""}
+                    {order.cancelReason ? ` · ${order.cancelReason}` : ""}
+                  </p>
+                ) : null}
                 {order.status === "PAID" && can(staff, "orders.refund") ? (
                   <div className="mt-3 space-y-1 border-t border-ink/5 pt-3">
                     <ActionForm action={refundOrderAction} submitLabel="Refund" variant="outline" className="w-full" confirm="Refund this order and reverse loyalty?">
@@ -110,6 +126,7 @@ export default async function AdminOrdersPage({
                     </ActionForm>
                     <ActionForm action={cancelOrderAction} submitLabel="Cancel order" variant="outline" size="sm" className="w-full" confirm="Cancel this order? It will show as CANCELLED in reports and loyalty will be reversed.">
                       <input type="hidden" name="orderId" value={order.id} />
+                      <Input name="reason" placeholder="Why (optional)" className="mb-1 !py-1.5 text-xs" />
                     </ActionForm>
                   </div>
                 ) : null}
@@ -138,15 +155,27 @@ export default async function AdminOrdersPage({
                     <td className="p-3 text-xs">
                       {order.customer ? (
                         <Link href={`/admin/customers/${order.customer.id}`} className="font-semibold hover:text-pomegranate">{order.customer.name}</Link>
+                      ) : order.customerName ? (
+                        <span className="font-semibold">{order.customerName} <span className="text-[11px] text-ink/55">(guest)</span></span>
                       ) : "Walk-in"}
                       {order.staff ? <p className="text-[11px] text-ink/60">by {order.staff.name}</p> : null}
                     </td>
                     <td className="p-3 text-xs text-ink/65">{order.channel}</td>
                     <td className="p-3 text-xs text-ink/65">{order.items.reduce((n, item) => n + item.quantity, 0)}</td>
-                    <td className="p-3"><Badge tone={order.status === "PAID" ? "olive" : order.status === "REFUNDED" || order.status === "CANCELLED" ? "red" : "outline"}>{order.status}</Badge></td>
+                    <td className="p-3">
+                      <Badge tone={order.status === "PAID" ? "olive" : order.status === "REFUNDED" || order.status === "CANCELLED" ? "red" : "outline"}>{order.status}</Badge>
+                      {order.status === "CANCELLED" && order.cancelledAt ? (
+                        <p className="mt-1 max-w-52 text-[11px] leading-snug text-ink/60">
+                          {formatDateTime(order.cancelledAt)}
+                          {order.cancelledBy ? ` · ${order.cancelledBy}` : ""}
+                          {order.cancelReason ? ` · ${order.cancelReason}` : ""}
+                        </p>
+                      ) : null}
+                    </td>
                     <td className="p-3 text-xs text-ink/60">
                       {formatDateTime(order.createdAt)}
                       {order.scheduledFor ? <p className="text-[11px] font-semibold text-pomegranate">For {formatDateTime(order.scheduledFor)}</p> : null}
+                      {!order.paidAt && order.status !== "CANCELLED" ? <p className="text-[11px] font-semibold text-gold-dark">Pay at counter</p> : null}
                     </td>
                     <td className="p-3 text-end font-semibold">{formatMoney(Number(order.total))}</td>
                     <td className="p-3 text-end">
@@ -158,6 +187,7 @@ export default async function AdminOrdersPage({
                           </ActionForm>
                           <ActionForm action={cancelOrderAction} submitLabel="Cancel order" variant="outline" size="sm" className="inline-block min-w-36" confirm="Cancel this order? It will show as CANCELLED in reports and loyalty will be reversed.">
                             <input type="hidden" name="orderId" value={order.id} />
+                            <Input name="reason" placeholder="Why (optional)" className="mb-1 !py-1.5 text-xs" />
                           </ActionForm>
                         </div>
                       ) : (

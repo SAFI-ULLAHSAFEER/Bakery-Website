@@ -64,6 +64,7 @@ export default async function TrackPage({
 
   const cancelled = order.status === "CANCELLED" || order.status === "REFUNDED" || order.fulfillmentStatus === "CANCELLED";
   const current = order.fulfillmentStatus;
+  const advance = Boolean(order.scheduledFor && order.scheduledFor.getTime() > Date.now());
 
   const steps = [
     { key: "PENDING",   label: dict.track.statusPending,   time: order.paidAt ?? order.createdAt, Icon: ReceiptText },
@@ -78,7 +79,8 @@ export default async function TrackPage({
     : current === "PREPARING"  ? dict.track.statusPreparingHint
     : current === "READY"      ? dict.track.statusReadyHint
     : current === "COLLECTED"  ? dict.track.statusCollectedHint
-    :                            dict.track.statusPendingHint;
+    : advance                  ? dict.track.statusBookedHint
+    :                          dict.track.statusPendingHint;
 
   const channelLabel =
     order.channel === "PICKUP"   ? dict.track.channelPickup
@@ -143,6 +145,11 @@ export default async function TrackPage({
               <p className="mt-0.5 text-sm font-semibold text-laam-cream">
                 {timeFormat.format(order.paidAt ?? order.createdAt)}
               </p>
+              {advance && order.scheduledFor ? (
+                <p className="mt-1 text-[11px] font-semibold text-laam-sand">
+                  {dict.track.stageBooked} {timeFormat.format(order.scheduledFor)}
+                </p>
+              ) : null}
             </div>
             <span
               className={[
@@ -187,9 +194,11 @@ export default async function TrackPage({
                 etaPreparing: dict.track.stageEtaPreparing,
                 etaReady: dict.track.stageEtaReady,
                 etaCollected: dict.track.stageEtaCollected,
+                booked: dict.track.stageBooked,
                 progress: dict.track.stageProgress,
                 delivery: dict.track.stageDelivery,
               }}
+              bookedFor={advance && order.scheduledFor ? timeFormat.format(order.scheduledFor) : undefined}
             />
           </div>
 
