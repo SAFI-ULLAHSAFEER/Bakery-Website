@@ -43,6 +43,49 @@ export async function refundOrderAction(_prev: AdminState, formData: FormData): 
   }
 }
 
+/**
+ * Settles money taken at the counter for an order that was placed online as
+ * "pay at collection", without pretending the food has been handed over.
+ */
+export async function markPaidAction(_prev: AdminState, formData: FormData): Promise<AdminState> {
+  const { staff, error } = await requirePermission("orders");
+  if (!staff) return { error: error ?? "Not permitted." };
+  const orderId = field(formData, "orderId");
+  if (!orderId) return { error: "Order not found." };
+
+  try {
+    const orderNo = await prisma.$transaction(async (tx) => {
+      const order = await tx.order.findUnique({
+        where: { id: orderId },
+        select: { id: true, orderNo: true, status: true, paidAt: true },
+      });
+      if (!order) throw new Error("Order not found.");
+      if (order.paidAt) throw new Error(`${order.orderNo} is already paid.`);
+      if (order.status !== "PAID") throw new Error(`${order.orderNo} is ${order.status.toLowerCase()}, not awaiting payment.`);
+      const now = new Date();
+      await tx.payment.updateMany({ where: { orderId: order.id, status: "PENDING" }, data: { status: "PAID", paidAt: now } });
+      await tx.order.update({ where: { id: order.id }, data: { paidAt: now } });
+      await tx.auditLog.create({
+        data: {
+          actorType: "STAFF",
+          actorId: staff.id,
+          action: "order.payment_settled",
+          entity: "Order",
+          entityId: order.id,
+          data: { orderNo: order.orderNo, by: staff.name },
+        },
+      });
+      return order.orderNo;
+    });
+    revalidatePath("/admin/orders");
+    revalidatePath("/staff/kitchen");
+    revalidatePath("/admin");
+    return { success: `${orderNo} marked paid — the order stays in the kitchen queue.` };
+  } catch (err) {
+    return { error: err instanceof Error ? err.message : "Could not record the payment." };
+  }
+}
+
 export async function cancelOrderAction(_prev: AdminState, formData: FormData): Promise<AdminState> {
   const { staff, error } = await requirePermission("orders.refund");
   if (!staff) return { error: error ?? "Not permitted." };

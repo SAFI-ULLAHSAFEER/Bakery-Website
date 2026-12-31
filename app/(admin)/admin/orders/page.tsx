@@ -10,7 +10,7 @@ import { formatDateTime } from "@/lib/dates";
 import { formatMoney } from "@/lib/money";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/field";
-import { cancelOrderAction, refundOrderAction } from "@/app/actions/admin";
+import { cancelOrderAction, markPaidAction, refundOrderAction } from "@/app/actions/admin";
 import { ActionForm } from "@/components/admin/action-form";
 import { EmptyState } from "@/components/ui/empty-state";
 
@@ -32,7 +32,17 @@ export default async function AdminOrdersPage({
     where: {
       ...(branchIds ? { branchId: { in: branchIds } } : {}),
       ...(q
-        ? { OR: [{ orderNo: { contains: q, mode: "insensitive" } }, { customer: { name: { contains: q, mode: "insensitive" } } }] }
+        ? {
+            OR: [
+              { orderNo: { contains: q, mode: "insensitive" } },
+              { customer: { name: { contains: q, mode: "insensitive" } } },
+              { customer: { mobile: { contains: q } } },
+              // Guest and phone orders keep the number on the order itself, so a
+              // till operator typing the mobile finds them too.
+              { customerMobile: { contains: q } },
+              { customerName: { contains: q, mode: "insensitive" } },
+            ],
+          }
         : {}),
       ...(status && status !== "ALL" ? { status: status as never } : {}),
     },
@@ -50,7 +60,7 @@ export default async function AdminOrdersPage({
           <p className="eyebrow">Operations</p>
           <h1 className="mt-1 font-display text-3xl font-semibold">Orders</h1>
           <p className="text-sm text-ink/65">
-            Every sale from the till, website and phone. Use Refund when money was actually returned; use Cancel order when an order is cancelled before handover — cancelled orders stay listed here and in reports.
+            Every sale from the till, website and phone. Search by order number, name or mobile. For an online order that pays on collection, use Cash received once the money is taken — the ticket stays in the kitchen queue. Use Refund when money was actually returned; use Cancel order when an order is cancelled before handover — cancelled orders stay listed here and in reports.
           </p>
         </div>
         <div className="flex gap-2 text-xs font-semibold">
@@ -69,7 +79,7 @@ export default async function AdminOrdersPage({
       <form className="flex max-w-md gap-2">
         <div className="relative flex-1">
           <Search className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink/65" />
-          <Input name="q" defaultValue={q ?? ""} placeholder="Order number or customer" className="ps-10" />
+          <Input name="q" defaultValue={q ?? ""} placeholder="Order number, name or mobile" className="ps-10" />
         </div>
         <input type="hidden" name="status" value={status ?? "ALL"} />
         <button type="submit" className="rounded-xl border border-ink/10 bg-white px-4 text-sm font-semibold">Search</button>
@@ -105,6 +115,11 @@ export default async function AdminOrdersPage({
                   {order.channel} · {order.items.reduce((n, item) => n + item.quantity, 0)} items
                   {order.staff ? ` · by ${order.staff.name}` : ""}
                 </p>
+                {(order.customer?.mobile ?? order.customerMobile) ? (
+                  <p className="mt-0.5 text-[11px] text-ink/55" dir="ltr">
+                    {order.customer?.mobile ?? order.customerMobile}
+                  </p>
+                ) : null}
                 {order.scheduledFor ? (
                   <p className="mt-1 text-[11px] font-semibold text-pomegranate">For {formatDateTime(order.scheduledFor)}</p>
                 ) : null}
@@ -117,6 +132,13 @@ export default async function AdminOrdersPage({
                     {order.cancelledBy ? ` · ${order.cancelledBy}` : ""}
                     {order.cancelReason ? ` · ${order.cancelReason}` : ""}
                   </p>
+                ) : null}
+                {order.status === "PAID" && !order.paidAt && can(staff, "orders") ? (
+                  <div className="mt-3">
+                    <ActionForm action={markPaidAction} submitLabel="Cash received" variant="gold" className="w-full" confirm="Record that this order was paid at the counter?">
+                      <input type="hidden" name="orderId" value={order.id} />
+                    </ActionForm>
+                  </div>
                 ) : null}
                 {order.status === "PAID" && can(staff, "orders.refund") ? (
                   <div className="mt-3 space-y-1 border-t border-ink/5 pt-3">
@@ -158,6 +180,9 @@ export default async function AdminOrdersPage({
                       ) : order.customerName ? (
                         <span className="font-semibold">{order.customerName} <span className="text-[11px] text-ink/55">(guest)</span></span>
                       ) : "Walk-in"}
+                      {(order.customer?.mobile ?? order.customerMobile) ? (
+                        <p className="text-[11px] text-ink/55" dir="ltr">{order.customer?.mobile ?? order.customerMobile}</p>
+                      ) : null}
                       {order.staff ? <p className="text-[11px] text-ink/60">by {order.staff.name}</p> : null}
                     </td>
                     <td className="p-3 text-xs text-ink/65">{order.channel}</td>
@@ -179,20 +204,32 @@ export default async function AdminOrdersPage({
                     </td>
                     <td className="p-3 text-end font-semibold">{formatMoney(Number(order.total))}</td>
                     <td className="p-3 text-end">
-                      {order.status === "PAID" && can(staff, "orders.refund") ? (
-                        <div className="inline-flex flex-col gap-1">
-                          <ActionForm action={refundOrderAction} submitLabel="Refund" variant="outline" className="inline-block min-w-36" confirm="Refund this order and reverse loyalty?">
-                            <input type="hidden" name="orderId" value={order.id} />
-                            <Input name="reason" placeholder="Reason" className="mb-1 !py-1.5 text-xs" />
-                          </ActionForm>
-                          <ActionForm action={cancelOrderAction} submitLabel="Cancel order" variant="outline" size="sm" className="inline-block min-w-36" confirm="Cancel this order? It will show as CANCELLED in reports and loyalty will be reversed.">
-                            <input type="hidden" name="orderId" value={order.id} />
-                            <Input name="reason" placeholder="Why (optional)" className="mb-1 !py-1.5 text-xs" />
-                          </ActionForm>
-                        </div>
-                      ) : (
-                        <span className="text-[11px] text-ink/65">—</span>
-                      )}
+                      {(() => {
+                        const settleable = order.status === "PAID" && !order.paidAt && can(staff, "orders");
+                        const reversible = order.status === "PAID" && can(staff, "orders.refund");
+                        if (!settleable && !reversible) return <span className="text-[11px] text-ink/65">—</span>;
+                        return (
+                          <div className="inline-flex flex-col items-end gap-1">
+                            {settleable ? (
+                              <ActionForm action={markPaidAction} submitLabel="Cash received" variant="gold" className="inline-block min-w-36" confirm="Record that this order was paid at the counter?">
+                                <input type="hidden" name="orderId" value={order.id} />
+                              </ActionForm>
+                            ) : null}
+                            {reversible ? (
+                              <>
+                                <ActionForm action={refundOrderAction} submitLabel="Refund" variant="outline" className="inline-block min-w-36" confirm="Refund this order and reverse loyalty?">
+                                  <input type="hidden" name="orderId" value={order.id} />
+                                  <Input name="reason" placeholder="Reason" className="mb-1 !py-1.5 text-xs" />
+                                </ActionForm>
+                                <ActionForm action={cancelOrderAction} submitLabel="Cancel order" variant="outline" size="sm" className="inline-block min-w-36" confirm="Cancel this order? It will show as CANCELLED in reports and loyalty will be reversed.">
+                                  <input type="hidden" name="orderId" value={order.id} />
+                                  <Input name="reason" placeholder="Why (optional)" className="mb-1 !py-1.5 text-xs" />
+                                </ActionForm>
+                              </>
+                            ) : null}
+                          </div>
+                        );
+                      })()}
                     </td>
                   </tr>
                 ))}
@@ -202,7 +239,7 @@ export default async function AdminOrdersPage({
         </>
       ) : (
         <div className="rounded-2xl border border-ink/10 bg-white/60">
-          <EmptyState icon={SearchX} title="No orders match" description="Try a different order number, customer name or status filter." />
+          <EmptyState icon={SearchX} title="No orders match" description="Try a different order number, customer name, mobile number or status filter." />
         </div>
       )}
     </div>

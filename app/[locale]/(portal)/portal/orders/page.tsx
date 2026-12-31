@@ -61,8 +61,21 @@ export default async function PortalOrdersPage({ params }: { params: Promise<{ l
                   </p>
                 </div>
                 <div className="flex items-center gap-3">
-                  <Badge tone={order.status === "PAID" ? "olive" : order.status === "REFUNDED" ? "red" : "outline"}>
-                    {statusLabels[order.status] ?? order.status}
+                  <Badge
+                    tone={
+                      order.status !== "PAID"
+                        ? order.status === "REFUNDED"
+                          ? "red"
+                          : "outline"
+                        : order.paidAt
+                          ? "olive"
+                          : "gold"
+                    }
+                  >
+                    {/* A counter order is queued, not settled — calling it Paid hides the money still owed. */}
+                    {order.status === "PAID" && !order.paidAt
+                      ? dict.portal.statusPayAtCounter
+                      : (statusLabels[order.status] ?? order.status)}
                   </Badge>
                   <p className="text-sm font-bold">{formatMoney(Number(order.total))}</p>
                 </div>
