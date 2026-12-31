@@ -5,6 +5,8 @@ import { prisma } from "@/lib/prisma";
 import { getCurrentStaff } from "@/lib/auth/session";
 import { can } from "@/lib/auth/rbac";
 import { visibleBranchIds } from "@/lib/auth/scope";
+import { formatCollectLabel, formatTime } from "@/lib/dates";
+import { prepWindowFor } from "@/lib/kitchen-window";
 import { notifyOrderFulfillment } from "@/lib/services/order-notify";
 import { cancelOrder } from "@/lib/services/orders";
 import type { AdminState } from "@/app/actions/admin";
@@ -29,26 +31,49 @@ const COLUMN_LABEL: Record<FulfillmentStatus, string> = {
   CANCELLED: "Cancelled",
 };
 
-export async function advanceKitchenAction(formData: FormData): Promise<void> {
+export async function advanceKitchenAction(_prev: AdminState, formData: FormData): Promise<AdminState> {
   const staff = await getCurrentStaff();
-  if (!staff || !can(staff, "kitchen")) return;
+  if (!staff || !can(staff, "kitchen")) return { error: "Session expired. Sign in again." };
 
   const orderId = formData.get("orderId");
-  if (typeof orderId !== "string" || !orderId) return;
+  if (typeof orderId !== "string" || !orderId) return { error: "Order not found." };
 
   const order = await prisma.order.findUnique({
     where: { id: orderId },
-    select: { id: true, status: true, fulfillmentStatus: true, branchId: true },
+    select: {
+      id: true,
+      orderNo: true,
+      status: true,
+      fulfillmentStatus: true,
+      branchId: true,
+      scheduledFor: true,
+    },
   });
-  if (!order || order.status !== "PAID") return;
+  if (!order) return { error: "Order not found." };
+  if (order.status !== "PAID") return { error: `${order.orderNo} is ${order.status.toLowerCase()}, not paid.` };
 
   const branchIds = await visibleBranchIds(staff);
-  if (branchIds && !branchIds.includes(order.branchId)) return;
+  if (branchIds && !branchIds.includes(order.branchId)) return { error: "This branch is outside your access." };
 
   const next = NEXT_STATUS[order.fulfillmentStatus];
-  if (!next) return;
+  if (!next) return { error: `${order.orderNo} has no next step.` };
 
   const now = new Date();
+  // A booked order is held until an hour before its collect time — food made two
+  // days early is food thrown away. Once released, it can always be finished.
+  let forcedEarly = false;
+  if (next === "PREPARING") {
+    const lead = prepWindowFor(order, now);
+    if (lead.locked) {
+      if (formData.get("force") !== "1" || !can(staff, "orders")) {
+        return {
+          error: `${order.orderNo} is booked for ${formatCollectLabel(lead.dueAt ?? now, now)} — it opens at ${formatTime(lead.opensAt ?? now)}.`,
+        };
+      }
+      forcedEarly = true;
+    }
+  }
+
   const stamp =
     next === "PREPARING" ? { preparingAt: now } : next === "READY" ? { readyAt: now } : { collectedAt: now };
 
@@ -56,7 +81,7 @@ export async function advanceKitchenAction(formData: FormData): Promise<void> {
     where: { id: order.id, status: "PAID", fulfillmentStatus: order.fulfillmentStatus },
     data: { fulfillmentStatus: next, ...stamp },
   });
-  if (!updated.count) return;
+  if (!updated.count) return { error: `${order.orderNo} changed on another screen — refresh and try again.` };
 
   // A website order taken as "pay at the counter" holds no money until the food is
   // handed over, so collecting it is the moment that cash becomes real.
@@ -79,10 +104,10 @@ export async function advanceKitchenAction(formData: FormData): Promise<void> {
       data: {
         actorType: "STAFF",
         actorId: staff.id,
-        action: "order.fulfillment",
+        action: forcedEarly ? "order.fulfillment_early" : "order.fulfillment",
         entity: "Order",
         entityId: order.id,
-        data: { from: order.fulfillmentStatus, to: next },
+        data: { from: order.fulfillmentStatus, to: next, by: staff.name, ...(forcedEarly ? { forced: true } : {}) },
       },
     })
     .catch(() => undefined);
@@ -94,6 +119,8 @@ export async function advanceKitchenAction(formData: FormData): Promise<void> {
   }
 
   revalidatePath("/staff/kitchen");
+  revalidatePath("/admin/orders");
+  return { success: `${order.orderNo} moved to ${COLUMN_LABEL[next]}.${forcedEarly ? " Started ahead of the booked time." : ""}` };
 }
 
 /** Puts a ticket back one column when the wrong button was pressed — no cancel, no lost order. */

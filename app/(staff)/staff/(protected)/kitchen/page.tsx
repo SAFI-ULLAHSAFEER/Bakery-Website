@@ -6,9 +6,9 @@ import { getCurrentStaff } from "@/lib/auth/session";
 import { can } from "@/lib/auth/rbac";
 import { visibleBranchIds } from "@/lib/auth/scope";
 import { businessNow, formatCollectLabel, formatTime } from "@/lib/dates";
-import { advanceKitchenAction } from "@/app/actions/kitchen";
+import { prepCountdown, prepWindowFor } from "@/lib/kitchen-window";
+import { KitchenAdvance } from "./advance-ticket";
 import { Badge } from "@/components/ui/badge";
-import { buttonClass } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { KitchenAutoRefresh } from "./kitchen-auto-refresh";
 import { KitchenCancelOrder } from "./cancel-order";
@@ -61,6 +61,14 @@ export default async function KitchenPage() {
   });
 
   const now = businessNow().getTime();
+  // Booked-ahead tickets sit in their own band so the three working columns only
+  // ever hold food that can legitimately be started now.
+  const heldIds = new Set(
+    orders.filter((order) => order.fulfillmentStatus === "PENDING" && prepWindowFor(order, new Date(now)).locked).map((order) => order.id)
+  );
+  const live = orders.filter((order) => !heldIds.has(order.id));
+  const held = orders.filter((order) => heldIds.has(order.id));
+  const canForce = can(staff, "orders");
 
   return (
     <div className="container-page py-6">
@@ -74,16 +82,62 @@ export default async function KitchenPage() {
         </div>
         <div className="flex items-center gap-3">
           <Badge tone="gold">
-            <UtensilsCrossed className="h-3 w-3" /> {orders.length} open
+            <UtensilsCrossed className="h-3 w-3" /> {live.length} open
           </Badge>
+          {held.length ? <Badge tone="outline"><Clock className="h-3 w-3" /> {held.length} booked ahead</Badge> : null}
           <KitchenAutoRefresh />
         </div>
       </div>
 
       {orders.length ? (
         <div className="mt-6 grid gap-4 lg:grid-cols-3">
+          {held.length ? (
+            <section className="rounded-2xl border border-dashed border-ink/20 bg-white/40 p-4 lg:col-span-3">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <Clock className="h-4 w-4 text-ink/70" />
+                  <h2 className="font-display text-lg font-semibold">Booked ahead</h2>
+                </div>
+                <Badge tone="outline">{held.length}</Badge>
+              </div>
+              <p className="mt-1 text-[11px] text-ink/60">
+                Held until one hour before the collect time, so nothing gets cooked days early. Only start one now if the
+                customer is standing at the counter.
+              </p>
+              <div className="mt-3 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+                {held.map((order) => {
+                  const lead = prepWindowFor(order, new Date(now));
+                  return (
+                    <article key={order.id} className="rounded-xl border border-ink/10 bg-white/70 p-3">
+                      <p className="font-mono text-sm font-bold">{order.orderNo}</p>
+                      <p className="mt-0.5 truncate text-[11px] text-ink/60">
+                        {order.customer?.name ?? order.customerName ?? "Walk-in guest"}
+                      </p>
+                      <p className="mt-2 text-xs font-semibold text-pomegranate">
+                        {formatCollectLabel(order.scheduledFor ?? new Date(now), new Date(now))}
+                      </p>
+                      <p className="mt-1 text-[11px] text-ink/60">
+                        Opens {lead.opensAt ? formatTime(lead.opensAt) : "now"}
+                        {lead.opensAt ? ` · ${prepCountdown(lead.opensAt, new Date(now))}` : ""}
+                      </p>
+                      <ul className="mt-2 space-y-1 border-t border-dashed border-ink/10 pt-2 text-xs">
+                        {order.items.map((item) => (
+                          <li key={item.id} className="flex justify-between gap-2">
+                            <span className="min-w-0 truncate">{item.nameSnapshot}</span>
+                            <span className="font-bold">×{item.quantity}</span>
+                          </li>
+                        ))}
+                      </ul>
+                      {canForce ? <KitchenAdvance orderId={order.id} label="Start now anyway" force /> : null}
+                      <KitchenCancelOrder orderId={order.id} orderNo={order.orderNo} />
+                    </article>
+                  );
+                })}
+              </div>
+            </section>
+          ) : null}
           {COLUMNS.map((column, columnIndex) => {
-            const columnOrders = orders
+            const columnOrders = live
               .filter((order) => order.fulfillmentStatus === column.key)
               .sort((a, b) => dueTime(a) - dueTime(b));
             const Icon = column.icon;
@@ -171,12 +225,16 @@ export default async function KitchenPage() {
                           {displayNotes ? (
                             <p className="mt-2 rounded-lg bg-cream/70 px-2 py-1.5 text-xs text-ink/70">{displayNotes}</p>
                           ) : null}
-                          <form action={advanceKitchenAction} className="mt-3">
-                            <input type="hidden" name="orderId" value={order.id} />
-                            <button type="submit" className={buttonClass("primary", "sm", "w-full")}>
-                              {column.key === "PENDING" ? "Start preparing" : column.key === "PREPARING" ? "Mark ready" : "Collected"}
-                            </button>
-                          </form>
+                          <KitchenAdvance
+                            orderId={order.id}
+                            label={
+                              column.key === "PENDING"
+                                ? "Start preparing"
+                                : column.key === "PREPARING"
+                                  ? "Mark ready"
+                                  : "Collected"
+                            }
+                          />
                           {columnIndex > 0 ? (
                             <KitchenMoveBack orderId={order.id} toLabel={COLUMNS[columnIndex - 1].title} />
                           ) : null}
