@@ -143,7 +143,9 @@ export async function revertKitchenAction(_prev: AdminState, formData: FormData)
       error:
         order.fulfillmentStatus === "CANCELLED"
           ? `${order.orderNo} is cancelled — restore it from Orders instead.`
-          : `${order.orderNo} is already in ${COLUMN_LABEL[order.fulfillmentStatus]}.`,
+          : order.fulfillmentStatus === "COLLECTED"
+            ? `${order.orderNo} is collected — use Reopen ticket in Orders to put it back in the queue.`
+            : `${order.orderNo} is already in ${COLUMN_LABEL[order.fulfillmentStatus]}.`,
     };
   }
   if (order.status !== "PAID") return { error: `${order.orderNo} is ${order.status.toLowerCase()}, not paid.` };
@@ -174,6 +176,57 @@ export async function revertKitchenAction(_prev: AdminState, formData: FormData)
   revalidatePath("/staff/kitchen");
   revalidatePath("/admin/orders");
   return { success: `${order.orderNo} moved back to ${COLUMN_LABEL[back]}.` };
+}
+
+/**
+ * Puts a wrongly-collected ticket back at the start of the queue. The money stays
+ * recorded — the customer paid — only the hand-over stamps are cleared, so a booking
+ * marked collected days early returns to its booked-ahead hold instead.
+ */
+export async function reopenTicketAction(_prev: AdminState, formData: FormData): Promise<AdminState> {
+  const staff = await getCurrentStaff();
+  if (!staff || !can(staff, "kitchen")) return { error: "Session expired. Sign in again." };
+
+  const orderId = formData.get("orderId");
+  if (typeof orderId !== "string" || !orderId) return { error: "Order not found." };
+
+  const order = await prisma.order.findUnique({
+    where: { id: orderId },
+    select: { id: true, orderNo: true, status: true, fulfillmentStatus: true, branchId: true, scheduledFor: true },
+  });
+  if (!order) return { error: "Order not found." };
+  if (order.status !== "PAID") return { error: `${order.orderNo} is ${order.status.toLowerCase()}, not a live order.` };
+  if (order.fulfillmentStatus !== "COLLECTED") {
+    return { error: `${order.orderNo} is not collected — use Move back on the kitchen board.` };
+  }
+
+  const branchIds = await visibleBranchIds(staff);
+  if (branchIds && !branchIds.includes(order.branchId)) return { error: "This branch is outside your access." };
+
+  const updated = await prisma.order.updateMany({
+    where: { id: order.id, status: "PAID", fulfillmentStatus: "COLLECTED" },
+    data: { fulfillmentStatus: "PENDING", preparingAt: null, readyAt: null, collectedAt: null },
+  });
+  if (!updated.count) return { error: `${order.orderNo} changed on another screen — refresh and try again.` };
+
+  await prisma.auditLog
+    .create({
+      data: {
+        actorType: "STAFF",
+        actorId: staff.id,
+        action: "order.fulfillment_reopen",
+        entity: "Order",
+        entityId: order.id,
+        data: { from: "COLLECTED", to: "PENDING", by: staff.name, paymentKept: true },
+      },
+    })
+    .catch(() => undefined);
+
+  const held = order.scheduledFor ? " It returns to Booked ahead until an hour before the collect time." : "";
+  revalidatePath("/staff/kitchen");
+  revalidatePath("/admin/orders");
+  revalidatePath("/admin");
+  return { success: `${order.orderNo} reopened — the payment stays recorded.${held}` };
 }
 
 export async function cancelKitchenOrderAction(

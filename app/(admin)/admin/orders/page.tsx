@@ -11,6 +11,7 @@ import { formatMoney } from "@/lib/money";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/field";
 import { cancelOrderAction, markPaidAction, refundOrderAction } from "@/app/actions/admin";
+import { reopenTicketAction } from "@/app/actions/kitchen";
 import { ActionForm } from "@/components/admin/action-form";
 import { EmptyState } from "@/components/ui/empty-state";
 
@@ -140,6 +141,13 @@ export default async function AdminOrdersPage({
                     </ActionForm>
                   </div>
                 ) : null}
+                {order.status === "PAID" && order.fulfillmentStatus === "COLLECTED" && can(staff, "kitchen") ? (
+                  <div className="mt-1">
+                    <ActionForm action={reopenTicketAction} submitLabel="Reopen ticket" variant="outline" className="w-full" confirm="Put this order back in the kitchen queue? The payment stays recorded.">
+                      <input type="hidden" name="orderId" value={order.id} />
+                    </ActionForm>
+                  </div>
+                ) : null}
                 {order.status === "PAID" && can(staff, "orders.refund") ? (
                   <div className="mt-3 space-y-1 border-t border-ink/5 pt-3">
                     <ActionForm action={refundOrderAction} submitLabel="Refund" variant="outline" className="w-full" confirm="Refund this order and reverse loyalty?">
@@ -206,12 +214,18 @@ export default async function AdminOrdersPage({
                     <td className="p-3 text-end">
                       {(() => {
                         const settleable = order.status === "PAID" && !order.paidAt && can(staff, "orders");
+                        const reopenable = order.status === "PAID" && order.fulfillmentStatus === "COLLECTED" && can(staff, "kitchen");
                         const reversible = order.status === "PAID" && can(staff, "orders.refund");
-                        if (!settleable && !reversible) return <span className="text-[11px] text-ink/65">—</span>;
+                        if (!settleable && !reopenable && !reversible) return <span className="text-[11px] text-ink/65">—</span>;
                         return (
                           <div className="inline-flex flex-col items-end gap-1">
                             {settleable ? (
                               <ActionForm action={markPaidAction} submitLabel="Cash received" variant="gold" className="inline-block min-w-36" confirm="Record that this order was paid at the counter?">
+                                <input type="hidden" name="orderId" value={order.id} />
+                              </ActionForm>
+                            ) : null}
+                            {reopenable ? (
+                              <ActionForm action={reopenTicketAction} submitLabel="Reopen ticket" variant="outline" className="inline-block min-w-36" confirm="Put this order back in the kitchen queue? The payment stays recorded.">
                                 <input type="hidden" name="orderId" value={order.id} />
                               </ActionForm>
                             ) : null}
