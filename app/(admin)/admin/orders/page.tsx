@@ -143,7 +143,7 @@ export default async function AdminOrdersPage({
                 ) : null}
                 {order.status === "PAID" && order.fulfillmentStatus === "COLLECTED" && can(staff, "kitchen") ? (
                   <div className="mt-1">
-                    <ActionForm action={reopenTicketAction} submitLabel="Reopen ticket" variant="outline" className="w-full" confirm="Put this order back in the kitchen queue? The payment stays recorded.">
+                    <ActionForm action={reopenTicketAction} submitLabel="Reopen ticket" variant="outline" className="w-full" confirm="Put this order back in the kitchen queue? An online pay-at-counter order goes back to unpaid; a card payment stays recorded.">
                       <input type="hidden" name="orderId" value={order.id} />
                     </ActionForm>
                   </div>
@@ -225,7 +225,7 @@ export default async function AdminOrdersPage({
                               </ActionForm>
                             ) : null}
                             {reopenable ? (
-                              <ActionForm action={reopenTicketAction} submitLabel="Reopen ticket" variant="outline" className="inline-block min-w-36" confirm="Put this order back in the kitchen queue? The payment stays recorded.">
+                              <ActionForm action={reopenTicketAction} submitLabel="Reopen ticket" variant="outline" className="inline-block min-w-36" confirm="Put this order back in the kitchen queue? An online pay-at-counter order goes back to unpaid; a card payment stays recorded.">
                                 <input type="hidden" name="orderId" value={order.id} />
                               </ActionForm>
                             ) : null}

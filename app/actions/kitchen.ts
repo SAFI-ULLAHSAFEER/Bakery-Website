@@ -59,19 +59,13 @@ export async function advanceKitchenAction(_prev: AdminState, formData: FormData
   if (!next) return { error: `${order.orderNo} has no next step.` };
 
   const now = new Date();
-  // A booked order is held until an hour before its collect time — food made two
-  // days early is food thrown away. Once released, it can always be finished.
-  let forcedEarly = false;
-  if (next === "PREPARING") {
-    const lead = prepWindowFor(order, now);
-    if (lead.locked) {
-      if (formData.get("force") !== "1" || !can(staff, "orders")) {
-        return {
-          error: `${order.orderNo} is booked for ${formatCollectLabel(lead.dueAt ?? now, now)} — it opens at ${formatTime(lead.opensAt ?? now)}.`,
-        };
-      }
-      forcedEarly = true;
-    }
+  // A booked order may only be started, finished or handed over inside its
+  // one-hour preparation window — food is never cooked days before collection.
+  const lead = prepWindowFor(order, now);
+  if (lead.locked) {
+    return {
+      error: `${order.orderNo} is booked for ${formatCollectLabel(lead.dueAt ?? now, now)} — it opens at ${formatTime(lead.opensAt ?? now)}, one hour before collection.`,
+    };
   }
 
   const stamp =
@@ -104,10 +98,10 @@ export async function advanceKitchenAction(_prev: AdminState, formData: FormData
       data: {
         actorType: "STAFF",
         actorId: staff.id,
-        action: forcedEarly ? "order.fulfillment_early" : "order.fulfillment",
+        action: "order.fulfillment",
         entity: "Order",
         entityId: order.id,
-        data: { from: order.fulfillmentStatus, to: next, by: staff.name, ...(forcedEarly ? { forced: true } : {}) },
+        data: { from: order.fulfillmentStatus, to: next, by: staff.name },
       },
     })
     .catch(() => undefined);
@@ -120,7 +114,7 @@ export async function advanceKitchenAction(_prev: AdminState, formData: FormData
 
   revalidatePath("/staff/kitchen");
   revalidatePath("/admin/orders");
-  return { success: `${order.orderNo} moved to ${COLUMN_LABEL[next]}.${forcedEarly ? " Started ahead of the booked time." : ""}` };
+  return { success: `${order.orderNo} moved to ${COLUMN_LABEL[next]}.` };
 }
 
 /** Puts a ticket back one column when the wrong button was pressed — no cancel, no lost order. */
@@ -192,7 +186,15 @@ export async function reopenTicketAction(_prev: AdminState, formData: FormData):
 
   const order = await prisma.order.findUnique({
     where: { id: orderId },
-    select: { id: true, orderNo: true, status: true, fulfillmentStatus: true, branchId: true, scheduledFor: true },
+    select: {
+      id: true,
+      orderNo: true,
+      status: true,
+      fulfillmentStatus: true,
+      branchId: true,
+      scheduledFor: true,
+      channel: true,
+    },
   });
   if (!order) return { error: "Order not found." };
   if (order.status !== "PAID") return { error: `${order.orderNo} is ${order.status.toLowerCase()}, not a live order.` };
@@ -209,6 +211,28 @@ export async function reopenTicketAction(_prev: AdminState, formData: FormData):
   });
   if (!updated.count) return { error: `${order.orderNo} changed on another screen — refresh and try again.` };
 
+  // Online orders that pay at the counter only became "paid" because the ticket
+  // was marked collected. Reopening such a ticket puts that money back to unpaid,
+  // unless staff had already recorded the cash separately before the mis-click.
+  let paymentReset = false;
+  if (order.channel !== "POS") {
+    const recordedSeparately = await prisma.auditLog.findFirst({
+      where: { entity: "Order", entityId: order.id, action: "order.payment_settled" },
+      select: { id: true },
+    });
+    if (!recordedSeparately) {
+      paymentReset = await prisma.$transaction(async (tx) => {
+        const reverted = await tx.payment.updateMany({
+          where: { orderId: order.id, provider: "CASH", status: "PAID" },
+          data: { status: "PENDING", paidAt: null },
+        });
+        if (!reverted.count) return false;
+        await tx.order.update({ where: { id: order.id }, data: { paidAt: null } });
+        return true;
+      });
+    }
+  }
+
   await prisma.auditLog
     .create({
       data: {
@@ -217,16 +241,17 @@ export async function reopenTicketAction(_prev: AdminState, formData: FormData):
         action: "order.fulfillment_reopen",
         entity: "Order",
         entityId: order.id,
-        data: { from: "COLLECTED", to: "PENDING", by: staff.name, paymentKept: true },
+        data: { from: "COLLECTED", to: "PENDING", by: staff.name, paymentKept: !paymentReset },
       },
     })
     .catch(() => undefined);
 
   const held = order.scheduledFor ? " It returns to Booked ahead until an hour before the collect time." : "";
+  const moneyNote = paymentReset ? " Payment is back to pay at counter." : " The payment stays recorded.";
   revalidatePath("/staff/kitchen");
   revalidatePath("/admin/orders");
   revalidatePath("/admin");
-  return { success: `${order.orderNo} reopened — the payment stays recorded.${held}` };
+  return { success: `${order.orderNo} reopened.${moneyNote}${held}` };
 }
 
 export async function cancelKitchenOrderAction(

@@ -4,7 +4,7 @@ import { useActionState } from "react";
 import { advanceKitchenAction } from "@/app/actions/kitchen";
 import { buttonClass } from "@/components/ui/button";
 
-export function KitchenAdvance({ orderId, label, force = false }: { orderId: string; label: string; force?: boolean }) {
+export function KitchenAdvance({ orderId, label }: { orderId: string; label: string }) {
   const [state, formAction, pending] = useActionState(advanceKitchenAction, {});
 
   return (
@@ -19,9 +19,8 @@ export function KitchenAdvance({ orderId, label, force = false }: { orderId: str
       ) : null}
       <form action={formAction}>
         <input type="hidden" name="orderId" value={orderId} />
-        {force ? <input type="hidden" name="force" value="1" /> : null}
-        <button type="submit" disabled={pending} className={buttonClass(force ? "outline" : "primary", "sm", "w-full")}>
-          {pending ? "Working…" : force ? "Start now anyway" : label}
+        <button type="submit" disabled={pending} className={buttonClass("primary", "sm", "w-full")}>
+          {pending ? "Working…" : label}
         </button>
       </form>
     </div>

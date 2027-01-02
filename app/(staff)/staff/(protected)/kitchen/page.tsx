@@ -68,7 +68,6 @@ export default async function KitchenPage() {
   );
   const live = orders.filter((order) => !heldIds.has(order.id));
   const held = orders.filter((order) => heldIds.has(order.id));
-  const canForce = can(staff, "orders");
 
   return (
     <div className="container-page py-6">
@@ -101,8 +100,8 @@ export default async function KitchenPage() {
                 <Badge tone="outline">{held.length}</Badge>
               </div>
               <p className="mt-1 text-[11px] text-ink/60">
-                Held until one hour before the collect time, so nothing gets cooked days early. Only start one now if the
-                customer is standing at the counter.
+                Held until one hour before the collect time, so nothing gets cooked days early. These tickets cannot be
+                started, marked ready or collected early — they open automatically at the time shown.
               </p>
               <div className="mt-3 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
                 {held.map((order) => {
@@ -128,7 +127,6 @@ export default async function KitchenPage() {
                           </li>
                         ))}
                       </ul>
-                      {canForce ? <KitchenAdvance orderId={order.id} label="Start now anyway" force /> : null}
                       <KitchenCancelOrder orderId={order.id} orderNo={order.orderNo} />
                     </article>
                   );
